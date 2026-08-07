@@ -9,7 +9,7 @@
 > FOR RESEARCH & EDUCATIONAL USE ONLY. NOT INTENDED FOR CLINICAL DIAGNOSIS
 > OR PATIENT CARE (SaMD / FDA / CE MDR EXEMPT).
 
-![Architecture](docs/architecture.svg)
+
 
 ---
 
