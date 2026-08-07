@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "limbo-ghost"
+version = "0.1.0"
+description = "Near-death neural decay and last-signal recovery analyzer (research-only)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "LIMBO-GHOST Contributors" }]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "mne>=1.5",
+    "matplotlib>=3.7",
+    "pandas>=2.0",
+    "wfdb>=4.1",
+    "PyWavelets>=1.4",
+    "pylsl>=1.16",
+    "fastapi>=0.110",
+    "uvicorn>=0.27",
+    "pydantic>=2.5",
+    "slowapi>=0.1.9",
+    "structlog>=23.2",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+ml = ["torch>=2.0", "onnx>=1.15", "onnxscript>=0.1", "onnxruntime>=1.17"]
+viz = ["plotly>=5.15", "jupyter>=1.0"]
+dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff>=0.4"]
+
+[project.scripts]
+limbo-ghost = "limbo_ghost.backend.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=limbo_ghost --cov-report=term-missing --cov-branch"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "S", "RUF", "I", "BLE", "SIM", "C4"]
+ignore = [
+    "S101",   # assert allowed (tests use pytest)
+    "B008",   # Depends() in FastAPI defaults (idiomatic)
+    "S324",   # HMAC used intentionally with fixed key
+    "S104",   # bind to 0.0.0.0 for LAN streaming/serving (research tool)
+]

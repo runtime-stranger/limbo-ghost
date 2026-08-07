@@ -1,0 +1,14 @@
+{
+  "name": "limbo-ghost-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LIMBO-GHOST real-time terminal-EEG dashboard (research-only).",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}

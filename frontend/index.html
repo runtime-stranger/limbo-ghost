@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIMBO-GHOST · Terminal EEG Reconstruction Monitor</title>
+  <style>
+    :root {
+      --bg: #05080f;
+      --panel: #0a101c;
+      --panel-2: #0e1726;
+      --line: #1c2a42;
+      --text: #c8d6ef;
+      --muted: #5d7290;
+      --green: #19f7a3;
+      --amber: #ffc857;
+      --red: #ff4d6d;
+      --cyan: #42d9ff;
+      --violet: #9d6bff;
+      --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* SaMD research disclaimer banner */
+    .banner {
+      background: linear-gradient(90deg, #3a0710, #1a0a1e, #0a1020);
+      color: #ffb3c1;
+      border-bottom: 1px solid #4a1220;
+      padding: 6px 14px;
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-align: center;
+      user-select: none;
+    }
+
+    .app {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 10px;
+      padding: 10px;
+      min-height: 0;
+    }
+
+    .left { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+    .right { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    canvas#scope {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #03060b;
+      border-radius: 6px;
+    }
+
+    .scope-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    .scope-legend {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      gap: 14px;
+      font-size: 10px;
+      background: rgba(5, 8, 15, 0.7);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .dot.raw { background: var(--cyan); }
+    .dot.rec { background: var(--green); }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .hud .panel { padding: 8px; }
+    .metric-label { font-size: 10px; color: var(--muted); }
+    .metric-value { font-size: 20px; margin-top: 2px; font-weight: 600; }
+    .metric-value.good { color: var(--green); }
+    .metric-value.warn { color: var(--amber); }
+    .metric-value.bad { color: var(--red); }
+
+    .phase-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #phase {
+      font-size: 14px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      letter-spacing: 1px;
+    }
+    #phase.normal { color: var(--green); border-color: #1d6b4c; }
+    #phase.hypoxia { color: var(--amber); border-color: #6b551d; }
+    #phase.discharge { color: var(--violet); border-color: #4a2f7a; }
+    #phase.flatline { color: var(--red); border-color: #6b1d2e; }
+
+    .bar-row { margin-bottom: 6px; }
+    .bar-label { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+    .bar { height: 8px; background: #101a2c; border-radius: 4px; overflow: hidden; }
+    .bar > div { height: 100%; border-radius: 4px; transition: width 0.15s; }
+
+    .btn {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+    .btn:hover { border-color: var(--cyan); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.primary { background: #12304a; border-color: #1d4a6b; }
+
+    .log { flex: 1; min-height: 80px; overflow-y: auto; font-size: 10px; line-height: 1.6; color: var(--muted); }
+    .log div.t { color: var(--muted); }
+    .log div.f { color: var(--cyan); }
+    .log div.r { color: var(--green); }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    #statusDot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+    #statusDot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    input[type="text"], select {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+    label { font-size: 10px; color: var(--muted); display: block; margin-bottom: 3px; }
+
+    .flash { animation: flash 1s; }
+    @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .hud { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="banner" id="banner">
+    ⚠ FOR RESEARCH &amp; EDUCATIONAL USE ONLY. NOT INTENDED FOR CLINICAL DIAGNOSIS OR PATIENT CARE (SaMD / FDA / CE MDR EXEMPT).
+  </div>
+
+  <div class="app">
+    <div class="left">
+      <div class="scope-wrap panel">
+        <div class="scope-legend">
+          <span><span class="dot raw"></span>RAW / CORRUPTED</span>
+          <span><span class="dot rec"></span>AI RECONSTRUCTED</span>
+        </div>
+        <canvas id="scope"></canvas>
+      </div>
+
+      <div class="hud">
+        <div class="panel">
+          <div class="metric-label">SPECTRAL ENTROPY</div>
+          <div class="metric-value" id="m-entropy">--</div>
+        </div>
+        <div class="panel">
+          <div class="metric-label">LEMPEL-ZIV COMPLEXITY</div>
+          <div class="metric-value" id="m-lzc">--</div>
+        </div>
+        <div class="panel">
+          <div class="metric-label">PHASE-LOCKING VALUE</div>
+          <div class="metric-value" id="m-plv">--</div>
+        </div>
+        <div class="panel">
+          <div class="metric-label">COLLAPSE INDEX</div>
+          <div class="metric-value" id="m-collapse">--</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="panel">
+        <div class="panel-title">CONTROL</div>
+        <label for="apiKey">API Key (X-API-Key)</label>
+        <input type="text" id="apiKey" placeholder="leave empty if backend has no auth" />
+        <label for="wsUrl">WebSocket URL</label>
+        <input type="text" id="wsUrl" value="ws://localhost:8000/ws/eeg-stream" />
+        <button class="btn primary" id="connectBtn">CONNECT</button>
+        <div style="height:8px"></div>
+        <div class="status-line" id="statusLine"><span id="statusDot"></span><span id="statusText">DISCONNECTED</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">PHASE CLASSIFICATION</div>
+        <div class="phase-box">
+          <span id="phase">--</span>
+          <span class="status-line" id="phaseProbs"></span>
+        </div>
+        <div style="height:10px"></div>
+        <div class="bar-row">
+          <div class="bar-label">NORMAL</div>
+          <div class="bar"><div id="b-normal" style="width:0%;background:var(--green)"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">HYPOXIA</div>
+          <div class="bar"><div id="b-hypoxia" style="width:0%;background:var(--amber)"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">TERMINAL DISCHARGE</div>
+          <div class="bar"><div id="b-discharge" style="width:0%;background:var(--violet)"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">ISOELECTRIC FLATLINE</div>
+          <div class="bar"><div id="b-flatline" style="width:0%;background:var(--red)"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">SIGNAL LOG</div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============ Canvas oscilloscope ============
+    const canvas = document.getElementById('scope');
+    const ctx = canvas.getContext('2d');
+    const RAW = 'cyan', REC = '#19f7a3';
+    const ring = [];
+    const MAX_POINTS = 900;
+
+    function resize() {
+      const wrap = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = wrap.clientWidth * dpr;
+      canvas.height = wrap.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function pushSignal(raw, rec) {
+      const r = raw.length > MAX_POINTS ? raw.slice(-MAX_POINTS) : raw;
+      const c = rec && rec.length > MAX_POINTS ? rec.slice(-MAX_POINTS) : rec;
+      ring.push({ raw: r, rec: c });
+      if (ring.length > 120) ring.shift();
+    }
+
+    function draw() {
+      const W = canvas.clientWidth, H = canvas.clientHeight;
+      ctx.clearRect(0, 0, W, H);
+
+      // grid
+      ctx.strokeStyle = 'rgba(40,60,90,0.25)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo((W / 6) * i, 0);
+        ctx.lineTo((W / 6) * i, H);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, (H / 5) * i);
+        ctx.lineTo(W, (H / 5) * i);
+        ctx.stroke();
+      }
+
+      const last = ring[ring.length - 1];
+      if (!last) return;
+      const raw = last.raw;
+
+      const drawSeries = (series, color, scale) => {
+        if (!series || series.length < 2) return;
+        const mid = H / 2;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = color === REC ? 1.8 : 1.1;
+        ctx.beginPath();
+        const step = W / (series.length - 1);
+        for (let i = 0; i < series.length; i++) {
+          const x = i * step;
+          const y = mid - series[i] * scale;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      };
+
+      // adaptive scale from peak-to-peak
+      const max = Math.max(...raw.map(Math.abs), 1);
+      const scale = (H * 0.42) / max;
+      drawSeries(raw, RAW, scale);
+      if (last.rec && last.rec.length > 2) drawSeries(last.rec, REC, scale);
+    }
+
+    function loop() {
+      draw();
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    // ============ WebSocket ============
+    const logEl = document.getElementById('log');
+    function log(msg, cls) {
+      const d = document.createElement('div');
+      d.className = cls || 't';
+      d.textContent = '[' + new Date().toLocaleTimeString() + '] ' + msg;
+      logEl.prepend(d);
+      while (logEl.children.length > 80) logEl.removeChild(logEl.lastChild);
+    }
+
+    let ws = null;
+    let reconnectTimer = null;
+    const connectBtn = document.getElementById('connectBtn');
+
+    function setStatus(on, text) {
+      document.getElementById('statusDot').className = on ? 'on' : '';
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function setMetric(id, value, quality) {
+      const el = document.getElementById(id);
+      if (value === null || value === undefined || isNaN(value)) { el.textContent = '--'; el.className = 'metric-value'; return; }
+      el.textContent = Number(value).toFixed(3);
+      el.className = 'metric-value ' + quality;
+    }
+
+    function setPhase(label, probs) {
+      const ph = document.getElementById('phase');
+      const key = label.toLowerCase();
+      ph.textContent = label || '--';
+      ph.className = 'phase ' +
+        (key.includes('normal') ? 'normal' :
+         key.includes('hypox') ? 'hypoxia' :
+         key.includes('discharge') ? 'discharge' :
+         key.includes('flat') ? 'flatline' : '');
+      const order = ['normal', 'hypoxia', 'discharge', 'flatline'];
+      order.forEach((o) => {
+        document.getElementById('b-' + o).style.width = '0%';
+      });
+      if (probs) {
+        const labels = ['NORMAL','HYPOXIA','TERMINAL_DISCHARGE','ISOELECTRIC_FLATLINE'];
+        labels.forEach((l, i) => {
+          const pct = (probs[l] || 0) * 100;
+          const bar = document.getElementById('b-' + order[i]);
+          bar.style.width = pct + '%';
+          bar.parentElement.previousElementSibling.textContent = l + '  ' + pct.toFixed(0) + '%';
+        });
+      }
+    }
+
+    function connect() {
+      clearTimeout(reconnectTimer);
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const url = document.getElementById('wsUrl').value.trim();
+      connectBtn.disabled = true;
+      connectBtn.textContent = 'CONNECTING...';
+      setStatus(false, 'CONNECTING');
+
+      const proto = url.startsWith('wss') ? wssHandshake : (headers) => null;
+      ws = new WebSocket(url);
+      // Browser WebSockets cannot set custom headers, so the API key is
+      // forwarded in the first JSON handshake message. The backend accepts
+      // it there when header auth is unavailable.
+      void proto;
+
+      ws.onopen = () => {
+        setStatus(true, 'CONNECTED');
+        connectBtn.disabled = false;
+        connectBtn.textContent = 'CONNECT';
+        log('connected to ' + url, 'f');
+        ws.send(JSON.stringify({ auth: apiKey || null }));
+      };
+
+      ws.onmessage = (ev) => {
+        let msg;
+        try { msg = JSON.parse(ev.data); } catch { return; }
+
+        if (msg.type === 'ready') {
+          log('stream ready · fs=' + msg.fs + ' · channels=' + msg.channels, 'r');
+          if (msg.notice) log('notice: ' + msg.notice.slice(0, 60) + '...', 'r');
+          return;
+        }
+        if (msg.type === 'frame') {
+          const raw = msg.reconstructed || null;
+          setMetric('m-entropy', msg.spectral_entropy,
+            msg.spectral_entropy > 0.7 ? 'bad' : msg.spectral_entropy > 0.45 ? 'warn' : 'good');
+          setMetric('m-lzc', msg.lempel_ziv_complexity,
+            msg.lempel_ziv_complexity < 0.15 ? 'bad' : msg.lempel_ziv_complexity < 0.3 ? 'warn' : 'good');
+          setMetric('m-plv', msg.phase_locking_value,
+            msg.phase_locking_value < 0.4 ? 'bad' : msg.phase_locking_value < 0.7 ? 'warn' : 'good');
+          setMetric('m-collapse', msg.collapse_index,
+            msg.collapse_index > 0.75 ? 'bad' : msg.collapse_index > 0.5 ? 'warn' : 'good');
+          setPhase(msg.predicted_phase || msg.phase, msg.phase_probs);
+
+          // NOTE: browser WebSockets cannot read the raw multi-channel waveform
+          // from the backend (frames carry the reconstructed single channel).
+          if (raw && Array.isArray(raw)) {
+            pushSignal(raw, null);
+          }
+        }
+      };
+
+      ws.onclose = (ev) => {
+        setStatus(false, 'DISCONNECTED (retry in 2s)');
+        connectBtn.disabled = false;
+        connectBtn.textContent = 'CONNECT';
+        log('disconnected code=' + ev.code, 't');
+        if (ev.code !== 1000) {
+          reconnectTimer = setTimeout(connect, 2000);
+        }
+      };
+
+      ws.onerror = () => { log('websocket error', 't'); };
+    }
+
+    function wssHandshake(url) { return url; }
+
+    connectBtn.addEventListener('click', () => {
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+        ws.close(1000, 'client-requested');
+      } else {
+        connect();
+      }
+    });
+
+    // auto-connect on load
+    connect();
+  </script>
+</body>
+</html>

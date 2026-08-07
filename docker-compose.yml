@@ -1,0 +1,30 @@
+services:
+  backend:
+    build: .
+    container_name: limbo-ghost-backend
+    ports:
+      - "8000:8000"
+    environment:
+      LIMBO_API_KEY: ${LIMBO_API_KEY:-}
+      LIMBO_MODEL_PATH: artifacts/dae.onnx
+      LIMBO_DEBUG: "false"
+    volumes:
+      - ./artifacts:/app/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+
+  frontend:
+    image: node:20-alpine
+    container_name: limbo-ghost-frontend
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      - backend
