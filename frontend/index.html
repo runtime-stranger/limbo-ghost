@@ -420,7 +420,6 @@
 
         if (msg.type === 'ready') {
           log('stream ready · fs=' + msg.fs + ' · channels=' + msg.channels, 'r');
-          if (msg.notice) log('notice: ' + msg.notice.slice(0, 60) + '...', 'r');
           return;
         }
         if (msg.type === 'frame') {
