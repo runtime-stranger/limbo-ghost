@@ -10,12 +10,8 @@
 > OR PATIENT CARE (SaMD / FDA / CE MDR EXEMPT).
 
 LIMBO-GHOST is an end-to-end biomedical-AI research platform that analyzes
-terminal-EEG recordings (cardiac arrest / anoxia) to extract consciousness
-metrics and reconstruct heavily corrupted neural signals in real time. Its
-reconstruction engine draws a direct mathematical parallel to black-box
-signal recovery in mission-critical systems — when a telemetry bus goes
-down mid-transmission, the same denoising math recovers the final degraded
-frames from the surviving data.
+terminal-EEG recordings (cardiac arrest / anoxia) to extract neural metrics
+and reconstruct heavily corrupted signals in real time.
 
 ![Architecture](docs/architecture.svg)
 
@@ -40,11 +36,6 @@ instead, neurons enter a brief phase of hyper-synchronous discharge and rapid
 structural collapse. LIMBO-GHOST isolates these corrupted, low-voltage,
 high-noise neural transients to track mathematical markers of residual
 information processing.
-
-**Defense & Aerospace Parallel:** The algorithmic framework utilized for neural
-signal recovery directly mirrors extreme black-box telemetry retrieval —
-reconstructing heavily corrupted, noise-saturated time-series data transmitted
-during catastrophic system failure.
 
 ### 🛠️ Key Architectural Features
 
@@ -154,11 +145,6 @@ hiper-senkron deşarj ve hızlı yapısal çöküş evresine girer. LIMBO-GHOST 
 bozuk, düşük voltajlı, yüksek gürültülü nöral geçişleri izole ederek artık bilgi
 işlemenin matematiksel belirteçlerini izler.
 
-**Savunma ve Havacılık Paraleli:** Nöral sinyal kurtarma için kullanılan
-algoritmik çerçeve, doğrudan uç kara kutu telemetri kurtarmayı yansıtır —
-kritik sistem arızası sırasında iletilen ağır bozulmuş, gürültüye doymuş zaman
-serisi verilerini yeniden yapılandırır.
-
 ### 🛠️ Ana Mimari Özellikler
 
 - **Yapay Zekâ Dalga Formu Yeniden Yapılandırma:** Ağır bozulmuş EEG sinyallerini
@@ -253,14 +239,14 @@ ruff check .
 
 ## Why it matters
 
-When a filament is unplugged the light does not cut off instantly — the wire
-still glows for a moment. Human cortex behaves similarly at cardiac arrest:
-neurons fire in a chaotic, structured burst for several seconds after the
-heart stops. Some researchers interpret this surge as a possible neural
-correlate of near-death experiences ("tunnel light", "life replay"). This
-project quantifies that collapse with information-theoretic and spectral
-metrics, and attempts to *recover the underlying structure* from the final,
-noise-corrupted electrical storm.
+At cardiac arrest, cortical electrical activity does not cease immediately.
+Following a brief period of hyper-synchronous discharge, the EEG undergoes a
+rapid transition from structured rhythmic activity to isoelectric silence over
+a timescale of seconds. This window is of interest in clinical and scientific
+research because it may reflect residual information processing in the
+hypoxic brain. This project quantifies that transition with information-
+theoretic and spectral metrics, and attempts to *recover the underlying signal
+structure* from the final, noise-corrupted epoch.
 
 ---
 
@@ -286,7 +272,7 @@ noise-corrupted electrical storm.
 
 ### 3. AI reconstruction & inference (`src/models/`)
 - **Denoising autoencoder** (PyTorch, 1D-CNN encoder→bottleneck→decoder) that
-  rebuilds degraded EEG waveforms — the "black-box recovery engine".
+  rebuilds degraded EEG waveforms.
 - **Phase classifier** fusing waveform content + statistical features into
   `NORMAL / HYPOXIA / TERMINAL_DISCHARGE / ISOELECTRIC_FLATLINE`.
 - **ONNX edge execution**: export to `.onnx`, run with `onnxruntime` on CPU at
