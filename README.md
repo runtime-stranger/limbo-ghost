@@ -9,8 +9,6 @@
 > FOR RESEARCH & EDUCATIONAL USE ONLY. NOT INTENDED FOR CLINICAL DIAGNOSIS
 > OR PATIENT CARE (SaMD / FDA / CE MDR EXEMPT).
 
-![Terminal-EEG brain](docs/brain-hero.svg)
-
 ![Architecture](docs/architecture.svg)
 
 ---
