@@ -11,6 +11,8 @@
 
 
 
+![Frontend Dashboard](docs/frontend.png)
+
 ---
 
 # English
