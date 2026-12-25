@@ -291,7 +291,7 @@ const keyOf=r=>r&&LOOK[r.category?.key]?r.category.key:'other';
 const say=(m,bad)=>{$('status').textContent=m;$('status').className=bad?'bad':''};
 
 /* ---------- 3D: one particle cloud that morphs between forms (plain WebGL) ---------- */
-const N=innerWidth<700?24000:64000, TAU=Math.PI*2, R=Math.random;
+const N=innerWidth<700?48000:64000, TAU=Math.PI*2, R=Math.random;
 const sph=()=>{const u=R()*2-1,a=R()*TAU,s=Math.sqrt(1-u*u);return[s*Math.cos(a),u,s*Math.sin(a)]};
 // Folds of the cortex: twelve waves from all sides add up to winding ridges; the thin lines between them stay dark.
 const FOLD=Array.from({length:12},(_,k)=>{const y=1-2*(k+.5)/12,a=k*2.39996+.4,q=Math.sqrt(1-y*y),f=17+(k%3)*1.5;return[q*Math.cos(a)*f,y*f,q*Math.sin(a)*f,k*k*1.7]});
@@ -392,7 +392,7 @@ function renderGL(w,h,ox,oy,zoom){
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   const A=FORMS[G.prev],B=FORMS[G.form],U=G.U;
   gl.uniform1f(U.m,G.morph);gl.uniform1f(U.amp,G.amp);gl.uniform1f(U.pu,G.pulse);gl.uniform1f(U.t,G.time);gl.uniform1f(U.sp,G.spin);gl.uniform1f(U.ti,G.tilt+.16*G.spinK+.03*Math.sin(G.time*.3));
-  gl.uniform1f(U.asp,w/h);gl.uniform1f(U.px,h/820*clamp(zoom/2,.55,1));gl.uniform1f(U.zoom,zoom);gl.uniform2f(U.wv,(A.wave||0)*G.sea,(B.wave||0)*G.sea);gl.uniform2f(U.fl,A.flow||0,B.flow||0);gl.uniform2f(U.off,ox,oy);const solid=n=>n==='brain'?2:n==='trace'?0:1;gl.uniform2f(U.cu,solid(G.prev),solid(G.form));
+  gl.uniform1f(U.asp,w/h);gl.uniform1f(U.px,h/820*clamp(zoom/2,.78,1));gl.uniform1f(U.zoom,zoom);gl.uniform2f(U.wv,(A.wave||0)*G.sea,(B.wave||0)*G.sea);gl.uniform2f(U.fl,A.flow||0,B.flow||0);gl.uniform2f(U.off,ox,oy);const solid=n=>n==='brain'?2:n==='trace'?0:1;gl.uniform2f(U.cu,solid(G.prev),solid(G.form));
   gl.uniform3fv(U.c1,G.c1);gl.uniform3fv(U.c2,G.c2);gl.uniform1f(U.glow,G.glow);gl.drawArrays(gl.POINTS,0,N);return true;
 }
 
