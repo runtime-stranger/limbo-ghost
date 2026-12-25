@@ -8,20 +8,54 @@ The layer is intentionally minimal and dependency-light:
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from typing import Any
 
 from fastapi import FastAPI, Request, WebSocket, status
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 from starlette.responses import JSONResponse
 
 from limbo_ghost.utils.logger import log_event
 from limbo_ghost.utils.security import validate_api_key
 
-# In-memory limiter keyed by remote address.
-limiter = Limiter(key_func=get_remote_address)
+SAFE_HEADERS: tuple[tuple[bytes, bytes], ...] = (
+    (b"x-content-type-options", b"nosniff"),
+    (b"referrer-policy", b"no-referrer"),
+    (b"x-frame-options", b"DENY"),
+    (b"content-security-policy", b"frame-ancestors 'none'; object-src 'none'; base-uri 'none'"),
+)
+
+
+class HardeningMiddleware:
+    """Refuse oversized bodies before they are stored and add safe headers."""
+
+    def __init__(self, app: Any, max_body: int) -> None:
+        self.app = app
+        self.max_body = max_body
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        """Handle one ASGI connection."""
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_safe(message: Any) -> None:
+            if message["type"] == "http.response.start":
+                message["headers"] = [*message.get("headers", []), *SAFE_HEADERS]
+            await send(message)
+
+        size = dict(scope["headers"]).get(b"content-length", b"0")
+        if not size.isdigit() or int(size) > self.max_body:
+            limit = self.max_body // 1024**2
+            refusal = JSONResponse(
+                {"detail": f"Dosya çok büyük (en fazla {limit} MB)."}, status_code=413
+            )
+            await refusal(scope, receive, send_safe)
+            return
+        await self.app(scope, receive, send_safe)
 
 
 def _rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
@@ -45,6 +79,8 @@ def install_security_middleware(
     app: FastAPI,
     api_key: str | None,
     allowed_origins: list[str],
+    per_minute: int = 120,
+    max_body: int = 1024**3,
 ) -> None:
     """Attach CORS, rate limiting, and exception handlers to the app.
 
@@ -52,7 +88,13 @@ def install_security_middleware(
         app: FastAPI application.
         api_key: Expected ``X-API-Key`` value; ``None`` disables auth.
         allowed_origins: CORS origin allow-list.
+        per_minute: Requests allowed per client address, route and minute.
+        max_body: Largest accepted request body in bytes.
     """
+    app.state.limiter = Limiter(
+        key_func=get_remote_address, default_limits=[f"{per_minute}/minute"]
+    )
+    app.add_middleware(SlowAPIMiddleware)
     allow_all = len(allowed_origins) == 1 and allowed_origins[0] == "*"
     app.add_middleware(
         CORSMiddleware,
@@ -61,7 +103,7 @@ def install_security_middleware(
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.state.limiter = limiter
+    app.add_middleware(HardeningMiddleware, max_body=max_body)
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
@@ -120,15 +162,3 @@ async def authorize_websocket(
         return True
     log_event("security.ws_header_auth_missing", level="warning")
     return False
-
-
-def wrap_rate_limit() -> Callable:
-    """Return the default per-minute rate limiter decorator.
-
-    Returns:
-        A ``slowapi`` limiter decorator configured from environment.
-    """
-    from limbo_ghost.utils.config import Settings
-
-    per_minute: int = Settings.from_env().rate_limit_per_minute
-    return limiter.limit(f"{per_minute}/minute")

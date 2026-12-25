@@ -91,10 +91,14 @@ class ConsciousnessMLP:
             0.0, -0.1, 0.2, -0.1, 0.0, 0.1, -0.2, 0.0
         ], dtype=np.float64)
         self.w2 = np.array([
-            [ 1.6, -0.2, -0.4, -1.8,  1.2, -1.4, -0.2,  1.4, -0.3,  0.8, -1.5,  0.9, -0.2, -0.8,  1.5, -0.1],
-            [-0.4,  1.0, -0.2,  0.2, -0.2,  0.4,  0.6, -0.3,  0.7,  0.1,  0.2, -0.2,  0.4,  0.5, -0.3,  0.6],
-            [-0.3, -0.2,  1.8, -0.6, -0.1, -0.3,  0.5,  0.1, -0.1,  1.2, -0.4,  0.0,  0.9, -0.2, -0.2,  0.3],
-            [-1.2,  0.2, -0.5,  2.2, -1.0,  1.8, -0.4, -1.3,  0.2, -0.9,  2.0, -1.0, -0.3,  1.2, -1.4,  0.0],
+            [1.6, -0.2, -0.4, -1.8, 1.2, -1.4, -0.2, 1.4,
+             -0.3, 0.8, -1.5, 0.9, -0.2, -0.8, 1.5, -0.1],
+            [-0.4, 1.0, -0.2, 0.2, -0.2, 0.4, 0.6, -0.3,
+             0.7, 0.1, 0.2, -0.2, 0.4, 0.5, -0.3, 0.6],
+            [-0.3, -0.2, 1.8, -0.6, -0.1, -0.3, 0.5, 0.1,
+             -0.1, 1.2, -0.4, 0.0, 0.9, -0.2, -0.2, 0.3],
+            [-1.2, 0.2, -0.5, 2.2, -1.0, 1.8, -0.4, -1.3,
+             0.2, -0.9, 2.0, -1.0, -0.3, 1.2, -1.4, 0.0],
         ], dtype=np.float64)
         self.b2 = np.array([0.1, 0.0, -0.1, -0.1], dtype=np.float64)
 
@@ -132,7 +136,9 @@ class ConsciousnessMLP:
         anti_collapse = (1.0 - f[5]) * 0.15
         score = float(np.clip(structure + amplitude + anti_collapse, 0.0, 1.0))
         # blend with NN belief against flatline
-        score = float(np.clip(0.7 * score + 0.3 * (1.0 - prob_map["ISOELECTRIC_FLATLINE"]), 0.0, 1.0))
+        score = float(np.clip(
+            0.7 * score + 0.3 * (1.0 - prob_map["ISOELECTRIC_FLATLINE"]), 0.0, 1.0
+        ))
         confidence = float(round(float(np.max(probs)), 4))
 
         interpretation = _interpret(phase, score, prob_map)
@@ -148,22 +154,27 @@ class ConsciousnessMLP:
 def _interpret(phase: str, score: float, probs: dict[str, float]) -> str:
     if phase == "NORMAL":
         return (
-            "Model, kay?tta d?zenli ve yap?land?r?lm?? EEG aktivitesi g?r?yor. "
-            "Bu ?r?nt?, bilincin korunmas?yla uyumlu sinyal yap?s?na daha yak?n (ara?t?rma/demonstrasyon yorumu; klinik tan? de?ildir)."
+            "Model, kayıtta düzenli ve yapılandırılmış EEG aktivitesi görüyor. "
+            "Bu örüntü, bilincin korunmasıyla uyumlu sinyal yapısına daha yakın "
+            "(araştırma/demonstrasyon yorumu; klinik tanı değildir)."
         )
     if phase == "HYPOXIA":
         return (
-            "Model, oksijen azalmas?na ba?l? yava?lama/da??lma ?r?nt?s? g?r?yor. "
-            "Bilin? d?zeyi azal?yor olabilir; ancak bu sadece sinyal ?r?nt?s? tahminidir, kesin bilin? kan?t? de?ildir."
+            "Model, oksijen azalmasına bağlı yavaşlama/dağılma örüntüsü görüyor. "
+            "Bilinç düzeyi azalıyor olabilir; ancak bu sadece sinyal örüntüsü "
+            "tahminidir, kesin bilinç kanıtı değildir."
         )
     if phase == "TERMINAL_DISCHARGE":
         return (
-            "Model, terminal d?nemde k?sa s?reli y?ksek senkronizasyon/de?arj benzeri bir ?r?nt? g?r?yor. "
-            "Literat?rde tart???lan 'son dalgalanma' ile bi?imsel olarak benzer olabilir; bu kay?t ?zerinden bilin? ya?and???n? kan?tlamaz."
+            "Model, terminal dönemde kısa süreli yüksek senkronizasyon/deşarj "
+            "benzeri bir örüntü görüyor. Literatürde tartışılan 'son dalgalanma' "
+            "ile biçimsel olarak benzer olabilir; bu kayıt üzerinden bilinç "
+            "yaşandığını kanıtlamaz."
         )
     return (
-        "Model, aktivitenin b?y?k ?l??de bask?land???/d?zle?ti?i (izoelektrik benzeri) bir ?r?nt? g?r?yor. "
-        "Bu ?r?nt? bilin?li i?lemenin s?rd??? y?n?nde zay?f sinyal verir; yine de bu bir klinik karar de?ildir."
+        "Model, aktivitenin büyük ölçüde baskılandığı/düzleştiği (izoelektrik "
+        "benzeri) bir örüntü görüyor. Bu örüntü bilinçli işlemenin sürdüğü "
+        "yönünde zayıf sinyal verir; yine de bu bir klinik karar değildir."
     )
 
 

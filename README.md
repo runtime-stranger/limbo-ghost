@@ -1,36 +1,45 @@
 # LIMBO-GHOST
 
-![Tests](https://img.shields.io/badge/tests-75%20passed-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-82%25-success)
-![Python](https://img.shields.io/badge/python-3.12-blue)
+![Tests](https://img.shields.io/badge/tests-157%20passed-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-84%25-success)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+[![Live](https://img.shields.io/badge/live-open%20the%20site-ff9d63)](https://runtime-stranger.github.io/limbo-ghost/)
 
 **Near-Death Neural Decay & Last-Signal Recovery Analyzer**
 
 > FOR RESEARCH & EDUCATIONAL USE ONLY. NOT INTENDED FOR CLINICAL DIAGNOSIS
-> OR PATIENT CARE (SaMD / FDA / CE MDR EXEMPT).
+> OR PATIENT CARE. NOT A MEDICAL DEVICE.
 
+### ▶ Live site / Canlı site: <https://runtime-stranger.github.io/limbo-ghost/>
 
+**[English](#english)** · **[Türkçe](#türkçe)**
 
-![Frontend Dashboard](docs/frontend.png)
+![LIMBO-GHOST: glittering brain, upload panel, results and film](docs/frontend.png)
 
 ---
 
 # English
 
-## Overview
+## What is it?
 
-LIMBO-GHOST is an end-to-end biomedical-AI research platform that analyzes
-terminal-EEG recordings (cardiac arrest / anoxia) to extract neural metrics
-and reconstruct heavily corrupted signals in real time.
+Drop in an EEG recording and LIMBO-GHOST tells you, in plain language, what the
+brain waves look like: the threshold of death, a dream, dreamless sleep, a
+seizure, anesthesia, meditation or ordinary waking. It then turns that recording
+into a short animated film about a small light, the Spark, travelling through it.
 
-At cardiac arrest, cortical electrical activity does not cease immediately.
-Following a brief period of hyper-synchronous discharge, the EEG undergoes a
-rapid transition from structured rhythmic activity to isoelectric silence over
-a timescale of seconds. This window is of interest in clinical and scientific
-research because it may reflect residual information processing in the
-hypoxic brain. This project quantifies that transition with information-
-theoretic and spectral metrics, and attempts to recover the underlying signal
-structure from the final, noise-corrupted epoch.
+At cardiac arrest, cortical activity does not stop at once: it fades, sometimes
+after a brief surge, towards electrical silence. The project measures that
+transition, and says just as clearly when it is **not** there.
+
+## How to use it (no installation)
+
+1. Open the [live site](https://runtime-stranger.github.io/limbo-ghost/).
+2. Drop your EEG file, or press one of the synthetic examples.
+3. Press **Analyse**. Read the verdict, then the two 10-point lists, then watch the film.
+
+The live site runs the project's Python code inside your browser (Pyodide). Your
+recording is **not uploaded anywhere**. The first analysis downloads the engine,
+which can take about a minute; later ones are faster.
 
 ## Key Features
 
@@ -50,8 +59,21 @@ structure from the final, noise-corrupted epoch.
 - **Cybersecurity & Compliance:** automated HIPAA/GDPR metadata de-identification
   layer, API key authentication (`X-API-Key`), rate limiting (SlowAPI), and
   structured JSON logging (structlog).
-- **Real-Time Dashboard:** responsive HTML5 Canvas/WebGL visualization terminal
-  rendering live signals and status classifications at 60 FPS.
+- **Clear verdict first:** dying pattern *found*, *not found* or *cannot be
+  decided*, followed by the state that was found and any other states present.
+- **Scenario recognition from the signal, not the file name:** threshold of death
+  (afterlife reading), dream (REM), dreamless sleep, seizure-like,
+  anesthesia/coma, meditation or waking. If nothing fits, it says so.
+- **Large, real files:** EDF, BDF, CSV, TXT, NPY and MAT up to 1 GB. EDF/BDF is read
+  block by block and scanned from start to end; a 22-hour recording took about 25 s
+  on a desktop computer.
+- **Two 10-point readings for everyone:** a medical analysis with measured values,
+  and an AI afterlife estimate in everyday words.
+- **A film for every recording:** eight chapters drawn live in 3D. Camera, light,
+  sound and story follow the measurements; downloadable as WebM.
+- **A living page:** glitter spirals and moving rings that breathe with the
+  recording. Touch the brain and an impulse runs through it. Turkish/English,
+  dark/light.
 
 ## Repository Structure
 
@@ -59,15 +81,15 @@ structure from the final, noise-corrupted epoch.
 limbo-ghost/
 ├── .github/workflows/     # CI: lint, tests, coverage
 ├── data/                  # raw / processed / sample datasets (gitignored)
-├── frontend/              # Canvas dashboard (Vite dev server optional)
-├── scripts/               # training, ONNX export, LSL simulator, PhysioNet fetch
+├── frontend/              # single-page site (WebGL) + in-browser engine worker
+├── scripts/               # static site build, training, ONNX export, LSL simulator
 ├── src/limbo_ghost/
-│   ├── backend/           # FastAPI app, security, schemas, streaming
-│   ├── data/              # PhysioNet loaders, LSL stream generator
-│   ├── models/            # DAE, classifier, ONNX export + inference
+│   ├── backend/           # FastAPI app, report + story, security, streaming
+│   ├── data/              # EEG file reader, PhysioNet loaders, LSL generator
+│   ├── models/            # DAE, classifier, scenario rules, ONNX export + inference
 │   ├── processing/        # filters, entropy, LZC, PLV, band powers, pipeline
 │   └── utils/             # config, structured logger, de-identification
-├── tests/                 # pytest suite (75 tests, 82% coverage)
+├── tests/                 # pytest suite (157 tests, 84% coverage)
 ├── pyproject.toml         # package build configuration & dependencies
 └── README.md
 ```
@@ -76,7 +98,7 @@ limbo-ghost/
 
 **Prerequisites**
 - Python 3.10+
-- Node.js / modern browser (for the frontend)
+- A modern browser with WebGL
 
 ```bash
 git clone https://github.com/runtime-stranger/limbo-ghost.git
@@ -97,10 +119,10 @@ pip install -e ".[ml,viz,dev]"
 
 ```bash
 # No auth (local demo)
-uvicorn limbo_ghost.backend.main:app --host 0.0.0.0 --port 8000
+uvicorn limbo_ghost.backend.main:app --host 127.0.0.1 --port 8000
 
 # With API-key auth
-set LIMBO_API_KEY=change-me       # PowerShell
+$env:LIMBO_API_KEY="change-me"    # PowerShell
 export LIMBO_API_KEY=change-me    # bash
 uvicorn limbo_ghost.backend.main:app --port 8000
 ```
@@ -109,14 +131,7 @@ Interactive API docs: `http://localhost:8000/docs`.
 
 ### Run the dashboard
 
-```bash
-cd frontend
-npm install
-npm run dev        # http://localhost:5173 (proxies /ws and /api to :8000)
-```
-
-Or serve the static UI from FastAPI: open
-`http://localhost:8000/static/index.html`.
+Start the backend and open `http://localhost:8000/`.
 
 ### Train + export the reconstruction model
 
@@ -132,6 +147,43 @@ python scripts/run_lsl_simulator.py --seconds 60 --channels 8
 ```
 
 Consume with any LSL-compatible tool (e.g. `pylsl`, LabRecorder, OpenViBE).
+
+## Upload Analysis & Scenario Recognition
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/analyze-upload` | Analyse a file (form fields: `file`, `fs_hint`, `title`, `category`; 1 GB limit) |
+| `GET /api/demo/{scenario}` | Analyse a synthetic example (`terminal`, `dream`, `sleep`, `epilepsy`, `anesthesia`, `meditation`, `normal`) |
+
+The recording is scanned in 30-second epochs. Each epoch is judged with readable
+rules (`models/scenario.py`): amplitude, the slope of the 1/f background, rhythms
+standing above that background, sleep spindles, repetition, and suppression.
+A dying pattern is named only if activity fades and does **not** return before the
+recording ends. A flat line of exact zeros counts as a disconnected device.
+
+### Checked on real recordings (PhysioNet)
+
+| Recording | Result |
+|---|---|
+| Sleep-EDF SC4001 (one sleeper, 942 scored epochs, stage N1 left out) | 92.6% agreement: REM 95%, NREM 96%, wake 87% |
+| CHB-MIT chb01_03 (1 hour, one seizure at 2996–3036 s) | the seizure epoch found, no false seizure epochs |
+| EEGMMIDB S001R01 and S001R02 (awake, eyes open/closed) | both "awake" |
+| All four | no false dying pattern |
+
+**Limits:** the thresholds were tuned on these same recordings, so expect lower
+agreement on new people and devices. The dying pattern has only been tested on
+synthetic signals. REM cannot be confirmed without eye and muscle channels, and
+light sleep (N1) is often read as dreaming or waking. Percentages are resemblance scores,
+not probabilities. The neurologist, psychiatrist and "language of the soul"
+voices are a narrative style, not expert opinions, and nothing here is evidence
+of an afterlife. The film is drawn by code, not by a generative video model.
+
+### Build the static site
+
+```bash
+python scripts/build_site.py --out site
+python -m http.server --directory site 8080
+```
 
 ## Signal Processing & Features
 
@@ -189,7 +241,9 @@ Response frames:
 | Control | Implementation |
 |---|---|
 | Authentication | `X-API-Key` header, constant-time `hmac.compare_digest` |
-| Rate limiting | `slowapi` sliding window (default 120 req/min) |
+| Rate limiting | `slowapi`, per client and route (default 120 req/min, `LIMBO_RATE_LIMIT`) |
+| Upload safety | 1 GB limit checked before reading, pickled NPY refused, file paths dropped |
+| Browser headers | `nosniff`, `no-referrer`, no framing; Content-Security-Policy on the static site |
 | CORS | explicit allow-list, credentials enabled |
 | Input validation | Pydantic schemas with physical range constraints |
 | De-identification | HMAC-SHA256 pseudo-ID; identifiers stripped |
@@ -222,7 +276,10 @@ complying with local IRB/ethics and data-transfer agreements.
 - [x] LSL simulator + PhysioNet loaders
 - [x] Secure FastAPI + WebSocket API
 - [x] Real-time dashboard
-- [x] Test suite with 82% coverage
+- [x] EEG upload, scenario recognition and per-recording film
+- [x] Whole-recording scan, clear verdict and server-free live site
+- [x] Test suite with 84% coverage
+- [ ] Validate scenario recognition on recordings it was not tuned on
 - [ ] Training script on real PhysioNet data (docs + instructions)
 - [ ] Real LSL acquisition adapter for OpenBCI / BrainVision
 - [ ] Signal-recovery benchmark harness (random dropout sweeps)
@@ -235,19 +292,26 @@ MIT © LIMBO-GHOST contributors. See [LICENSE](LICENSE).
 
 # Türkçe
 
-## Genel Bakış
+## Bu nedir?
 
-LIMBO-GHOST; terminal EEG kayıtlarını (kalp durması / anoksi) analiz ederek
-nöral ölçütler çıkaran ve ağır bozulmuş sinyalleri gerçek zamanlı olarak
-yeniden yapılandıran, uçtan uca biyomedikal-yapay zekâ araştırma platformudur.
+Bir EEG kaydı bırak; LIMBO-GHOST beyin dalgalarının neye benzediğini sade bir
+dille söylesin: ölüm eşiği, rüya, rüyasız uyku, nöbet, anestezi, meditasyon ya da
+sıradan uyanıklık. Sonra o kaydı, içinde Kıvılcım adlı küçük bir ışığın yolculuk
+ettiği kısa bir animasyon filmine dönüştürsün.
 
-Kalp durmasında kortikal elektriksel aktivite anında sona ermez. Kısa bir
-hiper-senkron deşarj döneminin ardından EEG, saniyeler mertebesinde yapısal
-ritmik aktiviteden izoelektrik sessizliğe hızlı bir geçiş yaşar. Bu pencere,
-hipoksik beyindeki artık bilgi işlemeyi yansıtabileceği için klinik ve
-bilimsel araştırmalarda ilgi çekicidir. Bu proje, bu geçişi bilgi kuramsal ve
-spektral ölçütlerle sayısal olarak ifade eder ve gürültüye bozulmuş son
-dönemden temel sinyal yapısını yeniden elde etmeye çalışır.
+Kalp durduğunda beyin etkinliği bir anda kesilmez; bazen kısa bir yükselişin
+ardından elektriksel sessizliğe doğru söner. Proje bu geçişi ölçer ve kayıtta
+böyle bir iz **yoksa** bunu da açıkça söyler.
+
+## Nasıl kullanılır? (kurulum gerekmez)
+
+1. [Canlı siteyi](https://runtime-stranger.github.io/limbo-ghost/) aç.
+2. EEG dosyanı sürükle ya da yapay örneklerden birine bas.
+3. **Analiz et** düğmesine bas. Önce kararı, sonra iki tane 10 maddelik listeyi oku, ardından filmi izle.
+
+Canlı site, projenin Python kodunu tarayıcının içinde çalıştırır (Pyodide).
+Kaydın **hiçbir yere yüklenmez**. İlk analizde motor indirildiği için bir dakika
+kadar beklemen gerekebilir; sonrakiler daha hızlıdır.
 
 ## Temel Özellikler
 
@@ -268,8 +332,21 @@ dönemden temel sinyal yapısını yeniden elde etmeye çalışır.
 - **Siber Güvenlik ve Uyum:** otomatik HIPAA/GDPR meta veri kimlikten arındırma
   katmanı, API anahtarı kimlik doğrulaması (`X-API-Key`), hız sınırlama
   (SlowAPI) ve yapılandırılmış JSON günlükleme (structlog).
-- **Gerçek Zamanlı Panel:** canlı sinyalleri ve durum sınıflandırmalarını
-  60 FPS'de işleyen duyarlı HTML5 Canvas/WebGL görselleştirme terminali.
+- **Önce net karar:** ölüm süreci izi *var*, *yok* ya da *karar verilemiyor*;
+  ardından bulunan hal ve kayıttaki diğer haller.
+- **Dosya adına değil sinyale bakan tanıma:** ölüm eşiği (afterlife okuması), rüya
+  (REM), rüyasız uyku, nöbet benzeri, anestezi/koma, meditasyon veya uyanıklık.
+  Hiçbiri uymuyorsa bunu söyler.
+- **Büyük ve gerçek dosyalar:** 1 GB'a kadar EDF, BDF, CSV, TXT, NPY ve MAT. EDF/BDF
+  parça parça okunur ve baştan sona taranır; 22 saatlik bir kayıt masaüstü
+  bilgisayarda yaklaşık 25 saniye sürdü.
+- **Herkes için iki tane 10 maddelik okuma:** ölçülmüş değerlerle tıbbi analiz ve
+  gündelik dille AI afterlife tahmini.
+- **Her kayda ayrı film:** canlı çizilen 3D sekiz bölüm. Kamera, ışık, ses ve
+  hikâye ölçümlere göre değişir; WebM olarak indirilebilir.
+- **Yaşayan bir sayfa:** kayıtla birlikte nefes alan sim spiralleri ve hareketli
+  halkalar. Beyne dokun, içinden bir sinir iletisi geçsin. Türkçe/İngilizce,
+  koyu/açık tema.
 
 ## Depo Yapısı
 
@@ -277,15 +354,15 @@ dönemden temel sinyal yapısını yeniden elde etmeye çalışır.
 limbo-ghost/
 ├── .github/workflows/     # CI: lint, test, kapsama
 ├── data/                  # ham / işlenmiş / örnek veri kümeleri (gitignore)
-├── frontend/              # Canvas panel (Vite dev sunucusu isteğe bağlı)
-├── scripts/               # eğitim, ONNX dışa aktarma, LSL simülatör, PhysioNet
+├── frontend/              # tek sayfalık site (WebGL) + tarayıcı içi analiz motoru
+├── scripts/               # statik site, eğitim, ONNX dışa aktarma, LSL simülatör
 ├── src/limbo_ghost/
-│   ├── backend/           # FastAPI uygulaması, güvenlik, şemalar, akış
-│   ├── data/              # PhysioNet yükleyicileri, LSL akış üreteci
-│   ├── models/            # DAE, sınıflandırıcı, ONNX dışa aktarma + çıkarım
+│   ├── backend/           # FastAPI uygulaması, rapor + hikâye, güvenlik, akış
+│   ├── data/              # EEG dosya okuyucu, PhysioNet yükleyicileri, LSL üreteci
+│   ├── models/            # DAE, sınıflandırıcı, senaryo kuralları, ONNX dışa aktarma + çıkarım
 │   ├── processing/        # filtreler, entropi, LZC, PLV, bant güçleri, hat
 │   └── utils/             # yapılandırma, yapılandırılmış günlükçü, kimlikten arındırma
-├── tests/                 # pytest paketi (75 test, %82 kapsama)
+├── tests/                 # pytest paketi (157 test, %84 kapsama)
 ├── pyproject.toml         # paket derleme yapılandırması ve bağımlılıklar
 └── README.md
 ```
@@ -294,7 +371,7 @@ limbo-ghost/
 
 **Ön Gereksinimler**
 - Python 3.10+
-- Node.js / modern tarayıcı (ön uç için)
+- WebGL destekleyen güncel bir tarayıcı
 
 ```bash
 git clone https://github.com/runtime-stranger/limbo-ghost.git
@@ -315,10 +392,10 @@ pip install -e ".[ml,viz,dev]"
 
 ```bash
 # Kimlik doğrulamasız (yerel demo)
-uvicorn limbo_ghost.backend.main:app --host 0.0.0.0 --port 8000
+uvicorn limbo_ghost.backend.main:app --host 127.0.0.1 --port 8000
 
 # API anahtarlı
-set LIMBO_API_KEY=change-me       # PowerShell
+$env:LIMBO_API_KEY="change-me"    # PowerShell
 export LIMBO_API_KEY=change-me    # bash
 uvicorn limbo_ghost.backend.main:app --port 8000
 ```
@@ -327,14 +404,7 @@ Etkileşimli API dokümantasyonu: `http://localhost:8000/docs`.
 
 ### Paneli çalıştırın
 
-```bash
-cd frontend
-npm install
-npm run dev        # http://localhost:5173 (/ws ve /api'yi :8000'e yönlendirir)
-```
-
-Statik arayüzü FastAPI üzerinden sunmak için:
-`http://localhost:8000/static/index.html` adresini açın.
+Backend'i başlatıp `http://localhost:8000/` adresini aç.
 
 ### Yeniden yapılandırma modelini eğitin ve dışa aktarın
 
@@ -350,6 +420,43 @@ python scripts/run_lsl_simulator.py --seconds 60 --channels 8
 ```
 
 Herhangi bir LSL uyumlu araçla tüketin (örn. `pylsl`, LabRecorder, OpenViBE).
+
+## Dosya Analizi ve Senaryo Tanıma
+
+| Uç nokta | Görevi |
+|---|---|
+| `POST /api/analyze-upload` | Dosya analiz eder (form alanları: `file`, `fs_hint`, `title`, `category`; sınır 1 GB) |
+| `GET /api/demo/{scenario}` | Yapay örnek analiz eder (`terminal`, `dream`, `sleep`, `epilepsy`, `anesthesia`, `meditation`, `normal`) |
+
+Kayıt 30 saniyelik bölümler halinde taranır. Her bölüm okunabilir kurallarla
+değerlendirilir (`models/scenario.py`): genlik, 1/f arka planının eğimi, bu arka
+planın üstüne çıkan ritimler, uyku iğcikleri, tekrar ve sessizleşme. Ölüm süreci
+izi, yalnızca etkinlik sönüyor ve kayıt bitene kadar geri **gelmiyorsa** bildirilir.
+Tam sıfırlardan oluşan düz çizgi, bağlantısı kopmuş cihaz sayılır.
+
+### Gerçek kayıtlarla sınama (PhysioNet)
+
+| Kayıt | Sonuç |
+|---|---|
+| Sleep-EDF SC4001 (tek kişi, puanlanmış 942 bölüm, N1 evresi hariç) | %92,6 uyum: REM %95, NREM %96, uyanıklık %87 |
+| CHB-MIT chb01_03 (1 saat, 2996–3036. saniyelerde tek nöbet) | nöbet bölümü bulundu, yanlış nöbet bölümü yok |
+| EEGMMIDB S001R01 ve S001R02 (uyanık, göz açık/kapalı) | ikisi de "uyanık" |
+| Dördü birden | yanlış ölüm süreci izi yok |
+
+**Sınırlar:** eşik değerleri bu kayıtların kendisiyle ayarlandı; yeni kişi ve
+cihazlarda uyumun daha düşük olması beklenir. Ölüm süreci izi yalnızca yapay
+sinyallerle denendi. REM, göz ve kas kanalları olmadan kesinleştirilemez; hafif
+uyku (N1) çoğu zaman rüya ya da uyanıklık olarak okunur. Yüzdeler benzerlik skorudur,
+olasılık değildir. Nörolog, psikiyatrist ve "ruhun dili" sesleri bir anlatım
+biçimidir, uzman görüşü değildir; buradaki hiçbir şey ölümden sonra yaşamın
+kanıtı sayılmaz. Film, üretken bir video modeliyle değil, kodla çizilir.
+
+### Statik siteyi derleme
+
+```bash
+python scripts/build_site.py --out site
+python -m http.server --directory site 8080
+```
 
 ## Sinyal İşleme ve Özellikler
 
@@ -408,7 +515,9 @@ Yanıt çerçeveleri:
 | Kontrol | Uygulama |
 |---|---|
 | Kimlik doğrulama | `X-API-Key` başlığı, sabit süreli `hmac.compare_digest` |
-| Hız sınırlama | `slowapi` kayan pencere (varsayılan 120 istek/dk) |
+| Hız sınırlama | `slowapi`, istemci ve uç nokta başına (varsayılan 120 istek/dk, `LIMBO_RATE_LIMIT`) |
+| Yükleme güvenliği | okumadan önce denetlenen 1 GB sınırı, pickle içeren NPY reddi, dosya yollarının atılması |
+| Tarayıcı başlıkları | `nosniff`, `no-referrer`, çerçeveleme yasağı; statik sitede Content-Security-Policy |
 | CORS | açık izin listesi, kimlik bilgileri etkin |
 | Girdi doğrulama | fiziksel aralık kısıtlamalı Pydantic şemaları |
 | Kimlikten arındırma | HMAC-SHA256 sözde kimlik; tanımlayıcılar temizlenir |
@@ -441,7 +550,10 @@ IRB/etik ve veri aktarım anlaşmalarına uymak sizin sorumluluğunuzdadır.
 - [x] LSL simülatörü + PhysioNet yükleyicileri
 - [x] Güvenli FastAPI + WebSocket API
 - [x] Gerçek zamanlı panel
-- [x] %82 kapsamalı test paketi
+- [x] EEG yükleme, senaryo tanıma ve kayda özel film
+- [x] Tüm kaydı tarama, net karar ve sunucusuz canlı site
+- [x] %84 kapsamalı test paketi
+- [ ] Senaryo tanımayı, ayarında kullanılmayan kayıtlarla doğrulama
 - [ ] Gerçek PhysioNet verisinde eğitim betiği (dokümantasyon + talimatlar)
 - [ ] OpenBCI / BrainVision için gerçek LSL alım bağdaştırıcısı
 - [ ] Sinyal kurtarma kıyaslama aracı (rastgele kesinti taramaları)

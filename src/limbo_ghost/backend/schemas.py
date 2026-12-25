@@ -87,6 +87,12 @@ class AnalyzeResponse(BaseModel):
 
     ok: bool = True
     filename: str
+    title: str = ""
+    category: dict[str, Any] = Field(default_factory=dict)
+    scenario: dict[str, Any] = Field(default_factory=dict)
+    verdict: dict[str, str] = Field(default_factory=dict)
+    expert: dict[str, Any] = Field(default_factory=dict)
+    window: dict[str, float] = Field(default_factory=dict)
     fs: float
     n_channels: int
     n_samples: int
@@ -96,7 +102,9 @@ class AnalyzeResponse(BaseModel):
     reconstructed_preview: list[float] | None = None
     metrics: FeatureResponse
     prediction: dict[str, Any]
-    timeline: list[dict[str, Any]] = Field(default_factory=list)
+    analysis_items: list[dict[str, Any]] = Field(default_factory=list)
+    afterlife_predictions: list[dict[str, Any]] = Field(default_factory=list)
+    story: dict[str, Any] = Field(default_factory=dict)
     notice: str
 
 
