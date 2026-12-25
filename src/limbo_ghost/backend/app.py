@@ -62,7 +62,7 @@ from limbo_ghost.utils.logger import configure_logging, log_event
 logger = logging.getLogger(__name__)
 
 # Largest accepted recording.
-MAX_UPLOAD_MB: int = 1024
+MAX_UPLOAD_MB: int = 5 * 1024
 
 
 def _api_key_dependency(cfg: Settings) -> Any:
@@ -238,12 +238,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Scan an uploaded EEG recording of any length and narrate what it holds."""
         if file.size and file.size > MAX_UPLOAD_MB * 1024 * 1024:
             raise HTTPException(
-                status_code=413, detail=f"Dosya çok büyük (en fazla {MAX_UPLOAD_MB} MB)."
+                status_code=413, detail=f"Dosya çok büyük (en fazla {MAX_UPLOAD_MB // 1024} GB)."
             )
         name = Path((file.filename or "upload").replace("\\", "/")).name
 
         def work() -> dict[str, Any]:
-            # The upload is spooled to disk; EDF/BDF is then read block by block.
+            # The upload is spooled to disk; EDF, BDF and large NPY are read block by block.
             rec = open_recording(file.file, name, fs_hint)
             return analyse_recording(rec, name, title, category, _reconstruct)
 

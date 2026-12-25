@@ -12,7 +12,7 @@
 
 <https://runtime-stranger.github.io/limbo-ghost/>
 
-<img alt="tests: 176 passed" src="https://img.shields.io/badge/tests-176%20passed-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="coverage: 85%" src="https://img.shields.io/badge/coverage-85%25-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="runs in the browser" src="https://img.shields.io/badge/runs-in%20your%20browser-ff9d63?style=flat-square&labelColor=42202a" />
+<img alt="tests: 181 passed" src="https://img.shields.io/badge/tests-181%20passed-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="coverage: 85%" src="https://img.shields.io/badge/coverage-85%25-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="runs in the browser" src="https://img.shields.io/badge/runs-in%20your%20browser-ff9d63?style=flat-square&labelColor=42202a" />
 
 **[English](#english)** · **[Türkçe](#türkçe)**
 
@@ -32,7 +32,8 @@ brain waves look like: the threshold of death, a dream, dreamless sleep, a
 seizure, anesthesia, meditation or ordinary waking. It then turns that recording
 into a short animated film about a small light, the Spark, travelling through it.
 
-**The name:** *limbo* is the threshold between two shores, neither here nor beyond.
+**The name:** Limbo-Ghost describes an uncertain, ghostly state of being: caught between two worlds or states, neither fully present nor entirely gone.
+*limbo* is the threshold between two shores, neither here nor beyond.
 The *ghost* is the trace left by what has gone. The project stands on that threshold
 and asks: as the light goes out, does only a trace remain, or does a journey begin?
 It does not claim to know; it reads the trace with care.
@@ -67,8 +68,9 @@ which can take about a minute; later ones are faster.
 - **Scenario recognition from the signal, not the file name:** threshold of death
   (afterlife reading), dream (REM), dreamless sleep, seizure-like,
   anesthesia/coma, meditation or waking. If nothing fits, it says so.
-- **Large, real files:** EDF, BDF, CSV, TXT, NPY and MAT up to 1 GB. EDF/BDF is read
-  block by block and scanned from start to end; a 22-hour recording took about 25 s
+- **Large, real files:** EDF, BDF, CSV, TXT, NPY and MAT up to 5 GB. EDF/BDF is read
+  block by block (NPY too when large). Up to four hours is scanned without gaps, longer
+  recordings are sampled evenly from start to end; a 22-hour recording took about 25 s
   on a desktop computer.
 - **Two 10-point readings for everyone:** a medical analysis with measured values,
   and an AI afterlife estimate in everyday words. Scores, wording and the evidence
@@ -113,7 +115,7 @@ limbo-ghost/
 │   ├── models/            # DAE, classifier, scenario rules, ONNX export + inference
 │   ├── processing/        # filters, entropy, LZC, PLV, band powers, pipeline
 │   └── utils/             # config, structured logger, de-identification
-├── tests/                 # pytest suite (176 tests, 85% coverage)
+├── tests/                 # pytest suite (181 tests, 85% coverage)
 ├── pyproject.toml         # package build configuration & dependencies
 └── README.md
 ```
@@ -176,7 +178,7 @@ Consume with any LSL-compatible tool (e.g. `pylsl`, LabRecorder, OpenViBE).
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/analyze-upload` | Analyse a file (form fields: `file`, `fs_hint`, `title`, `category`; 1 GB limit) |
+| `POST /api/analyze-upload` | Analyse a file (form fields: `file`, `fs_hint`, `title`, `category`; 5 GB limit) |
 | `GET /api/demo/{scenario}` | Analyse a synthetic example (`terminal`, `dream`, `sleep`, `epilepsy`, `anesthesia`, `meditation`, `normal`) |
 
 The recording is scanned in 30-second epochs. Each epoch is judged with readable
@@ -266,7 +268,7 @@ Response frames:
 |---|---|
 | Authentication | `X-API-Key` header, constant-time `hmac.compare_digest` |
 | Rate limiting | `slowapi`, per client and route (default 120 req/min, `LIMBO_RATE_LIMIT`) |
-| Upload safety | 1 GB limit checked before reading, pickled NPY refused, file paths dropped |
+| Upload safety | 5 GB limit checked before reading, pickled NPY refused, file paths dropped |
 | Browser headers | `nosniff`, `no-referrer`, no framing; Content-Security-Policy on the static site |
 | CORS | explicit allow-list, credentials enabled |
 | Input validation | Pydantic schemas with physical range constraints |
@@ -338,7 +340,8 @@ dille söylesin: ölüm eşiği, rüya, rüyasız uyku, nöbet, anestezi, medita
 sıradan uyanıklık. Sonra o kaydı, içinde Kıvılcım adlı küçük bir ışığın yolculuk
 ettiği kısa bir animasyon filmine dönüştürsün.
 
-**Adın anlamı:** *Limbo* iki kıyı arasındaki eşiktir, ne burası ne ötesi. *Ghost*,
+**Adın anlamı:** Limbo-Ghost, iki dünya veya durum arasında sıkışıp kalmış, ne tam var olan ne de tamamen kaybolmuş belirsiz/hayaletimsi bir varoluş halini ifade eder.
+*Limbo* iki kıyı arasındaki eşiktir, ne burası ne ötesi. *Ghost*,
 gidenin geride bıraktığı izdir. Proje o eşikte durup sorar: Işık sönerken geriye
 yalnızca bir iz mi kalır, yoksa bir yolculuk mu başlar? Cevabı bildiğini söylemez;
 izi dikkatle okur.
@@ -373,8 +376,9 @@ kadar beklemen gerekebilir; sonrakiler daha hızlıdır.
 - **Dosya adına değil sinyale bakan tanıma:** ölüm eşiği (afterlife okuması), rüya
   (REM), rüyasız uyku, nöbet benzeri, anestezi/koma, meditasyon veya uyanıklık.
   Hiçbiri uymuyorsa bunu söyler.
-- **Büyük ve gerçek dosyalar:** 1 GB'a kadar EDF, BDF, CSV, TXT, NPY ve MAT. EDF/BDF
-  parça parça okunur ve baştan sona taranır; 22 saatlik bir kayıt masaüstü
+- **Büyük ve gerçek dosyalar:** 5 GB'a kadar EDF, BDF, CSV, TXT, NPY ve MAT. EDF/BDF
+  parça parça okunur, büyük NPY de öyle. Dört saate kadar olan kayıt boşluksuz, daha
+  uzunu baştan sona eşit aralıklarla taranır; 22 saatlik bir kayıt masaüstü
   bilgisayarda yaklaşık 25 saniye sürdü.
 - **Herkes için iki tane 10 maddelik okuma:** ölçülmüş değerlerle tıbbi analiz ve
   gündelik dille AI afterlife tahmini. Puanlar, cümleler ve her maddenin dayanağı
@@ -420,7 +424,7 @@ limbo-ghost/
 │   ├── models/            # DAE, sınıflandırıcı, senaryo kuralları, ONNX dışa aktarma + çıkarım
 │   ├── processing/        # filtreler, entropi, LZC, PLV, bant güçleri, hat
 │   └── utils/             # yapılandırma, yapılandırılmış günlükçü, kimlikten arındırma
-├── tests/                 # pytest paketi (176 test, %85 kapsama)
+├── tests/                 # pytest paketi (181 test, %85 kapsama)
 ├── pyproject.toml         # paket derleme yapılandırması ve bağımlılıklar
 └── README.md
 ```
@@ -483,7 +487,7 @@ Herhangi bir LSL uyumlu araçla tüketin (örn. `pylsl`, LabRecorder, OpenViBE).
 
 | Uç nokta | Görevi |
 |---|---|
-| `POST /api/analyze-upload` | Dosya analiz eder (form alanları: `file`, `fs_hint`, `title`, `category`; sınır 1 GB) |
+| `POST /api/analyze-upload` | Dosya analiz eder (form alanları: `file`, `fs_hint`, `title`, `category`; sınır 5 GB) |
 | `GET /api/demo/{scenario}` | Yapay örnek analiz eder (`terminal`, `dream`, `sleep`, `epilepsy`, `anesthesia`, `meditation`, `normal`) |
 
 Kayıt 30 saniyelik bölümler halinde taranır. Her bölüm okunabilir kurallarla
@@ -574,7 +578,7 @@ Yanıt çerçeveleri:
 |---|---|
 | Kimlik doğrulama | `X-API-Key` başlığı, sabit süreli `hmac.compare_digest` |
 | Hız sınırlama | `slowapi`, istemci ve uç nokta başına (varsayılan 120 istek/dk, `LIMBO_RATE_LIMIT`) |
-| Yükleme güvenliği | okumadan önce denetlenen 1 GB sınırı, pickle içeren NPY reddi, dosya yollarının atılması |
+| Yükleme güvenliği | okumadan önce denetlenen 5 GB sınırı, pickle içeren NPY reddi, dosya yollarının atılması |
 | Tarayıcı başlıkları | `nosniff`, `no-referrer`, çerçeveleme yasağı; statik sitede Content-Security-Policy |
 | CORS | açık izin listesi, kimlik bilgileri etkin |
 | Girdi doğrulama | fiziksel aralık kısıtlamalı Pydantic şemaları |

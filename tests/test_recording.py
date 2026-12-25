@@ -107,6 +107,33 @@ class TestReader:
             rec = opened(buf.getvalue(), name, FS)
             np.testing.assert_allclose(rec.read(0, rec.n_samples), data)
 
+    @pytest.mark.parametrize("order", ["C", "F"])
+    @pytest.mark.parametrize("tall", [True, False])
+    def test_large_npy_is_read_in_blocks(
+        self, monkeypatch: pytest.MonkeyPatch, order: str, tall: bool
+    ) -> None:
+        """Every memory layout gives the same samples as the in-memory reader."""
+        data = np.vstack([np.arange(4000) / FS, make_sample("normal", fs=FS)[:3, :4000]])
+        buf = io.BytesIO()
+        np.save(buf, np.array(data.T if tall else data, order=order))
+        small = opened(buf.getvalue(), "x.npy", 100.0)
+        monkeypatch.setattr("limbo_ghost.data.recording.LAZY_NPY_BYTES", 0)
+        big = opened(buf.getvalue(), "x.npy", 100.0)
+        assert (big.names, big.n_samples) == (small.names, small.n_samples)
+        assert big.fs == pytest.approx(small.fs)
+        np.testing.assert_allclose(big.read(1234, 777), small.read(1234, 777))
+        assert big.read(3900, 500).shape == small.read(3900, 500).shape
+        with pytest.raises(RecordingError):
+            opened(buf.getvalue()[:-4000], "x.npy")
+
+    def test_memory_shortage_is_explained(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        def full(*_: object) -> None:
+            raise MemoryError
+
+        monkeypatch.setattr("limbo_ghost.data.recording._from_array", full)
+        with pytest.raises(RecordingError, match="EDF"):
+            opened(b"1,2\n" * 5000, "x.csv")
+
     def test_pickled_npy_is_refused(self) -> None:
         """Object arrays could run code when loaded."""
         buf = io.BytesIO()

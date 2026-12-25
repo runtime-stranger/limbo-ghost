@@ -1,7 +1,7 @@
 """Readers for EEG files of any length (EDF, BDF, CSV, TXT, NPY, MAT).
 
-EDF and BDF files are read block by block, so a full night of several hundred
-megabytes never has to fit in memory. Only numpy and scipy are used, which lets
+EDF, BDF and large NPY files are read block by block, so a recording of several
+gigabytes never has to fit in memory. Only numpy and scipy are used, which lets
 the same code run on the server and inside the browser.
 """
 
@@ -19,6 +19,8 @@ import numpy as np
 
 SUPPORTED: tuple[str, ...] = (".edf", ".bdf", ".csv", ".txt", ".npy", ".mat")
 MAX_CHANNELS: int = 512
+LAZY_NPY_BYTES: int = 64 * 1024**2  # larger NPY files stay on disk
+_TOO_BIG = "Bu dosya belleğe sığmadı. Bu kadar büyük kayıtlar için EDF, BDF ya da NPY kullan."
 _VOLTS: dict[str, float] = {"v": 1e6, "mv": 1e3, "uv": 1.0, "nv": 1e-3}
 
 
@@ -152,6 +154,48 @@ def _from_array(
     return Recording(names, fs, arr.shape[1], lambda a, n: arr[:, a: a + n], notes=notes)
 
 
+def _open_npy(f: BinaryIO, fs: float) -> Recording:
+    """Read an NPY table; large ones are left on disk and read in blocks."""
+    fmt = np.lib.format
+    size = f.seek(0, io.SEEK_END)
+    f.seek(0)
+    if size <= LAZY_NPY_BYTES:
+        arr = np.load(f, allow_pickle=False)
+        if not isinstance(arr, np.ndarray):
+            raise RecordingError("NPY dosyası tek bir tablo içermeli.")
+        return _from_array(arr, fs)
+    major, _ = fmt.read_magic(f)
+    header = fmt.read_array_header_1_0 if major == 1 else fmt.read_array_header_2_0
+    shape, fortran, dtype = header(f)
+    start, item = f.tell(), dtype.itemsize
+    if dtype.kind not in "iuf" or not 1 <= len(shape) <= 2:
+        raise RecordingError("Dosya kanal x örnek biçiminde sayısal bir tablo içermeli.")
+    if size - start < item * int(np.prod(shape, dtype=np.int64)):
+        raise ValueError("truncated")
+    tall = len(shape) == 2 and shape[0] > shape[1]
+    channels, total = (1, shape[0]) if len(shape) == 1 else (min(shape), max(shape))
+    if channels > MAX_CHANNELS:
+        raise RecordingError("Dosyadaki kanal sayısı EEG için çok yüksek.")
+    together = channels == 1 or tall != fortran  # samples of one moment lie side by side
+
+    def raw(first: int, count: int) -> np.ndarray:
+        count = max(0, min(count, total - first))
+        if together:
+            f.seek(start + first * channels * item)
+            block = np.frombuffer(f.read(count * channels * item), dtype=dtype)
+            return block.reshape(-1, channels).T.astype(np.float64)
+        out = np.empty((channels, count))
+        for c in range(channels):
+            f.seek(start + (c * total + first) * item)
+            out[c] = np.frombuffer(f.read(count * item), dtype=dtype)
+        return out
+
+    # A stretch from the middle tells whether the first column is a clock.
+    probe = _from_array(raw(total // 2, 20_000), fs)
+    drop = channels - len(probe.names)
+    return Recording(probe.names, probe.fs, total, lambda a, n: raw(a, n)[drop:], notes=probe.notes)
+
+
 def _number(value: str, decimal_comma: bool) -> float:
     value = value.strip().strip('"')
     if value.lower() in {"", "nan", "na", "null"}:
@@ -247,6 +291,8 @@ def _open_mat(f: BinaryIO, fs: float) -> Recording:
 
     try:
         mat = loadmat(f)
+    except MemoryError:
+        raise
     except NotImplementedError as exc:
         raise RecordingError("MATLAB 7.3 dosyası okunamıyor; '-v7' olarak yeniden kaydet.") from exc
     except Exception as exc:
@@ -284,20 +330,22 @@ def open_recording(f: BinaryIO, filename: str, fs_hint: float = 250.0) -> Record
     f.seek(0)
     if not (np.isfinite(fs_hint) and 20 <= fs_hint <= 20_000):
         raise RecordingError("Saniyedeki ölçüm sayısı 20 ile 20.000 arasında olmalı.")
-    if suffix in {".edf", ".bdf"}:
-        rec = _open_edf(f, bdf=suffix == ".bdf")
-    elif suffix in {".csv", ".txt"}:
-        rec = _open_table(f, float(fs_hint))
-    elif suffix == ".mat":
-        rec = _open_mat(f, float(fs_hint))
-    else:
-        try:
-            arr = np.load(f, allow_pickle=False)
-        except Exception as exc:
-            raise RecordingError("NPY dosyası okunamadı; bozuk olabilir.") from exc
-        if not isinstance(arr, np.ndarray):
-            raise RecordingError("NPY dosyası tek bir tablo içermeli.")
-        rec = _from_array(arr, float(fs_hint))
+    try:
+        if suffix in {".edf", ".bdf"}:
+            rec = _open_edf(f, bdf=suffix == ".bdf")
+        elif suffix in {".csv", ".txt"}:
+            rec = _open_table(f, float(fs_hint))
+        elif suffix == ".mat":
+            rec = _open_mat(f, float(fs_hint))
+        else:
+            try:
+                rec = _open_npy(f, float(fs_hint))
+            except (RecordingError, MemoryError):
+                raise
+            except Exception as exc:
+                raise RecordingError("NPY dosyası okunamadı; bozuk olabilir.") from exc
+    except MemoryError as exc:
+        raise RecordingError(_TOO_BIG) from exc
     if rec.duration_s < 2:
         raise RecordingError("Yetersiz EEG verisi (en az 2 saniye gerekli).")
     return rec
