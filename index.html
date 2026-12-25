@@ -108,11 +108,19 @@ main{position:relative;margin-top:-52px;padding-bottom:60px}
 .voices .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px)} .voices .g h3{color:var(--hot);margin-bottom:10px} .voices .g p{font-size:19px}
 .item{border-top:1px solid var(--rule)} .item summary{padding:13px 4px;cursor:pointer;font-weight:500} .item p{padding:10px 4px;color:var(--soft)}
 dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:avoid;margin-bottom:14px} .words dt{font-weight:700} .words dd{margin:0;color:var(--soft)}
-/* One layout for every screen: a single column. Wide screens show the same picture larger (--k, set from script). */
+/* Phones and narrow panes: a single column. */
 .board,.two,.voices .g,#p3{grid-template-columns:minmax(0,1fr)}#filmBox{margin-top:22px}.lead{grid-template-columns:minmax(0,1fr);padding-top:calc(32svh/var(--k));align-content:end}.tag{display:none} .tag.wow{display:block;text-align:left;max-width:none}dl.words{columns:2}
 .panel{padding:18px 16px}.tens{grid-template-columns:minmax(0,1fr)}.dials{grid-template-columns:repeat(2,minmax(0,1fr))}.dials .big{font-size:36px}.facts{gap:10px}.facts dd{font-size:23px}dl.words{columns:1}nav button{padding-inline:12px}.like div{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.8em}
-.hero>nav,.lead,main,footer{zoom:var(--k)}
-.lead p.soft[data-t=intro]{color:var(--bone);font-weight:500;text-shadow:0 0 3px var(--night),0 0 10px var(--night),0 0 22px var(--night)}
+.hero>nav,.lead,main,footer{zoom:var(--z,1)}
+@media(max-width:430px){nav{gap:6px}nav .big{font-size:20px}nav button{padding-inline:10px;font-size:15px}}
+/* From tablets up the text uses the width of the screen; the brain stays centred above it. */
+@media(min-width:760px){.wrap{max-width:calc(min(1240px,92vw)/var(--z,1));padding-inline:0}.lead{padding-top:calc(var(--brain,46svh)/var(--z,1));text-align:center}.lead h1{font-size:46px;max-width:none}.lead p.soft{font-size:21px;max-width:44em;margin-inline:auto}.tag.wow{text-align:center;justify-self:center;max-width:44em}
+  .panel{padding:24px}.dials{grid-template-columns:repeat(4,minmax(0,1fr))}.tens,.two{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{gap:16px}.facts dd{font-size:28px}dl.words{columns:2}}
+@media(min-width:1000px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}.voices .g{grid-template-columns:repeat(3,minmax(0,1fr))}.like div{grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.2em}dl.words{columns:3}
+  #p3{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 24px}#p3 h2{grid-column:1/-1}#filmBox{margin-top:0}.mini{height:470px}}
+.lead p.mean{color:color-mix(in oklab,var(--glow) 45%,var(--bone))}footer p{border-top:1px solid var(--rule);padding:20px 0 28px;max-width:none;text-align:center;color:var(--soft)}
+.lead p.soft[data-t=intro]{color:var(--bone)}
+.lead p.mean,.lead p.soft[data-t=intro]{font-weight:500;text-shadow:0 0 3px var(--night),0 0 10px var(--night),0 0 22px var(--night)}
 </style>
 </head>
 <body>
@@ -126,7 +134,7 @@ dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:a
     <button id="langBtn"></button><button id="themeBtn"></button>
   </nav>
   <div class="lead wrap">
-    <div><h1 data-t="h1"></h1><p class="soft" data-t="intro"></p></div>
+    <div><h1 data-t="h1"></h1><p class="soft mean" data-t="mean"></p><p class="soft" data-t="intro"></p></div>
     <div class="tag"><div class="big" id="tagTitle"></div><p class="soft" id="tagText"></p></div>
   </div>
 </header>
@@ -211,6 +219,7 @@ dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:a
       <p data-t="advN"></p></details>
   </section>
 </main>
+<footer class="wrap"><p data-t="rights"></p></footer>
 
 <script>
 "use strict";
@@ -230,7 +239,7 @@ const SCEN=['terminal','dream','sleep','epilepsy','anesthesia','meditation','nor
 const DOT={terminal:'#e2566b',dream:'#e58ab4',sleep:'#4f9fd6',epilepsy:'#f0a030',anesthesia:'#93b3ba',meditation:'#8dbb52',normal:'#35ab8a',other:'#9d8ea8'};
 
 const T={tr:{
-h1:'Beynin geride bıraktığı ışığı okuyoruz',intro:'Bir EEG kaydı bırak. Kaydın ölüm eşiğine mi, rüyaya mı, derin uykuya mı yoksa başka bir hale mi benzediğini sinyalden ayırt edelim ve sade bir dille anlatalım.',
+h1:'Beynin geride bıraktığı ışığı okuyoruz',mean:'Limbo iki kıyı arasındaki eşiktir: ne burası ne ötesi. Ghost, gidenin geride bıraktığı izdir. LIMBO-GHOST o eşikte durup sorar: Işık sönerken geriye yalnızca bir iz mi kalır, yoksa bir yolculuk mu başlar? Cevabı bilmiyoruz; izi dikkatle okuyoruz.',rights:'© 2026 LIMBO-GHOST. Tüm hakları saklıdır.',intro:'Bir EEG kaydı bırak. Kaydın ölüm eşiğine mi, rüyaya mı, derin uykuya mı yoksa başka bir hale mi benzediğini sinyalden ayırt edelim ve sade bir dille anlatalım.',
 drop:'EEG dosyanı buraya sürükle',formats:'EDF, BDF, CSV, TXT, NPY veya MAT. 1 GB’a kadar; bütün gece süren kayıtlar da olur.',pick:'Dosya seç',repick:'Başka dosya seç',analyze:'Analiz et',
 fs:'Saniyedeki ölçüm sayısı (Hz)',tries:'Dosyan yok mu? Yapay bir örnekle dene:',
 notice:'Araştırma ve eğitim amaçlıdır. Tıbbi tanı koymaz; bilinç yaşandığını ya da ölümden sonra yaşamı kanıtlamaz. Acil bir durumda 112’yi arayın.',
@@ -244,14 +253,14 @@ levels:['düşük','orta','yüksek'],readT:'10 maddelik AI afterlife tahmini',re
 arcT:'Kayıtlı analizler',arcS:'Son 30 analiz yalnızca bu tarayıcıda saklanır.',clear:'Hepsini sil',clearQ:'Kayıtlı tüm analizler silinsin mi? Bu geri alınamaz.',empty:'Henüz kayıt yok. İlk analizin burada görünecek.',
 wordsT:'Kısa sözlük',words:[['EEG','Saçlı deriye konan elektrotlarla beynin elektriğini ölçen kayıt.'],['µV (mikrovolt)','Dalganın gücü. Bir pilin yaklaşık milyonda biri kadar küçük gerilimler.'],['Delta, teta, alfa, beta, gama','Yavaştan hızlıya beyin ritimleri. Delta derin uykuda, alfa sakin uyanıklıkta öne çıkar.'],['REM','Canlı rüyaların en sık görüldüğü uyku evresi.'],['Uyku iğciği','Uykuda beliren yarım-iki saniyelik kısa dalga paketi.'],['Entropi ve LZC','Sinyalin ne kadar karmaşık ve öngörülemez olduğunu anlatan iki ölçü.'],['PLV','İki bölgenin dalgalarının ne kadar eşzamanlı gittiği. 1 tam uyum, 0 uyumsuzluk.'],['Afterlife','Bu projede ölüm eşiğindeki kayıtlara verilen anlatı adı. Bilimsel bir bulgu adı değildir.']],
 adv:'Gelişmiş bağlantı ayarları',url:'Sunucu adresi',key:'API anahtarı (varsa)',advN:'Boş bırakırsan bu sayfanın sunucusu kullanılır. ',
-ready:'Hazır. Bir EEG dosyası yükleyebilirsin.',chosen:n=>`${n} hazır. Şimdi “Analiz et”e bas.`,busy:'Sinyal okunuyor…',done:'Analiz hazır. Sonuç ortada, filmin yanda.',noFile:'Önce bir dosya seç.',badType:'Bu dosya türü okunamıyor. EDF, BDF, CSV, TXT, NPY veya MAT seç.',badNum:'Saniyedeki ölçüm sayısı 20 ile 20.000 arasında olmalı.',
+ready:'Hazır. Bir EEG dosyası yükleyebilirsin.',chosen:n=>`${n} hazır. Şimdi “Analiz et”e bas.`,busy:'Sinyal okunuyor…',done:'Analiz hazır. Sonuç özeti ve filmin bu sayfada.',noFile:'Önce bir dosya seç.',badType:'Bu dosya türü okunamıyor. EDF, BDF, CSV, TXT, NPY veya MAT seç.',badNum:'Saniyedeki ölçüm sayısı 20 ile 20.000 arasında olmalı.',
 fail:m=>`Analiz tamamlanamadı: ${m}`,net:'sunucuya ulaşılamadı.',full:'Tarayıcı deposu dolu; bu analiz kaydedilmedi.',noVid:'Bu tarayıcı video kaydını desteklemiyor.',recOn:'Film oynatılırken kaydediliyor…',recOk:'Video indirildi.',
 light:'Açık tema',dark:'Koyu tema',idleT:'Bekleyen beyin',idleS:'Beyne dokun, nöronlar ateşlensin.',wowT:'Biliyor muydun?',wow:['Kafatasının içinde yaklaşık 86 milyar nöron var.','Bu ışık şehrinin tamamı yaklaşık 20 watt ile çalışır; loş bir ampul kadar.','Tek bir nöron saçlı deriden duyulmaz. EEG’de gördüğün her dalga, birlikte davranan çok sayıda hücrenin ortak sesidir.','En hızlı sinir lifleri iletiyi saniyede 100 metre dolayında taşır.','Nöronların yaklaşık beşte dördü, arkadaki küçük beyinciktedir.','REM uykusunda beyin neredeyse uyanıkken olduğu kadar enerji harcar.','2023’te yayımlanan bir çalışmada, yaşam desteği kesilen dört hastanın ikisinde son anlarda gama dalgaları arttı. Ne yaşadıklarını kimse bilmiyor.'],
 engine:'Analiz motoru tarayıcına indiriliyor. İlk seferde bir dakika kadar sürebilir…',scan:'Kayıt baştan sona taranıyor…',advLocal:'Bu sayfada analiz tarayıcının içinde yapılır; dosyan bilgisayarından çıkmaz. Kendi sunucunu kullanmak istersen adresini yaz.',stageA:'Kayda göre biçim değiştiren üç boyutlu parçacık heykeli',noGl:'Bu tarayıcıda 3D (WebGL) kapalı.',sec:'sn',ch:'kanal',min:'dk',
 names:{terminal:'Ölüm eşiği (afterlife)',dream:'Rüya (REM)',sleep:'Uyku (rüyasız)',epilepsy:'Nöbet benzeri',anesthesia:'Anestezi / koma',meditation:'Meditasyon',normal:'Uyanık beyin',other:'Belirsiz'},
 syn:'Yapay örnek',normalized:'Bu dosyada gerçek gerilim bilgisi yok; genliğe dayanan yorumlar daha az güvenilir.',voice:['Başlangıç','Sinyal','Nörolog','Psikiyatrist','Zaman','Ruhun dili','Yapay zekâ','Son söz'],big:'Dosya 1 GB’tan büyük.',hour:'sa',small:'Araştırma amaçlı anlatı. Tıbbi tanı ya da afterlife kanıtı değildir.'
 },en:{
-h1:'We read the light a brain leaves behind',intro:'Drop in an EEG recording. We tell from the signal whether it resembles the threshold of death, a dream, deep sleep or another state, and explain it in plain language.',
+h1:'We read the light a brain leaves behind',mean:'Limbo is the threshold between two shores: neither here nor beyond. The ghost is the trace left by what has gone. LIMBO-GHOST stands on that threshold and asks: as the light goes out, does only a trace remain, or does a journey begin? We do not know the answer; we read the trace with care.',rights:'© 2026 LIMBO-GHOST. All rights reserved.',intro:'Drop in an EEG recording. We tell from the signal whether it resembles the threshold of death, a dream, deep sleep or another state, and explain it in plain language.',
 drop:'Drag your EEG file here',formats:'EDF, BDF, CSV, TXT, NPY or MAT. Up to 1 GB, including whole nights.',pick:'Choose file',repick:'Choose another file',analyze:'Analyse',
 fs:'Measurements per second (Hz)',tries:'No file? Try a synthetic example:',
 notice:'For research and education. Not a medical diagnosis, and no proof of conscious experience or life after death. In an emergency call your local emergency number.',
@@ -265,7 +274,7 @@ levels:['low','medium','high'],readT:'10-point AI afterlife estimate',readN:n=>`
 arcT:'Saved analyses',arcS:'Your last 30 analyses are kept only in this browser.',clear:'Delete all',clearQ:'Delete all saved analyses? This cannot be undone.',empty:'Nothing saved yet. Your first analysis will appear here.',
 wordsT:'Short glossary',words:[['EEG','A recording of the brain’s electricity through electrodes on the scalp.'],['µV (microvolt)','The strength of a wave. Voltages around a millionth of a battery.'],['Delta, theta, alpha, beta, gamma','Brain rhythms from slow to fast. Delta leads in deep sleep, alpha in calm wakefulness.'],['REM','The sleep stage in which vivid dreams are most common.'],['Sleep spindle','A short packet of waves, half a second to two seconds long, seen in sleep.'],['Entropy and LZC','Two measures of how complex and unpredictable the signal is.'],['PLV','How closely two regions keep time. 1 is full agreement, 0 is none.'],['Afterlife','This project’s narrative name for recordings at the threshold of death. It is not a scientific finding.']],
 adv:'Advanced connection settings',url:'Server address',key:'API key (if any)',advN:'Leave empty to use the server of this page.',
-ready:'Ready. You can upload an EEG file.',chosen:n=>`${n} is ready. Now press “Analyse”.`,busy:'Reading the signal…',done:'Analysis ready. The result and your film are here.',noFile:'Choose a file first.',badType:'This file type cannot be read. Choose EDF, BDF, CSV, TXT, NPY or MAT.',badNum:'Measurements per second must be between 20 and 20,000.',
+ready:'Ready. You can upload an EEG file.',chosen:n=>`${n} is ready. Now press “Analyse”.`,busy:'Reading the signal…',done:'Analysis ready. The summary and your film are on this page.',noFile:'Choose a file first.',badType:'This file type cannot be read. Choose EDF, BDF, CSV, TXT, NPY or MAT.',badNum:'Measurements per second must be between 20 and 20,000.',
 fail:m=>`The analysis could not be completed: ${m}`,net:'the server could not be reached.',full:'Browser storage is full; this analysis was not saved.',noVid:'This browser does not support video recording.',recOn:'Recording while the film plays…',recOk:'Video downloaded.',
 light:'Light theme',dark:'Dark theme',idleT:'A brain in waiting',idleS:'Touch the brain and let the neurons fire.',wowT:'Did you know?',wow:['There are about 86 billion neurons inside a skull.','This whole city of light runs on about 20 watts, like a dim bulb.','A single neuron cannot be heard from the scalp. Every wave you see in an EEG is the shared voice of a great many cells acting together.','The fastest nerve fibres carry a message at around 100 metres per second.','About four fifths of all neurons sit in the small cerebellum at the back.','In REM sleep the brain uses almost as much energy as when awake.','In a study published in 2023, gamma waves rose in two of four patients after life support was withdrawn. Nobody knows what they experienced.'],
 engine:'Downloading the analysis engine into your browser. The first time can take about a minute…',scan:'Scanning the recording from start to end…',advLocal:'On this page the analysis runs inside your browser; your file never leaves your computer. To use your own server, enter its address.',stageA:'A three-dimensional particle sculpture that changes with the recording',noGl:'3D (WebGL) is off in this browser.',sec:'s',ch:'channels',min:'min',
@@ -282,15 +291,23 @@ const keyOf=r=>r&&LOOK[r.category?.key]?r.category.key:'other';
 const say=(m,bad)=>{$('status').textContent=m;$('status').className=bad?'bad':''};
 
 /* ---------- 3D: one particle cloud that morphs between forms (plain WebGL) ---------- */
-const N=innerWidth<700?14000:30000, TAU=Math.PI*2, R=Math.random;
+const N=innerWidth<700?24000:64000, TAU=Math.PI*2, R=Math.random;
 const sph=()=>{const u=R()*2-1,a=R()*TAU,s=Math.sqrt(1-u*u);return[s*Math.cos(a),u,s*Math.sin(a)]};
+// Folds of the cortex: twelve waves from all sides add up to winding ridges; the thin lines between them stay dark.
+const FOLD=Array.from({length:12},(_,k)=>{const y=1-2*(k+.5)/12,a=k*2.39996+.4,q=Math.sqrt(1-y*y),f=17+(k%3)*1.5;return[q*Math.cos(a)*f,y*f,q*Math.sin(a)*f,k*k*1.7]});
+const fold=(x,y,z)=>{let n=0;for(const w of FOLD)n+=Math.sin(w[0]*x+w[1]*y+w[2]*z+w[3]);return Math.abs(n)/2.45};
 const brainPt=()=>{
   const q=R();
-  if(q<.07){const d=sph();return[d[0]*.4,-.6+d[1]*.2+.02*Math.sin(d[1]*40),-.62+d[2]*.3]}
-  if(q<.1){const y=R();return[(R()-.5)*.2,-.55-y*.65,-.25-y*.15+(R()-.5)*.2]}
-  for(;;){const d=sph(),f=Math.abs(Math.sin(7*d[1]+2.6*Math.sin(4.2*d[2]+1)+2.2*Math.sin(5.1*d[0])));
-    if(R()>.05+f**5)continue;const r=.88+.13*f,y=d[1]*.8*r;
-    return[Math.sign(d[0])*(.05+Math.abs(d[0])*.74*r),y<-.35?-.35+(y+.35)*.45:y,d[2]*1.08*r]}};
+  if(q<.1)for(;;){const d=sph(),l=Math.abs(Math.sin(d[1]*15));if(R()<.08+l*l)return[d[0]*.44,-.56+d[1]*.2,-.6+d[2]*.32]}
+  if(q<.125){const y=R(),a=R()*TAU,r=.13-.04*y;return[Math.cos(a)*r,-.5-y*.62,-.2-y*.16+Math.sin(a)*r]}
+  for(;;){
+    // the temporal lobes sit below the side fissure, the rest is the great dome
+    const d=sph(),low=R()<.2;if(low&&d[1]>.45)continue;const sd=Math.sign(d[0]),n=fold(d[0]*(low?.6:1)+(low?3:0),d[1]*(low?.5:.86),d[2]*(low?.8:1.2)),e=clamp((n-.1)/.6,0,1);
+    if(R()>.01+e*e||(!low&&d[1]*.8<-.22&&R()>.3))continue;
+    const r=.94+.06*Math.min(1,n);
+    if(low){const x=.47+d[0]*.23*r,y=-.3+d[1]*.2*r,z=.2+d[2]*.52*r;if(x<.45)continue;return[(R()<.5?-1:1)*x,y-.12*z,z]}
+    const y=d[1]*.8*r,z=d[2]*1.08*r;
+    return[sd*(.035+Math.abs(d[0])*.72*r),(y<-.22?-.22+(y+.22)*.35:y)-.07*z*z,z]}};
 // Points with i%5<3 belong to the brain, the rest to
 // the scenario's surroundings (attribute h), so a morph never dissolves the brain.
 const aura=i=>i%5>2;
@@ -319,6 +336,7 @@ function sculpt(name,q){
   if(flat){if(q[1]<.3)q[1]+=d*.75;return}
   q[0]*=1+d;q[1]*=1+d;if(!deep)q[2]*=1+d;
 }
+let cortex;const brainAt=i=>{if(!cortex){cortex=new Float32Array(N*3);for(let k=0;k<N;k++)cortex.set(brainPt(),k*3)}return[cortex[i*3],cortex[i*3+1],cortex[i*3+2]]};
 function build(name){
   const out=new Float32Array(N*3);
   if(name==='trace'){
@@ -328,7 +346,7 @@ function build(name){
     for(let i=0;i<N;i++){const r=Math.floor(R()*rows),x=R(),q=x*(w-1),j=r*w+Math.floor(q),k=q%1,v=((s[j]*(1-k)+(s[j+1]??s[j])*k)-m)/top;
       out.set([(x-.5)*3.6,.95-r*.115+clamp(v,-1.3,1.3)*.15*(.35+.65*Math.sin(x*Math.PI)),-r*.05],i*3)}
   }else{const z=FORMS[name].size||.8;for(let i=0;i<N;i++){
-    let q;if(aura(i)&&AURA[name])q=AURA[name]();else{q=brainPt().map(v=>v*z);if(name==='dissolve'){const k=clamp(q[0]+.35,0,1)*R()*1.7;q=[q[0]+k,q[1]+k*(R()-.35),q[2]+k*(R()-.5)]}}
+    let q;if(aura(i)&&AURA[name])q=AURA[name]();else{q=brainAt(i).map(v=>v*z);if(name==='dissolve'){const k=clamp(q[0]+.35,0,1)*R()*1.7;q=[q[0]+k,q[1]+k*(R()-.35),q[2]+k*(R()-.5)]}}
     if(aura(i))sculpt(name,q);out.set(q,i*3)}}
   return out;
 }
@@ -337,19 +355,20 @@ const G={form:'brain',prev:'brain',morph:1,spin:.6,spinK:1,tilt:0,amp:0,pulse:9,
 if(gl){
   const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
   const P=gl.createProgram();
-  gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec3 a,b;attribute float s,h;uniform float amp,pu,m,t,sp,ti,asp,px,zoom;uniform vec2 wv,fl,off;varying float v,k,g,q2;
+  gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec3 a,b;attribute float s,h;uniform float amp,pu,m,t,sp,ti,asp,px,zoom;uniform vec2 wv,fl,off,cu;varying float v,k,g,q2,face;
+float solid(vec3 p,float c){float w=h<.5?min(c,1.):max(c-1.,0.);if(w<=0.)return 1.;vec3 n=normalize(p*vec3(1.6,2.,.86));float C=cos(sp),S=sin(sp);n.xz=vec2(n.x*C+n.z*S,-n.x*S+n.z*C);C=cos(ti);S=sin(ti);n.yz=vec2(n.y*C-n.z*S,n.y*S+n.z*C);float low=smoothstep(-.36,-.46,p.y)*step(p.z,.1);return mix(1.,mix(.03+1.02*smoothstep(-.1,.8,n.z),.16+.62*smoothstep(-.3,.6,n.z),low),w);}
 vec3 move(vec3 p,float w,float f){if(h<.5)return p;if(p.y<.3)p.y+=w*(sin(p.x*1.9+t*.55+p.z*1.4)+.5*sin(p.x*3.3-t*.4+p.z*2.6));if(f>.5&&p.z>-5.7)p.z=mod(p.z+t*.28+5.9,7.5)-5.9;return p;}
-void main(){float q=smoothstep(0.,1.,clamp(m*1.7-s*.7,0.,1.));vec3 A=move(a,wv.x,fl.x),B=move(b,wv.y,fl.y),p=mix(A,B,q);
+void main(){float q=smoothstep(0.,1.,clamp(m*1.7-s*.7,0.,1.));vec3 A=move(a,wv.x,fl.x),B=move(b,wv.y,fl.y),p=mix(A,B,q);face=mix(solid(A,cu.x),solid(B,cu.y),q);
 p+=sin(q*3.1416)*.55*vec3(sin(s*911.),cos(s*577.),sin(s*331.));p*=1.+.012*sin(t*.8+s*6.)+(1.-h)*amp*.075*sin(s*47.+t*1.7);
 float im=(1.-h)*exp(-pow((length(p-vec3(.55,.2,.5))-pu)*7.,2.));p*=1.+im*.05;float c=cos(sp),d=sin(sp);p.xz=vec2(p.x*c+p.z*d,-p.x*d+p.z*c);c=cos(ti);d=sin(ti);p.yz=vec2(p.y*c-p.z*d,p.y*d+p.z*c);
-float w=3.9-p.z;g=step(.991,s);v=.45+.55*sin(t*(.5+s*1.1)+s*400.)+amp*.55;k=fract(s*37.);q2=h;v+=im*2.4;
+float w=3.9-p.z;g=step(.9965,s);v=.45+.55*sin(t*(.5+s*1.1)+s*400.)+amp*.55;k=fract(s*37.);q2=h;v+=im*2.4;
 gl_Position=vec4((p.x*zoom/asp+off.x*w)*1.,p.y*zoom+off.y*w,(w-3.)*.1*w/10.,w);gl_PointSize=w<.25?0.:px*(g>.5?15.:1.6+2.*fract(s*91.)+im*2.)*3.9/w;}`));
-  gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying float v,k,g,q2;uniform vec3 c1,c2;uniform float glow;
-void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),a;if(g>.5)a=(exp(-r*r*26.)+.55*exp(-abs(p.x)*22.)*exp(-abs(p.y)*3.4)+.55*exp(-abs(p.y)*22.)*exp(-abs(p.x)*3.4))*smoothstep(1.,.5,r)*(.25+.75*v);else a=smoothstep(1.,.15,r)*(.3+.4*v);
+  gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying float v,k,g,q2,face;uniform vec3 c1,c2;uniform float glow;
+void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),a;if(g>.5)a=(exp(-r*r*26.)+.55*exp(-abs(p.x)*22.)*exp(-abs(p.y)*3.4)+.55*exp(-abs(p.y)*22.)*exp(-abs(p.x)*3.4))*smoothstep(1.,.5,r)*(.25+.75*v);else a=smoothstep(1.,.45,r)*(.3+.4*v);a*=face;
 vec3 c=mix(mix(mix(c1,vec3(1.,.74,.45),k*k),c2,q2*.8),vec3(1.,.96,.88),g*.6);a*=glow;gl_FragColor=vec4(c*a,a*.6);}`));
   gl.linkProgram(P);
   if(gl.getProgramParameter(P,gl.LINK_STATUS)){
-    gl.useProgram(P);for(const n of['amp','pu','m','t','sp','ti','asp','px','zoom','wv','fl','off','c1','c2','glow'])G.U[n]=gl.getUniformLocation(P,n);
+    gl.useProgram(P);for(const n of['amp','pu','m','t','sp','ti','asp','px','zoom','wv','fl','off','cu','c1','c2','glow'])G.U[n]=gl.getUniformLocation(P,n);
     G.buf={};for(const n of['a','b','s','h']){G.buf[n]=gl.createBuffer();const l=gl.getAttribLocation(P,n);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf[n]);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n>'b'?1:3,gl.FLOAT,false,0,0)}
     gl.bindBuffer(gl.ARRAY_BUFFER,G.buf.s);gl.bufferData(gl.ARRAY_BUFFER,Float32Array.from({length:N},R),gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER,G.buf.h);gl.bufferData(gl.ARRAY_BUFFER,Float32Array.from({length:N},(_,i)=>aura(i)?1:0),gl.STATIC_DRAW);
@@ -373,12 +392,12 @@ function renderGL(w,h,ox,oy,zoom){
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   const A=FORMS[G.prev],B=FORMS[G.form],U=G.U;
   gl.uniform1f(U.m,G.morph);gl.uniform1f(U.amp,G.amp);gl.uniform1f(U.pu,G.pulse);gl.uniform1f(U.t,G.time);gl.uniform1f(U.sp,G.spin);gl.uniform1f(U.ti,G.tilt+.16*G.spinK+.03*Math.sin(G.time*.3));
-  gl.uniform1f(U.asp,w/h);gl.uniform1f(U.px,h/820*clamp(zoom/2,.42,1));gl.uniform1f(U.zoom,zoom);gl.uniform2f(U.wv,(A.wave||0)*G.sea,(B.wave||0)*G.sea);gl.uniform2f(U.fl,A.flow||0,B.flow||0);gl.uniform2f(U.off,ox,oy);
+  gl.uniform1f(U.asp,w/h);gl.uniform1f(U.px,h/820*clamp(zoom/2,.55,1));gl.uniform1f(U.zoom,zoom);gl.uniform2f(U.wv,(A.wave||0)*G.sea,(B.wave||0)*G.sea);gl.uniform2f(U.fl,A.flow||0,B.flow||0);gl.uniform2f(U.off,ox,oy);const solid=n=>n==='brain'?2:n==='trace'?0:1;gl.uniform2f(U.cu,solid(G.prev),solid(G.form));
   gl.uniform3fv(U.c1,G.c1);gl.uniform3fv(U.c2,G.c2);gl.uniform1f(U.glow,G.glow);gl.drawArrays(gl.POINTS,0,N);return true;
 }
 
 /* ---------- frame loop ---------- */
-const stage=$('stage'),sx=stage.getContext('2d'),film=$('film'),fx=film.getContext('2d');
+const seat={at:0,y:.4,z:1.6},stage=$('stage'),sx=stage.getContext('2d'),film=$('film'),fx=film.getContext('2d');
 let last=0,seenStage=true,seenFilm=false;
 const stageEye=new IntersectionObserver(es=>{seenStage=es[0].isIntersecting});stageEye.observe(stage);
 const mini=$('mini'),mx=mini.getContext('2d');let seenMini=false;
@@ -396,13 +415,18 @@ function loop(now){
   glitter(dt);
   if(state.playing)tick(now);
   if(state.playing||seenFilm)drawFilm(now);
-  if(seenStage)draw3D(stage,sx,0,.4,1.5);
+  if(seenStage){
+    // the brain fills the space between the menu and the headline, whatever the screen
+    if(now>seat.at){const o=stage.getBoundingClientRect(),a=document.querySelector('nav').getBoundingClientRect().bottom-o.top,b=document.querySelector('.lead h1').getBoundingClientRect().top-o.top,
+      u=Math.min((b-a)*.94/1.87,o.width*.4);seat.at=now+400;seat.y=1-2*((a+b)/2-.185*u)/o.height;seat.z=u*7.8/o.height}
+    draw3D(stage,sx,0,seat.y,seat.z)}
   if(seenMini)draw3D(mini,mx,0,.08,Math.min(2,2*mini.clientWidth/mini.clientHeight));
 }
 function draw3D(cv,c,ox,oy,zoom){
-  const d=Math.min((devicePixelRatio||1)*(cv.currentCSSZoom||1),1.75),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(!w||!h)return;
+  const d=Math.min((devicePixelRatio||1)*(cv.currentCSSZoom||1),2),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(!w||!h)return;
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-  c.clearRect(0,0,w,h);if(renderGL(w,h,ox,oy,zoom))c.drawImage(glc,0,0);
+  c.clearRect(0,0,w,h);if(cv===stage){const x=w*(.5+ox/2),y=h*(.5-oy/2),r=h*zoom*.15,g=c.createRadialGradient(x,y,r*.55,x,y,r*1.5);g.addColorStop(0,'rgba(20,11,16,.86)');g.addColorStop(1,'rgba(20,11,16,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}
+  if(renderGL(w,h,ox,oy,zoom))c.drawImage(glc,0,0);
 }
 
 /* ---------- film ---------- */
@@ -668,7 +692,7 @@ $('top').onclick=e=>{if(e.target.closest('button,h1,a'))return;G.pulse=0;wow=(wo
 let depth=0;
 addEventListener('dragenter',e=>{e.preventDefault();depth++;$('drop').classList.add('over')});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;$('drop').classList.remove('over')}});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();depth=0;$('drop').classList.remove('over');choose(e.dataTransfer.files[0])});
-const fit=()=>document.documentElement.style.setProperty('--k',innerWidth<620?1:clamp(Math.min(innerHeight/589,innerWidth/534),1,1.6).toFixed(3));fit();addEventListener('resize',fit);
+const fit=()=>{const k=innerWidth<620?1:clamp(Math.min(innerHeight/589,innerWidth/534),1,1.6),st=document.documentElement.style;st.setProperty('--k',k.toFixed(3));st.setProperty('--z',(innerWidth<760?k:clamp(innerWidth/1280,1,1.2)).toFixed(3))};fit();addEventListener('resize',fit);
 const resized=new ResizeObserver(()=>{trace()});resized.observe($('trace'));resized.observe(stage);
 G.c1=[1,.47,.17];G.c2=rgb(LOOK.idle[1]);all();requestAnimationFrame(loop);
 </script>
