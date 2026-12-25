@@ -31,7 +31,8 @@ dependencies = [
 [project.optional-dependencies]
 ml = ["torch>=2.0", "onnx>=1.15", "onnxscript>=0.1", "onnxruntime>=1.17"]
 viz = ["plotly>=5.15", "jupyter>=1.0"]
-dev = ["pytest>=7.0", "pytest-cov>=4.0", "ruff>=0.4"]
+# The test suite covers the PyTorch and ONNX models too.
+dev = ["limbo-ghost[ml]", "pytest>=7.0", "pytest-cov>=4.0", "ruff>=0.4"]
 
 [project.scripts]
 limbo-ghost = "limbo_ghost.backend.main:main"
