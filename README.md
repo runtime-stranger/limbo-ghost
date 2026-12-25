@@ -12,7 +12,7 @@
 
 <https://runtime-stranger.github.io/limbo-ghost/>
 
-<img alt="tests: 158 passed" src="https://img.shields.io/badge/tests-158%20passed-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="coverage: 84%" src="https://img.shields.io/badge/coverage-84%25-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="runs in the browser" src="https://img.shields.io/badge/runs-in%20your%20browser-ff9d63?style=flat-square&labelColor=42202a" />
+<img alt="tests: 176 passed" src="https://img.shields.io/badge/tests-176%20passed-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="coverage: 85%" src="https://img.shields.io/badge/coverage-85%25-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="runs in the browser" src="https://img.shields.io/badge/runs-in%20your%20browser-ff9d63?style=flat-square&labelColor=42202a" />
 
 **[English](#english)** · **[Türkçe](#türkçe)**
 
@@ -66,9 +66,14 @@ which can take about a minute; later ones are faster.
   block by block and scanned from start to end; a 22-hour recording took about 25 s
   on a desktop computer.
 - **Two 10-point readings for everyone:** a medical analysis with measured values,
-  and an AI afterlife estimate in everyday words.
-- **A film for every recording:** eight chapters drawn live in 3D. Camera, light,
-  sound and story follow the measurements; downloadable as WebM.
+  and an AI afterlife estimate in everyday words. Scores, wording and the evidence
+  behind each item come from the uploaded recording.
+- **A neurological impression:** the state found, how strong the evidence is, the
+  measurement behind it and other causes to keep in mind. It is not a diagnosis.
+- **A film for every recording:** eight chapters drawn live in 3D. The state found
+  picks the shapes and chapter titles: a fading brain gets an hourglass and a tunnel,
+  a dream gets dunes, a seizure gets a burst. The recording's own wave sculpts the
+  scenery and lights the brain. Downloadable as WebM.
 - **A living page:** glitter spirals and moving rings that breathe with the
   recording. Touch the brain and an impulse runs through it. Turkish/English,
   dark/light.
@@ -103,7 +108,7 @@ limbo-ghost/
 │   ├── models/            # DAE, classifier, scenario rules, ONNX export + inference
 │   ├── processing/        # filters, entropy, LZC, PLV, band powers, pipeline
 │   └── utils/             # config, structured logger, de-identification
-├── tests/                 # pytest suite (158 tests, 84% coverage)
+├── tests/                 # pytest suite (176 tests, 85% coverage)
 ├── pyproject.toml         # package build configuration & dependencies
 └── README.md
 ```
@@ -292,7 +297,7 @@ complying with local IRB/ethics and data-transfer agreements.
 - [x] Real-time dashboard
 - [x] EEG upload, scenario recognition and per-recording film
 - [x] Whole-recording scan, clear verdict and server-free live site
-- [x] Test suite with 84% coverage
+- [x] Test suite with 85% coverage
 - [ ] Validate scenario recognition on recordings it was not tuned on
 - [ ] Training script on real PhysioNet data (docs + instructions)
 - [ ] Real LSL acquisition adapter for OpenBCI / BrainVision
@@ -362,9 +367,14 @@ kadar beklemen gerekebilir; sonrakiler daha hızlıdır.
   parça parça okunur ve baştan sona taranır; 22 saatlik bir kayıt masaüstü
   bilgisayarda yaklaşık 25 saniye sürdü.
 - **Herkes için iki tane 10 maddelik okuma:** ölçülmüş değerlerle tıbbi analiz ve
-  gündelik dille AI afterlife tahmini.
-- **Her kayda ayrı film:** canlı çizilen 3D sekiz bölüm. Kamera, ışık, ses ve
-  hikâye ölçümlere göre değişir; WebM olarak indirilebilir.
+  gündelik dille AI afterlife tahmini. Puanlar, cümleler ve her maddenin dayanağı
+  yüklenen kayıttan gelir.
+- **Nörolojik izlenim:** bulunan hal, kanıtın gücü, dayandığı ölçüm ve akılda
+  tutulacak diğer nedenler. Tanı değildir.
+- **Her kayda ayrı film:** canlı çizilen 3D sekiz bölüm. Biçimleri ve bölüm
+  adlarını bulunan hal seçer: sönen beyinde kum saati ve tünel, rüyada kum tepeleri,
+  nöbette patlama. Manzarayı kaydın kendi dalgası yoğurur, beyni de o aydınlatır.
+  WebM olarak indirilebilir.
 - **Yaşayan bir sayfa:** kayıtla birlikte nefes alan sim spiralleri ve hareketli
   halkalar. Beyne dokun, içinden bir sinir iletisi geçsin. Türkçe/İngilizce,
   koyu/açık tema.
@@ -400,7 +410,7 @@ limbo-ghost/
 │   ├── models/            # DAE, sınıflandırıcı, senaryo kuralları, ONNX dışa aktarma + çıkarım
 │   ├── processing/        # filtreler, entropi, LZC, PLV, bant güçleri, hat
 │   └── utils/             # yapılandırma, yapılandırılmış günlükçü, kimlikten arındırma
-├── tests/                 # pytest paketi (158 test, %84 kapsama)
+├── tests/                 # pytest paketi (176 test, %85 kapsama)
 ├── pyproject.toml         # paket derleme yapılandırması ve bağımlılıklar
 └── README.md
 ```
@@ -590,7 +600,7 @@ IRB/etik ve veri aktarım anlaşmalarına uymak sizin sorumluluğunuzdadır.
 - [x] Gerçek zamanlı panel
 - [x] EEG yükleme, senaryo tanıma ve kayda özel film
 - [x] Tüm kaydı tarama, net karar ve sunucusuz canlı site
-- [x] %84 kapsamalı test paketi
+- [x] %85 kapsamalı test paketi
 - [ ] Senaryo tanımayı, ayarında kullanılmayan kayıtlarla doğrulama
 - [ ] Gerçek PhysioNet verisinde eğitim betiği (dokümantasyon + talimatlar)
 - [ ] OpenBCI / BrainVision için gerçek LSL alım bağdaştırıcısı

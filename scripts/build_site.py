@@ -15,7 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
-    "backend/report.py", "backend/narratives.py", "data/recording.py", "data/scenario_samples.py",
+    "backend/report.py", "backend/narratives.py", "backend/portrait.py",
+    "data/recording.py", "data/scenario_samples.py",
     "models/scenario.py", "processing/__init__.py", "processing/bandpower.py",
     "processing/coherence.py", "processing/complexity.py", "processing/entropy.py",
     "processing/filters.py", "processing/pipeline.py",

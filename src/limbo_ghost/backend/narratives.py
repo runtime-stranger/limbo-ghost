@@ -11,6 +11,8 @@ from __future__ import annotations
 from itertools import pairwise
 from typing import Any
 
+from limbo_ghost.backend import portrait
+
 # headline: one plain sentence. plain: explanation for a complete newcomer.
 # reading: name of the 10-item interpretation list for this scenario.
 VOICES: dict[str, dict[str, dict[str, str]]] = {
@@ -356,8 +358,8 @@ SPARK: dict[str, dict[str, tuple[str, str, str, str]]] = {
 
 def _turning_point(
     timeline: list[dict[str, Any]], names: dict[str, tuple[str, str]], ending: bool
-) -> tuple[str, str]:
-    """Describe the moment one state gives way to another, if there is one."""
+) -> tuple[str, str, str | None]:
+    """Describe where one state gives way to another, and name the new state."""
     # Two neighbouring windows must agree, so that a single odd window is ignored.
     steady = [
         (a["t"], a["key"]) for a, b in pairwise(timeline)
@@ -375,55 +377,68 @@ def _turning_point(
             f"Kaydın {clock(t, 'tr')} noktasında iz değişiyor: “{btr}” örüntüsü "
             f"“{atr}” örüntüsüne dönüyor.{tail_tr}",
             f"At {clock(t, 'en')} the trace changes: “{ben}” turns into “{aen}”.{tail_en}",
+            after,
         )
     return (
         "Keskin bir dönemeç yok; kayıt aynı halin içinde ilerliyor. Kıvılcım burada sıçramıyor, "
         "derinleşiyor.",
         "There is no sharp turn; the recording stays within one state. The Spark does not leap "
         "here, it goes deeper.",
+        None,
     )
 
 
 def build_story(
     scenario: str, verdict: dict[str, str], evidence: list[dict[str, str]], synchrony: float,
     seen: dict[str, Any], readings: list[dict[str, Any]], names: dict[str, tuple[str, str]],
-    total_s: float,
+    total_s: float, seal: dict[str, Any], confidence: float,
 ) -> list[dict[str, Any]]:
     """Compose the eight film chapters of one recording from its own measurements."""
     tr, en = SPARK[scenario]["tr"], SPARK[scenario]["en"]
     fact_tr = " ".join(f"{x['text_tr']}: {x['value_tr']}." for x in evidence[:2])
     fact_en = " ".join(f"{x['text_en']}: {x['value_en']}." for x in evidence[:2])
-    near = "el ele tutuşuyor" if synchrony >= 0.65 else (
-        "arada bir göz göze geliyor" if synchrony >= 0.35 else "herkes kendi şarkısını söylüyor")
-    near_en = "are holding hands" if synchrony >= 0.65 else (
-        "catch each other's eye now and then" if synchrony >= 0.35 else "each sing their own song")
-    turn_tr, turn_en = _turning_point(seen["timeline"], names, scenario == "terminal")
-    # Item 9 is about the limits of measuring, so it never leads the story.
-    top = max((x for x in readings if x["id"] != 9), key=lambda x: x["score"])
+    near, near_en, near_form = (
+        ("el ele tutuşuyor", "are holding hands", "lattice") if synchrony >= 0.65 else
+        ("arada bir göz göze geliyor", "catch each other's eye now and then", "network")
+        if synchrony >= 0.35 else
+        ("herkes kendi şarkısını söylüyor", "each sing their own song", "spiral"))
+    turn_tr, turn_en, after = _turning_point(seen["timeline"], names, scenario == "terminal")
+    descent, calm, back = portrait.FILM_FORMS[scenario]
+    down, edge, home = portrait.FILM_TITLES[scenario]
+    pace, soil = portrait.rhythm(seal), portrait.ground(seal)
+    peaks, sign = portrait.moments(seal), portrait.signature(scenario, seal, total_s)
+    # Item 9 is about the limits of measuring and 10 sums up, so neither lends its shape.
+    top = max((x for x in readings if x["id"] < 9), key=lambda x: x["score"])
+    mine = readings[-1] if scenario != "other" else top
+    sure = f"{100 * confidence:.0f}"
 
     def first(text: str) -> str:
         return text.replace("? ", "?|").replace(". ", ".|").split("|")[0]
 
-    mine = readings[-1] if scenario != "other" else top
     chapters = [
         ("brain", "Kıvılcım yola çıkıyor", "The Spark sets out",
-         f"{tr[0]} Önünde {clock(total_s, 'tr')} süren bir kayıt var.",
-         f"{en[0]} Ahead lies a recording of {clock(total_s, 'en')}."),
+         f"{tr[0]} Önünde {clock(total_s, 'tr')} süren bir kayıt var. {pace[0]}",
+         f"{en[0]} Ahead lies a recording of {clock(total_s, 'en')}. {pace[1]}"),
         ("trace", "Bu senin dalgan", "This is your wave",
          f"Kıvılcımın altındaki tepeler bu kaydın kendisi. {fact_tr}",
          f"The hills beneath the Spark are this very recording. {fact_en}"),
-        ("network", "Komşular", "The neighbours",
+        (near_form, "Komşular", "The neighbours",
          f"Beynin iki bölgesi yüzde {100 * synchrony:.0f} uyumda: {near}.",
          f"Two regions of the brain are {100 * synchrony:.0f} percent in step: they {near_en}."),
-        ("ocean", "Bilinçaltına iniş", "Down to the unconscious", tr[1], en[1]),
-        ("spiral", "Dönemeç", "The turn", turn_tr, turn_en),
-        ("scenario", "Eşik", "The threshold", tr[2], en[2]),
-        (f"reading:{mine['id']}", "Yapay zekânın yorumu", "The AI's reading",
+        (descent, *down, f"{tr[1]} {soil[0]}", f"{en[1]} {soil[1]}"),
+        (portrait.STATE_FORM[after] if after else calm, "Dönemeç", "The turn",
+         f"{turn_tr} {peaks[0]}", f"{turn_en} {peaks[1]}"),
+        ("scenario", *edge, f"{tr[2]} {sign[0]}", f"{en[2]} {sign[1]}"),
+        (f"reading:{top['id']}", "Yapay zekânın yorumu", "The AI's reading",
          f"{verdict['title_tr']}. {mine['title_tr']}: yüzde {100 * mine['score']:.0f}. "
          + first(mine["text_tr"]),
          f"{verdict['title_en']}. {mine['title_en']}: {100 * mine['score']:.0f} percent. "
          + first(mine["text_en"])),
-        ("scenario", "Dönüş", "The return", tr[3], en[3]),
+        (back, *home,
+         f"{tr[3]} " + (f"Bu okumaya güvenim yüzde {sure}." if scenario != "other" else
+                        "Bu kayda tek bir ad veremiyorum."),
+         f"{en[3]} " + (f"My confidence in this reading is {sure} percent."
+                        if scenario != "other" else "I cannot give this recording one name.")),
     ]
     return [
         {"t": n, "form": form, "title_tr": ttr, "title_en": ten, "text_tr": xtr, "text_en": xen}

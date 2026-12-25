@@ -16,6 +16,7 @@ from typing import Any
 import numpy as np
 from scipy.signal import resample_poly
 
+from limbo_ghost.backend import portrait
 from limbo_ghost.backend.narratives import build_expert, build_story, clock, fit_readings
 from limbo_ghost.data.recording import Recording, RecordingError
 from limbo_ghost.data.scenario_samples import make_sample
@@ -383,7 +384,8 @@ def _pc(v: float) -> dict[str, str]:
     return _both(f"%{100 * v:.0f}", f"{100 * v:.0f}%")
 
 
-def _medical_items(f: dict[str, float], key: str, info: dict[str, Any]) -> list[dict[str, Any]]:
+def _medical_items(f: dict[str, float], key: str, info: dict[str, Any],
+                   seal: dict[str, Any]) -> list[dict[str, Any]]:
     """Ten measured findings, each with its usual range and a plain meaning."""
     items: list[dict[str, Any]] = []
 
@@ -493,13 +495,37 @@ def _medical_items(f: dict[str, float], key: str, info: dict[str, Any]) -> list[
         (" ".join(notes_tr) or "Süre, kanal sayısı ve birim yeterli görünüyor.",
          " ".join(notes_en) or "Length, channels and units look sufficient."),
         "warn" if notes_tr or sure < 0.5 else "good")
+
+    # A measured sentence from this very recording for the items it concerns.
+    pace, soil = portrait.rhythm(seal), portrait.moments(seal)
+    own = {
+        1: pace, 2: soil,
+        4: (f"Delta %{100 * f['delta']:.0f}, teta %{100 * f['theta']:.0f}.",
+            f"Delta {100 * f['delta']:.0f}%, theta {100 * f['theta']:.0f}%."),
+        7: portrait.silence(seal, info["total_s"]) if fades else ("", ""),
+        10: ("Kanıt güçlü." if sure >= 0.65 else "Kanıt orta düzeyde." if sure >= 0.4 else
+             "Kanıt zayıf; sonucu bir olasılık olarak oku.",
+             "The evidence is strong." if sure >= 0.65 else "The evidence is moderate."
+             if sure >= 0.4 else "The evidence is weak; read the result as one possibility."),
+    }
+    for item in items:
+        extra = own.get(item["id"], ("", ""))
+        item["text_tr"] = f"{item['text_tr']} {extra[0]}".strip()
+        item["text_en"] = f"{item['text_en']} {extra[1]}".strip()
     return items
 
 
 def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc: float,
-              ent: float, conf: float) -> list[dict[str, Any]]:
+              ent: float, conf: float, seal: dict[str, Any]) -> list[dict[str, Any]]:
     """Ten interpretive scores; each names the measurement it rests on."""
     dying = key == "terminal"
+    slow, theta = seal["slow"], float(seal["features"]["theta"])
+    # How far each state usually takes the sense of time and the outside world away;
+    # the slow waves of this recording then shift the score.
+    drift = {"terminal": 0.75, "dream": 0.85, "sleep": 0.7, "anesthesia": 0.9, "epilepsy": 0.6,
+             "meditation": 0.5, "normal": 0.1}.get(key, 0.35)
+    away = {"terminal": 0.9, "sleep": 0.85, "dream": 0.8, "anesthesia": 0.95, "epilepsy": 0.6,
+            "meditation": 0.35, "normal": 0.05}.get(key, 0.3)
     c, s = f"%{100 * plv:.0f}", f"%{100 * collapse:.0f}"
     raw: list[tuple[str, str, float, str, str, str, str]] = [
         ("İç deneyimin sürme ihtimali", "Chance that inner experience continues", idx,
@@ -516,26 +542,27 @@ def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc
          "A brain can process sounds and memories without showing anything outside.",
          f"karmaşıklık {lzc:.2f}", f"complexity {lzc:.2f}"),
         ("Hayatın film şeridi gibi geçmesi", "Life passing before the eyes",
-         conf * 0.7 if dying else 0.3 + 0.3 * plv,
+         0.4 * conf + 0.3 * plv if dying else 0.25 + 0.3 * plv + 0.4 * theta,
          "Ölümden dönenlerin bir bölümü bunu anlatır. Birkaç hastada son anlarda gama artışı "
          "bildirildi; ikisi arasındaki bağ kanıtlanmadı.",
          "Some people who came close to death describe this. A late gamma rise was reported in a "
          "few patients; a link between the two is unproven.",
-         "sönme örüntüsü", "the fading pattern"),
+         f"bölgelerin uyumu {c}, teta payı %{100 * theta:.0f}",
+         f"regions in step {c[1:]}%, theta {100 * theta:.0f}%"),
         ("Duygusal dinginlik", "Emotional calm", idx * (1 - abs(ent - 0.45)),
          "Düzenli ritimler sakinlikle bağdaşır. Duygunun kendisi EEG'den okunamaz.",
          "Regular rhythms fit with calm. The feeling itself cannot be read from EEG.",
          f"entropi {ent:.2f}", f"entropy {ent:.2f}"),
-        ("Zaman algısının değişmesi", "Altered sense of time", 0.6 * lzc + 0.4 * (1 - collapse),
+        ("Zaman algısının değişmesi", "Altered sense of time", 0.8 * drift + 0.2 * slow,
          "Uyku, rüya ve eşik hallerinde zaman uzar, kısalır ya da kaybolur.",
          "In sleep, dreams and threshold states time stretches, shrinks or disappears.",
-         f"karmaşıklık {lzc:.2f}", f"complexity {lzc:.2f}"),
+         f"tanınan hal, yavaş dalgalar %{100 * slow:.0f}",
+         f"the recognised state, slow waves {100 * slow:.0f}%"),
         ("Dış dünyadan kopuş", "Detachment from the outside world",
-         max(collapse, {"sleep": 0.85, "dream": 0.8, "anesthesia": 0.9, "epilepsy": 0.6,
-                        "meditation": 0.4, "normal": 0.1}.get(key, 0.3)),
+         max(collapse, 0.8 * away + 0.2 * slow),
          "Bulunan hal, dış sesin ve ışığın içeri ne kadar az girdiğini belirler.",
          "The state found sets how little sound and light gets in from outside.",
-         "tanınan hal", "the recognised state"),
+         f"tanınan hal, sönüm {s}", f"the recognised state, fading {s[1:]}%"),
         ("Eşikten geçiş", "Crossing the threshold", conf if dying else 0.05,
          "Kayıt, etkinlikten sessizliğe tek yönlü bir geçişe benziyor.",
          "The recording resembles a one-way passage from activity into silence.",
@@ -560,9 +587,13 @@ def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc
             # The swapped title speaks about the found state, so its score must too.
             item["score"] = conf if item["id"] == 10 else 0.5 * conf + 0.3 * idx
         item["score"] = round(float(np.clip(item["score"], 0.0, 0.97)), 3)
-        if item["title_tr"] == r[0]:
-            item["text_tr"] += f" Dayanak: {r[5]}."
-            item["text_en"] += f" Based on: {r[6]}."
+        grounds = (r[5], r[6])
+        if not dying and item["id"] in (8, 10):
+            grounds = (f"sinyalin bu hale benzerliği %{100 * conf:.0f}",
+                       f"resemblance of the signal to this state {100 * conf:.0f}%")
+        tone = portrait.level(item["id"], item["score"])
+        item["text_tr"] += f" {tone[0]} Dayanak: {grounds[0]}."
+        item["text_en"] += f" {tone[1]} Based on: {grounds[1]}."
     if death == "no":
         swapped[0]["text_tr"] = "Ölüm süreci izi bulunmadı. " + swapped[0]["text_tr"]
         swapped[0]["text_en"] = "No dying pattern was found. " + swapped[0]["text_en"]
@@ -635,9 +666,16 @@ def analyse_recording(
     info = {"total_s": rec.duration_s, "channels": len(reader.names), "fs": rec.fs,
             "coverage": seen["coverage"], "unit": result["unit"], "confidence": conf,
             "notes": rec.notes}
-    expert = build_expert(key)
-    readings = _readings(key, verdict["death"], index, collapse, plv, lzc, ent, conf)
+    seal = portrait.measure(data, fs, start, marks)
     names = {k: (v["tr"], v["en"]) for k, v in PROFILES.items()}
+    expert = build_expert(key)
+    view = portrait.impression(key, names[key], cat["source"] == "manual", conf, seal,
+                               rec.duration_s)
+    pace = portrait.rhythm(seal)
+    for n, lang in enumerate(("tr", "en")):
+        expert[f"plain_{lang}"] = f"{view[n]} {expert[f'plain_{lang}']}"
+        expert[f"neuro_{lang}"] = f"{pace[n]} {expert[f'neuro_{lang}']}"
+    readings = _readings(key, verdict["death"], index, collapse, plv, lzc, ent, conf, seal)
     step = max(1, data.shape[1] // 1400)
     preview = data[0]
     scenario = {**result, "key": seen["key"], "timeline": seen["timeline"],
@@ -662,10 +700,10 @@ def analyse_recording(
             "model_type": "Rule-based EEG scenario recognition (research/demo)",
             "disclaimer": RESEARCH_NOTICE,
         },
-        "analysis_items": _medical_items(marks, key, info),
+        "analysis_items": _medical_items(marks, key, info, seal),
         "afterlife_predictions": readings,
         "story": {"scenes": build_story(key, verdict, result["evidence"], plv, seen, readings,
-                                        names, rec.duration_s)},
+                                        names, rec.duration_s, seal, conf)},
         "notice": RESEARCH_NOTICE,
     }
 

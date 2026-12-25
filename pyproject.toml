@@ -62,6 +62,7 @@ ignore = [
 # Turkish-language analysis/report strings and defensive parsing of arbitrary EEG uploads.
 "src/limbo_ghost/backend/app.py" = ["RUF001"]
 "src/limbo_ghost/backend/report.py" = ["RUF001", "E501"]
+"src/limbo_ghost/backend/portrait.py" = ["RUF001"]
 "src/limbo_ghost/data/recording.py" = ["RUF001", "BLE001"]
 "src/limbo_ghost/models/consciousness_predictor.py" = ["RUF001"]
 "src/limbo_ghost/models/scenario.py" = ["RUF001"]
