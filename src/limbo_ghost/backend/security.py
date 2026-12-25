@@ -53,10 +53,11 @@ def install_security_middleware(
         api_key: Expected ``X-API-Key`` value; ``None`` disables auth.
         allowed_origins: CORS origin allow-list.
     """
+    allow_all = len(allowed_origins) == 1 and allowed_origins[0] == "*"
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=allowed_origins,
-        allow_credentials=True,
+        allow_origins=["*"] if allow_all else allowed_origins,
+        allow_credentials=not allow_all,
         allow_methods=["*"],
         allow_headers=["*"],
     )

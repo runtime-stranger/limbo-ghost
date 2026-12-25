@@ -59,7 +59,7 @@ class Settings:
 
     # Security.
     api_key: str | None = None
-    allowed_origins: tuple[str, ...] = ("http://localhost:3000", "http://localhost:5173")
+    allowed_origins: tuple[str, ...] = ("*",)
     rate_limit_per_minute: int = 120
     max_payload_kb: int = 512
 
@@ -90,7 +90,7 @@ class Settings:
                 o.strip()
                 for o in os.environ.get(
                     "LIMBO_ALLOWED_ORIGINS",
-                    "http://localhost:3000,http://localhost:5173",
+                    "*",
                 ).split(",")
                 if o.strip()
             ),

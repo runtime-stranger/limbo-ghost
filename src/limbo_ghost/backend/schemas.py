@@ -82,6 +82,24 @@ class FeatureResponse(BaseModel):
     band_powers: dict[str, float] = Field(default_factory=dict)
 
 
+class AnalyzeResponse(BaseModel):
+    """Response for uploaded EEG file analysis."""
+
+    ok: bool = True
+    filename: str
+    fs: float
+    n_channels: int
+    n_samples: int
+    duration_s: float
+    channel_names: list[str] = Field(default_factory=list)
+    preview_channel: list[float] = Field(default_factory=list)
+    reconstructed_preview: list[float] | None = None
+    metrics: FeatureResponse
+    prediction: dict[str, Any]
+    timeline: list[dict[str, Any]] = Field(default_factory=list)
+    notice: str
+
+
 class StreamConfig(BaseModel):
     """Client-configurable streaming parameters."""
 
