@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="tr" data-engine="browser">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta name="description" content="EEG kaydını oku: ölüm eşiği, rüya, uyku, nöbet ya da uyanıklık. Read an EEG recording in plain language." />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2342202a'/%3E%3Cpath d='M4 17h6l3-8 5 15 3-7h7' fill='none' stroke='%23ff9d63' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E" />
+<title>LIMBO-GHOST | EEG Analizi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Marcellus&display=swap" rel="stylesheet" />
+<style>
+/* Colours of the current scenario (--deep, --veil) are set from script. */
+:root{--deep:#42202a;--glow:#ff9d63;--veil:#f3a6d2;--bone:#f7eedc;--night:#120d12;
+  --bg:color-mix(in oklab,var(--deep) 72%,var(--night));--ink:var(--bone);--soft:color-mix(in oklab,var(--bone) 78%,var(--deep));
+  --hot:var(--glow);--rule:color-mix(in oklab,var(--bone) 24%,transparent);--field:color-mix(in oklab,var(--deep) 45%,var(--night));--ring:color-mix(in oklab,color-mix(in oklab,var(--veil) 22%,var(--glow)) 14%,transparent);color-scheme:dark}
+:root.light{--bg:color-mix(in oklab,var(--glow) 7%,#fcf5e8);--ink:#211519;--soft:#574850;--hot:#a5400d;
+  --rule:rgba(33,21,25,.24);--field:#fffaf0;--ring:color-mix(in oklab,var(--deep) 5%,transparent);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 "Alegreya Sans","Segoe UI",sans-serif;overflow-x:clip;transition:background-color 1.6s,color .5s}
+h1,h2,h3,.big{font-family:Marcellus,"Palatino Linotype",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,50px)} h3{font-size:24px}
+p{margin:0;max-width:66ch;text-wrap:pretty} .soft{color:var(--soft)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid var(--rule);background:transparent;transition:background .2s,border-color .2s,transform .2s}
+button:hover{border-color:var(--hot);background:color-mix(in oklab,var(--hot) 12%,transparent)} button:active{transform:scale(.98)}
+button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+.main{background:linear-gradient(100deg,var(--glow),color-mix(in oklab,var(--glow) 55%,#fff) 48%,var(--glow));background-size:220% 100%;border:0;color:#1d1013;font-weight:700;padding-inline:28px;animation:foil 7s linear infinite}
+.main:hover{background-color:var(--glow)}
+@keyframes foil{to{background-position:-220% 0}}
+input,select{width:100%;min-height:46px;padding:8px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--field)}
+label{display:block;font-size:16px;color:var(--soft)} label>*{margin-top:4px;color:var(--ink)}
+[hidden]{display:none!important}
+
+/* Moire: two ring fields drifting against each other. Low contrast and slow,
+   because strong flicker or stripes can trigger pattern-sensitive seizures. */
+.moire{position:fixed;inset:-40vmax;z-index:-1;pointer-events:none}
+.moire i{position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 9px,var(--ring) 11px 12px,transparent 14px 20px);animation:drift 26s ease-in-out infinite alternate}
+.moire i+i{background:repeating-radial-gradient(circle at 50% 50%,transparent 0 9.6px,var(--ring) 11.6px 12.6px,transparent 14.6px 21px);animation-duration:37s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translate(-9vmax,-5vmax) scale(1)}to{transform:translate(9vmax,6vmax) scale(1.12)}}
+
+#glitter{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.wrap{padding-inline:max(5vw,16px);max-width:1560px;margin-inline:auto}
+/* opening: the orange brain; the stage stays dark in both themes */
+.hero{position:relative;min-height:min(58svh,620px);display:flex;flex-direction:column;color:var(--bone);overflow:hidden;padding-bottom:70px;
+  --ink:var(--bone);--soft:color-mix(in oklab,var(--bone) 82%,var(--deep));--hot:var(--glow);--rule:rgba(247,238,220,.3);--ring:color-mix(in oklab,color-mix(in oklab,var(--veil) 22%,var(--glow)) 19%,transparent)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(60vmax 50vmax at 72% 52%,color-mix(in oklab,var(--glow) 26%,var(--deep)),var(--deep) 46%,color-mix(in oklab,var(--deep) 34%,var(--night)))}
+.hero .moire{position:absolute;z-index:-2} .hero::before,.hero .moire{mask-image:linear-gradient(#000 calc(100% - 130px),transparent)} #stage{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:16px;width:100%}
+nav .big{font-size:25px;margin-right:auto;letter-spacing:.04em} nav button{padding-inline:15px;font-size:16px;background:rgba(18,13,18,.35)}
+.lead{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center;width:100%}
+.lead h1{font-size:clamp(36px,4.3vw,64px);max-width:11em} .lead .soft{font-size:19px;margin-top:14px;max-width:52ch}
+.tag{align-self:end;text-align:right;max-width:300px;text-shadow:0 1px 12px var(--night)} .tag .big{font-size:25px} #stage{cursor:pointer} .tag.wow{max-width:430px} .tag.wow .soft{font-size:19px;color:var(--bone)} .tag .soft{font-size:16px;margin-top:4px}
+
+main{position:relative;margin-top:-52px;padding-bottom:60px}
+.panel,.notice{background:color-mix(in oklab,var(--field) 90%,transparent);border-radius:24px;box-shadow:0 20px 50px -30px #000,inset 0 1px 0 color-mix(in oklab,var(--glow) 45%,transparent)}
+.notice{max-width:none;padding:13px 24px;font-size:17px;border-radius:16px;margin-bottom:16px}
+.panel{padding:24px} .panel h2{font-size:29px;display:flex;gap:12px;align-items:center;margin-bottom:16px} .panel h2 b{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--glow);color:#1d1013;font-size:23px;font-weight:400}
+.panel h3+.soft{margin-top:6px;font-size:16.5px}
+.board{display:grid;grid-template-columns:minmax(0,3.3fr) minmax(0,7.4fr) minmax(0,5fr);gap:16px;align-items:start;scroll-margin-top:12px}
+#results{margin-top:16px;display:grid;gap:16px} #results+.panel{margin-top:16px}
+.steps{list-style:none;counter-reset:s;padding:0;margin:0 0 18px;display:grid;gap:10px} .steps li{counter-increment:s;display:flex;gap:12px;line-height:1.4}
+.steps li::before{content:counter(s);flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;color:var(--hot);background:color-mix(in oklab,var(--hot) 18%,transparent)}
+.drop{padding:20px 16px;border:2px dashed color-mix(in oklab,var(--hot) 70%,transparent);border-radius:20px;text-align:center;transition:background .3s} .drop.over{background:color-mix(in oklab,var(--glow) 28%,transparent);border-style:solid}
+.drop strong{font:400 22px/1.2 Marcellus,Georgia,serif;display:block;overflow-wrap:anywhere} .drop p{font-size:16px;margin:8px 0 14px}
+#opts{display:grid;gap:10px;margin-top:14px} #analyzeBtn{width:100%;margin-top:14px;min-height:52px;font-size:20px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px} .row label{flex:1 1 220px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#status{margin:12px 0 16px;padding:10px 14px;border-radius:12px;background:color-mix(in oklab,var(--hot) 13%,transparent)} #status.bad{font-weight:700;background:color-mix(in oklab,#e2566b 32%,transparent)}
+.tries{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px} .tries button{padding:5px 13px;display:flex;align-items:center;gap:8px;font-size:16.5px} .tries button::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c)}
+.saved{display:grid;gap:8px;margin:12px 0;max-height:330px;overflow:auto} .saved button{border-radius:14px;text-align:left;padding:9px 14px;border-left:7px solid var(--c);overflow-wrap:anywhere} .saved small{display:block;color:var(--soft);font-size:15px}
+
+.dials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px} .dials>div{padding:14px;border-radius:16px;background:color-mix(in oklab,var(--hot) 11%,transparent)}
+.dials h3{font:500 17px/1.25 "Alegreya Sans","Segoe UI",sans-serif;min-height:2.5em} .dials .big{font-size:42px;color:var(--hot);margin:4px 0} .dials strong{display:inline-block;text-transform:capitalize} .dials p{font-size:15.5px;line-height:1.35;color:var(--soft)}
+.meter{display:block;height:7px;border-radius:7px;background:var(--rule);overflow:hidden;margin:4px 0 9px} .meter i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--hot),color-mix(in oklab,var(--hot) 55%,#fff));transform-origin:0 0}
+.death{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;margin-top:14px;padding:18px 20px;border-radius:18px;background:color-mix(in oklab,var(--c) 20%,transparent);border:1px solid color-mix(in oklab,var(--c) 60%,transparent)}
+.death::before{content:"";grid-row:1/3;width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 0 7px color-mix(in oklab,var(--c) 28%,transparent);animation:breathe 4s ease-in-out infinite}
+.death strong{font:400 25px/1.15 Marcellus,Georgia,serif} .death p{max-width:none} .death.no{--c:#4fb893} .death.yes{--c:#ec6a72} .death.unclear{--c:#e3ab3f}
+@keyframes breathe{50%{box-shadow:0 0 0 13px color-mix(in oklab,var(--c) 10%,transparent)}}
+.verdict{margin-top:14px;padding:20px;border-radius:18px;border:1px solid color-mix(in oklab,var(--hot) 45%,transparent)} .verdict h3{font-size:clamp(25px,2.3vw,34px);color:var(--hot);margin:4px 0 10px} .verdict>p{max-width:none} .meta{color:var(--soft);font-size:16px;overflow-wrap:anywhere}
+.note{margin-top:12px;padding:10px 14px;border-radius:12px;background:color-mix(in oklab,var(--hot) 16%,transparent)}
+.facts{margin:14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px} .facts:empty{display:none} .facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.facts dt{color:var(--soft);font-size:15.5px;line-height:1.3} .facts dd{margin:0 0 2px;font:400 28px/1.1 Marcellus,Georgia,serif}
+.tens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:26px}
+.ten{list-style:none;padding:0;margin:14px 0 0}
+.ten li,.pick{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;width:100%;padding:12px 6px;border:0;border-top:1px solid var(--rule);border-radius:0;text-align:left}
+.ten .n{font:400 22px/1 Marcellus,Georgia,serif;color:var(--hot)} .ten .h{font-weight:700;line-height:1.25} .ten .val{font-size:15.5px;color:var(--soft);text-align:right;max-width:9em;overflow-wrap:anywhere}
+.ten p{grid-column:2/-1;color:var(--soft);font-size:16.5px;line-height:1.42} .ten .meter{grid-column:2/-1;margin:5px 0 3px} .ten .warn .val,.ten .bad .val{color:var(--hot);font-weight:700}
+.pick .val{font:400 22px/1 Marcellus,Georgia,serif!important;color:var(--hot)!important} .pick[aria-pressed=true]{background:color-mix(in oklab,var(--hot) 17%,transparent)}
+.reading #p2 .dials,.reading #p2 .verdict{animation:wait 1.8s ease-in-out infinite alternate} @keyframes wait{to{opacity:.5}}
+/* results arrive one after another */
+.live .ten>*,.live .dials>*,.live .verdict,.live #scenes>*{animation:rise .6s calc(var(--i,0)*70ms) both cubic-bezier(.2,.8,.3,1)} .live .meter i{animation:grow 1.3s calc(var(--i,0)*70ms + .25s) both cubic-bezier(.2,.8,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}} @keyframes grow{from{transform:scaleX(0)}}
+
+.mini{margin:0;position:relative;height:350px;border-radius:20px;overflow:hidden;color:var(--bone);background:radial-gradient(circle at 50% 42%,color-mix(in oklab,var(--glow) 24%,var(--deep)),var(--deep) 45%,var(--night) 95%)}
+.mini canvas{width:100%;height:100%;display:block} .mini figcaption{position:absolute;inset:auto 16px 14px;font-size:22px;text-align:center;text-shadow:0 1px 10px var(--night)}
+#filmBox{margin-top:22px} #film{width:100%;aspect-ratio:16/9;display:block;border-radius:18px;background:var(--night);margin-top:14px} #film:fullscreen{border-radius:0;object-fit:contain}
+#caption{margin-top:10px;font-size:17px;min-height:4.6em} #scenes{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.sc{width:100%;text-align:left;border:0;border-top:1px solid var(--rule);border-radius:0;padding:9px 6px;line-height:1.25} .sc small{display:block;font-size:15px;color:var(--soft)} .sc[aria-current=true]{background:color-mix(in oklab,var(--hot) 17%,transparent)}
+
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.like{display:grid;gap:8px;margin:14px 0} .like div{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-size:17px} .like b{font-weight:400;height:12px;border-radius:9px;background:color-mix(in oklab,var(--ink) 11%,transparent);overflow:hidden} .like i{display:block;height:100%;border-radius:9px;background:var(--c)} .like span:last-child{text-align:right;font-variant-numeric:tabular-nums} .like .on{font-weight:700}
+#trace{display:block;width:100%;height:230px;margin-top:14px} #strip{display:flex;height:34px;border-radius:10px;overflow:hidden} #strip i{background:var(--c);cursor:help}
+#stripax{display:flex;justify-content:space-between;font-size:15px;margin-top:4px} #stripkey{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:10px;font-size:16px} #stripkey span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);margin-right:7px}
+.voices .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px)} .voices .g h3{color:var(--hot);margin-bottom:10px} .voices .g p{font-size:19px}
+.item{border-top:1px solid var(--rule)} .item summary{padding:13px 4px;cursor:pointer;font-weight:500} .item p{padding:10px 4px;color:var(--soft)}
+dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:avoid;margin-bottom:14px} .words dt{font-weight:700} .words dd{margin:0;color:var(--soft)}
+@media(min-width:981px){#stage{mask-image:linear-gradient(90deg,rgba(0,0,0,.12) 22%,#000 50%)}}
+@media(max-width:1320px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}#p3{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}#p3 h2{grid-column:1/-1}#filmBox{margin-top:0}}
+@media(max-width:980px){.board,.two,.voices .g,#p3{grid-template-columns:minmax(0,1fr)}#filmBox{margin-top:22px}.lead{grid-template-columns:minmax(0,1fr);padding-top:32svh;align-content:end}.tag{display:none} .tag.wow{display:block;text-align:left;max-width:none}dl.words{columns:2}}
+@media(max-width:600px){.panel{padding:18px 16px}.tens{grid-template-columns:minmax(0,1fr)}.dials{grid-template-columns:repeat(2,minmax(0,1fr))}.dials .big{font-size:36px}.facts{gap:10px}.facts dd{font-size:23px}dl.words{columns:1}nav button{padding-inline:12px}.like div{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.8em}}
+</style>
+</head>
+<body>
+<div class="moire" aria-hidden="true"><i></i><i></i></div><canvas id="glitter" aria-hidden="true"></canvas>
+
+<header class="hero" id="top">
+  <div class="moire" aria-hidden="true"><i></i><i></i></div>
+  <canvas id="stage" role="img"></canvas>
+  <nav class="wrap">
+    <span class="big">LIMBO-GHOST</span>
+    <button id="langBtn"></button><button id="themeBtn"></button>
+  </nav>
+  <div class="lead wrap">
+    <div><h1 data-t="h1"></h1><p class="soft" data-t="intro"></p></div>
+    <div class="tag"><div class="big" id="tagTitle"></div><p class="soft" id="tagText"></p></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="notice" data-t="notice"></p>
+  <div class="board" id="sonuc">
+    <section class="panel" id="p1">
+      <h2><b>1</b><span data-t="p1"></span></h2>
+      <ol class="steps"><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol>
+      <div class="drop" id="drop">
+        <strong id="dropTitle"></strong>
+        <p class="soft" data-t="formats"></p>
+        <button id="pickBtn"></button>
+        <input class="vh" type="file" id="fileInput" tabindex="-1" accept=".edf,.bdf,.csv,.txt,.npy,.mat" />
+      </div>
+      <div id="opts" hidden>
+        <label id="fsWrap"><span data-t="fs"></span><input id="fsInput" inputmode="decimal" value="250" /></label>
+      </div>
+      <button class="main" id="analyzeBtn" data-t="analyze"></button>
+      <p id="status" role="status"></p>
+      <p class="soft" data-t="tries"></p><div class="tries" id="samples"></div>
+      <h3 data-t="arcT" style="margin-top:28px"></h3><p class="soft" data-t="arcS"></p>
+      <div class="saved" id="saved"></div><button id="clearBtn" data-t="clear"></button>
+    </section>
+
+    <section class="panel" id="p2">
+      <h2><b>2</b><span data-t="p2"></span></h2>
+      <div class="dials" id="dials"></div>
+      <div class="death" id="death" role="status" hidden><strong id="deathT"></strong><p id="deathS"></p></div>
+      <div class="verdict">
+        <p class="meta" id="meta"></p>
+        <h3 id="headline"></h3>
+        <p id="plain"></p>
+        <p class="note" id="conflict" hidden></p>
+        <dl class="facts" id="facts"></dl>
+      </div>
+      <div class="tens">
+        <div id="tibbi"><h3 data-t="anaT"></h3><p class="soft" data-t="anaS"></p><ol class="ten" id="items"></ol></div>
+        <div id="tahmin"><h3 data-t="readT"></h3><p class="soft"><strong id="readN"></strong> <span data-t="readS"></span></p><div class="ten" id="reads"></div></div>
+      </div>
+    </section>
+
+    <section class="panel" id="p3">
+      <h2><b>3</b><span data-t="p3"></span></h2>
+      <figure class="mini"><canvas id="mini" role="img"></canvas><figcaption class="big" id="miniT"></figcaption></figure>
+      <div id="filmBox">
+        <h3 data-t="filmT"></h3><p class="soft" data-t="filmS"></p>
+        <canvas id="film" width="1920" height="1080" role="img"></canvas><p id="caption" aria-live="polite"></p>
+        <div class="row"><button class="main" id="playBtn"></button><button id="fullBtn" data-t="full3"></button><button id="recBtn"></button><button id="muteBtn"></button></div>
+        <div id="scenes"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="results" hidden>
+    <div class="two">
+      <section class="panel">
+        <h3 data-t="traceT"></h3><p class="soft" data-t="traceS"></p>
+        <svg id="trace" role="img"></svg><p class="soft" data-t="stripS" style="margin:14px 0 6px"></p><div id="strip"></div><div id="stripax" class="soft"></div><div id="stripkey"></div>
+      </section>
+      <section class="panel">
+        <h3 data-t="likeT"></h3><p class="soft" id="likeS"></p>
+        <div class="like" id="like"></div>
+        <label><span data-t="fix"></span><select id="catSelect"></select></label>
+      </section>
+    </div>
+    <section class="panel voices">
+      <h2 data-t="voicesT"></h2>
+      <div class="g">
+        <div><h3 data-t="v1"></h3><p id="neuro"></p></div>
+        <div><h3 data-t="v2"></h3><p id="psyche"></p></div>
+        <div><h3 data-t="v3"></h3><p id="soul"></p></div>
+      </div>
+      <p class="soft" data-t="voicesN" style="margin-top:22px"></p>
+    </section>
+  </div>
+  <section class="panel">
+    <h3 data-t="wordsT"></h3><dl class="words" id="words"></dl>
+    <details class="item" id="adv"><summary><span data-t="adv"></span></summary>
+      <div class="row"><label><span data-t="url"></span><input id="backendUrl" placeholder="http://localhost:8000" /></label><label><span data-t="key"></span><input id="apiKey" type="password" autocomplete="off" /></label></div>
+      <p data-t="advN"></p></details>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}};
+const state={lang:store.get('lg_lang')==='en'?'en':'tr',light:store.get('lg_theme')==='light',
+  res:null,file:null,reading:null,scene:0,playing:false,sceneAt:0,rec:null};
+
+// The orange brain is the constant. A scenario only shifts the ground a little,
+// brings a second light and sets its own small world around the brain.
+const FIRE='#ff9d63';
+const LOOK={
+  idle:['#42202a','#f3a6d2','brain'],terminal:['#451a14','#ff8d86','tunnel'],dream:['#42202a','#f3a6d2','dunes'],
+  sleep:['#33232b','#7fc8f2','ocean'],epilepsy:['#4a270a','#ffd45e','burst'],anesthesia:['#362621','#d3ebf0','lattice'],
+  meditation:['#38290f','#bfe48c','lotus'],normal:['#3f2413','#a5ecc8','halo'],other:['#38232b','#d9c5ee','mobius']};
+const SCEN=['terminal','dream','sleep','epilepsy','anesthesia','meditation','normal'];
+const DOT={terminal:'#e2566b',dream:'#e58ab4',sleep:'#4f9fd6',epilepsy:'#f0a030',anesthesia:'#93b3ba',meditation:'#8dbb52',normal:'#35ab8a',other:'#9d8ea8'};
+
+const T={tr:{
+h1:'Beynin geride bıraktığı ışığı okuyoruz',intro:'Bir EEG kaydı bırak. Kaydın ölüm eşiğine mi, rüyaya mı, derin uykuya mı yoksa başka bir hale mi benzediğini sinyalden ayırt edelim ve sade bir dille anlatalım.',
+drop:'EEG dosyanı buraya sürükle',formats:'EDF, BDF, CSV, TXT, NPY veya MAT. 1 GB’a kadar; bütün gece süren kayıtlar da olur.',pick:'Dosya seç',repick:'Başka dosya seç',analyze:'Analiz et',
+fs:'Saniyedeki ölçüm sayısı (Hz)',tries:'Dosyan yok mu? Yapay bir örnekle dene:',
+notice:'Araştırma ve eğitim amaçlıdır. Tıbbi tanı koymaz; bilinç yaşandığını ya da ölümden sonra yaşamı kanıtlamaz. Acil bir durumda 112’yi arayın.',
+p1:'EEG verisi yükle',p2:'Sonuç özeti',p3:'3D sahne ve film',s1:'EEG dosyanı seç ya da aşağıya sürükle.',s2:'“Analiz et” düğmesine bas.',s3:'10 maddelik tıbbi analizi ve 10 maddelik AI afterlife tahminini oku, filmini izle.',full3:'Tam ekran',wait:'Henüz analiz yok. Bir EEG dosyası yükle ya da yapay bir örnek seç; sonuç burada canlanacak.',likeT:'En çok neye benziyor?',likeW:['Zayıf benzerlik','Orta düzeyde benzerlik','Güçlü benzerlik'],likeS:'Yüzdeler sinyalin ders kitabındaki örüntülere benzerliğidir, gerçekleşme olasılığı değildir.',und:'Belirsiz kalan',fix:'Türü yanlış mı? Elle değiştir',auto:'Sinyalden otomatik tanı',
+conflict:(a,b)=>`Dosyanın adı “${a}” diyor, ama sinyal “${b}” örüntüsüne benziyor. Yorum sinyale göre yapıldı.`,
+traceT:'Kaydın kendisi',traceS:'Bulunan hali en iyi gösteren bölümden, ilk kanalın dalgası.',stripS:'Baştan sona bütün kayıt: her renk, o anda en çok benzeyen hal.',voicesT:'Üç bilge göz, aynı iz',v1:'Nörolog',v2:'Bilinç ve bilinçaltı psikiyatristi',v3:'Ruhun dili',
+voicesN:'Bu üç ses, yazılımın anlatım biçimidir; gerçek bir hekimin görüşü değildir. “Ruhun dili” bir ölçüm değil, anlam üzerine düşüncedir.',
+filmT:'Bilincin yolculuğu',filmS:'Kıvılcım adlı küçük ışık, bu kaydın içinde yolculuğa çıkar. Işık senin dalganla nefes alır; kamera, ses ve hikâye senin ölçümlerinle değişir.',mute:'Sesi kapat',unmute:'Sesi aç',play:'Filmi oynat',stop:'Durdur',rec:'Video olarak indir',recs:'Kaydı bitir',
+numT:'Dört sayıda durum',dial:[['Korunan sinyal yapısı','Beynin düzenli çalıştığına dair iz ne kadar güçlü? Bilincin ölçüsü değildir.'],['Örüntü benzerliği','Seçilen hale ne kadar benziyor?'],['Sönüm','Elektriksel etkinlik ne kadar azalmış? Yüksekse sinyal zayıf.'],['Bölgelerin uyumu','İki kanal birlikte mi salınıyor? Yüksekse aynı ritmi paylaşıyorlar.']],
+levels:['düşük','orta','yüksek'],readT:'10 maddelik AI afterlife tahmini',readN:n=>`Bu kayıtta: ${n}.`,readS:'Birine dokun, 3D sahne ona dönüşsün. Yüzdeler sinyalden türetilen yorum skorudur, kanıt değildir.',anaT:'10 maddelik tıbbi analiz',anaS:'Her madde ölçülen değeri ve onun sade anlamını söyler. Tanı yerine geçmez.',
+arcT:'Kayıtlı analizler',arcS:'Son 30 analiz yalnızca bu tarayıcıda saklanır.',clear:'Hepsini sil',clearQ:'Kayıtlı tüm analizler silinsin mi? Bu geri alınamaz.',empty:'Henüz kayıt yok. İlk analizin burada görünecek.',
+wordsT:'Kısa sözlük',words:[['EEG','Saçlı deriye konan elektrotlarla beynin elektriğini ölçen kayıt.'],['µV (mikrovolt)','Dalganın gücü. Bir pilin yaklaşık milyonda biri kadar küçük gerilimler.'],['Delta, teta, alfa, beta, gama','Yavaştan hızlıya beyin ritimleri. Delta derin uykuda, alfa sakin uyanıklıkta öne çıkar.'],['REM','Canlı rüyaların en sık görüldüğü uyku evresi.'],['Uyku iğciği','Uykuda beliren yarım-iki saniyelik kısa dalga paketi.'],['Entropi ve LZC','Sinyalin ne kadar karmaşık ve öngörülemez olduğunu anlatan iki ölçü.'],['PLV','İki bölgenin dalgalarının ne kadar eşzamanlı gittiği. 1 tam uyum, 0 uyumsuzluk.'],['Afterlife','Bu projede ölüm eşiğindeki kayıtlara verilen anlatı adı. Bilimsel bir bulgu adı değildir.']],
+adv:'Gelişmiş bağlantı ayarları',url:'Sunucu adresi',key:'API anahtarı (varsa)',advN:'Boş bırakırsan bu sayfanın sunucusu kullanılır. ',
+ready:'Hazır. Bir EEG dosyası yükleyebilirsin.',chosen:n=>`${n} hazır. Şimdi “Analiz et”e bas.`,busy:'Sinyal okunuyor…',done:'Analiz hazır. Sonuç ortada, filmin yanda.',noFile:'Önce bir dosya seç.',badType:'Bu dosya türü okunamıyor. EDF, BDF, CSV, TXT, NPY veya MAT seç.',badNum:'Saniyedeki ölçüm sayısı 20 ile 20.000 arasında olmalı.',
+fail:m=>`Analiz tamamlanamadı: ${m}`,net:'sunucuya ulaşılamadı.',full:'Tarayıcı deposu dolu; bu analiz kaydedilmedi.',noVid:'Bu tarayıcı video kaydını desteklemiyor.',recOn:'Film oynatılırken kaydediliyor…',recOk:'Video indirildi.',
+light:'Açık tema',dark:'Koyu tema',idleT:'Bekleyen beyin',idleS:'Beyne dokun, nöronlar ateşlensin.',wowT:'Biliyor muydun?',wow:['Kafatasının içinde yaklaşık 86 milyar nöron var.','Bu ışık şehrinin tamamı yaklaşık 20 watt ile çalışır; loş bir ampul kadar.','Tek bir nöron saçlı deriden duyulmaz. EEG’de gördüğün her dalga, birlikte davranan çok sayıda hücrenin ortak sesidir.','En hızlı sinir lifleri iletiyi saniyede 100 metre dolayında taşır.','Nöronların yaklaşık beşte dördü, arkadaki küçük beyinciktedir.','REM uykusunda beyin neredeyse uyanıkken olduğu kadar enerji harcar.','2023’te yayımlanan bir çalışmada, yaşam desteği kesilen dört hastanın ikisinde son anlarda gama dalgaları arttı. Ne yaşadıklarını kimse bilmiyor.'],
+engine:'Analiz motoru tarayıcına indiriliyor. İlk seferde bir dakika kadar sürebilir…',scan:'Kayıt baştan sona taranıyor…',advLocal:'Bu sayfada analiz tarayıcının içinde yapılır; dosyan bilgisayarından çıkmaz. Kendi sunucunu kullanmak istersen adresini yaz.',stageA:'Kayda göre biçim değiştiren üç boyutlu parçacık heykeli',noGl:'Bu tarayıcıda 3D (WebGL) kapalı.',sec:'sn',ch:'kanal',min:'dk',
+names:{terminal:'Ölüm eşiği (afterlife)',dream:'Rüya (REM)',sleep:'Uyku (rüyasız)',epilepsy:'Nöbet benzeri',anesthesia:'Anestezi / koma',meditation:'Meditasyon',normal:'Uyanık beyin',other:'Belirsiz'},
+syn:'Yapay örnek',normalized:'Bu dosyada gerçek gerilim bilgisi yok; genliğe dayanan yorumlar daha az güvenilir.',voice:['Başlangıç','Sinyal','Nörolog','Psikiyatrist','Zaman','Ruhun dili','Yapay zekâ','Son söz'],big:'Dosya 1 GB’tan büyük.',hour:'sa',small:'Araştırma amaçlı anlatı. Tıbbi tanı ya da afterlife kanıtı değildir.'
+},en:{
+h1:'We read the light a brain leaves behind',intro:'Drop in an EEG recording. We tell from the signal whether it resembles the threshold of death, a dream, deep sleep or another state, and explain it in plain language.',
+drop:'Drag your EEG file here',formats:'EDF, BDF, CSV, TXT, NPY or MAT. Up to 1 GB, including whole nights.',pick:'Choose file',repick:'Choose another file',analyze:'Analyse',
+fs:'Measurements per second (Hz)',tries:'No file? Try a synthetic example:',
+notice:'For research and education. Not a medical diagnosis, and no proof of conscious experience or life after death. In an emergency call your local emergency number.',
+p1:'Upload EEG data',p2:'Result summary',p3:'3D scene and film',s1:'Choose your EEG file or drag it below.',s2:'Press “Analyse”.',s3:'Read the 10-point medical analysis and the 10-point AI afterlife estimate, then watch your film.',full3:'Full screen',wait:'No analysis yet. Upload an EEG file or pick a synthetic example; the result will come alive here.',likeT:'What does it resemble most?',likeW:['Weak resemblance','Moderate resemblance','Strong resemblance'],likeS:'Percentages show resemblance to textbook patterns, not the probability of an event.',und:'Left undecided',fix:'Wrong type? Change it',auto:'Recognise from the signal',
+conflict:(a,b)=>`The file name says “${a}”, but the signal resembles “${b}”. The reading follows the signal.`,
+traceT:'The recording itself',traceS:'The wave of the first channel, from the part that shows the state best.',stripS:'The whole recording from start to end: each colour is the state it resembles most.',voicesT:'Three wise eyes, one trace',v1:'Neurologist',v2:'Psychiatrist of consciousness and the unconscious',v3:'The language of the soul',
+voicesN:'These three voices are this software’s way of narrating, not the opinion of a real physician. “The language of the soul” reflects on meaning; it measures nothing.',
+filmT:'The journey of consciousness',filmS:'A small light called the Spark travels through this recording. It breathes with your wave; camera, sound and story change with your measurements.',mute:'Mute sound',unmute:'Sound on',play:'Play film',stop:'Stop',rec:'Download as video',recs:'Finish recording',
+numT:'The state in four numbers',dial:[['Preserved signal structure','How strong is the trace of organised activity? Not a measure of consciousness.'],['Pattern resemblance','How closely does it match the chosen state?'],['Fading','How far has electrical activity dropped? High means a weak signal.'],['Regions in step','Do two channels swing together? High means they share a rhythm.']],
+levels:['low','medium','high'],readT:'10-point AI afterlife estimate',readN:n=>`For this recording: ${n}.`,readS:'Touch one and the 3D scene becomes it. Percentages are interpretation scores derived from the signal, not evidence.',anaT:'10-point medical analysis',anaS:'Each point gives the measured value and what it means in plain words. It does not replace a diagnosis.',
+arcT:'Saved analyses',arcS:'Your last 30 analyses are kept only in this browser.',clear:'Delete all',clearQ:'Delete all saved analyses? This cannot be undone.',empty:'Nothing saved yet. Your first analysis will appear here.',
+wordsT:'Short glossary',words:[['EEG','A recording of the brain’s electricity through electrodes on the scalp.'],['µV (microvolt)','The strength of a wave. Voltages around a millionth of a battery.'],['Delta, theta, alpha, beta, gamma','Brain rhythms from slow to fast. Delta leads in deep sleep, alpha in calm wakefulness.'],['REM','The sleep stage in which vivid dreams are most common.'],['Sleep spindle','A short packet of waves, half a second to two seconds long, seen in sleep.'],['Entropy and LZC','Two measures of how complex and unpredictable the signal is.'],['PLV','How closely two regions keep time. 1 is full agreement, 0 is none.'],['Afterlife','This project’s narrative name for recordings at the threshold of death. It is not a scientific finding.']],
+adv:'Advanced connection settings',url:'Server address',key:'API key (if any)',advN:'Leave empty to use the server of this page.',
+ready:'Ready. You can upload an EEG file.',chosen:n=>`${n} is ready. Now press “Analyse”.`,busy:'Reading the signal…',done:'Analysis ready. The result and your film are here.',noFile:'Choose a file first.',badType:'This file type cannot be read. Choose EDF, BDF, CSV, TXT, NPY or MAT.',badNum:'Measurements per second must be between 20 and 20,000.',
+fail:m=>`The analysis could not be completed: ${m}`,net:'the server could not be reached.',full:'Browser storage is full; this analysis was not saved.',noVid:'This browser does not support video recording.',recOn:'Recording while the film plays…',recOk:'Video downloaded.',
+light:'Light theme',dark:'Dark theme',idleT:'A brain in waiting',idleS:'Touch the brain and let the neurons fire.',wowT:'Did you know?',wow:['There are about 86 billion neurons inside a skull.','This whole city of light runs on about 20 watts, like a dim bulb.','A single neuron cannot be heard from the scalp. Every wave you see in an EEG is the shared voice of a great many cells acting together.','The fastest nerve fibres carry a message at around 100 metres per second.','About four fifths of all neurons sit in the small cerebellum at the back.','In REM sleep the brain uses almost as much energy as when awake.','In a study published in 2023, gamma waves rose in two of four patients after life support was withdrawn. Nobody knows what they experienced.'],
+engine:'Downloading the analysis engine into your browser. The first time can take about a minute…',scan:'Scanning the recording from start to end…',advLocal:'On this page the analysis runs inside your browser; your file never leaves your computer. To use your own server, enter its address.',stageA:'A three-dimensional particle sculpture that changes with the recording',noGl:'3D (WebGL) is off in this browser.',sec:'s',ch:'channels',min:'min',
+names:{terminal:'Threshold of death (afterlife)',dream:'Dream (REM)',sleep:'Sleep (dreamless)',epilepsy:'Seizure-like',anesthesia:'Anaesthesia / coma',meditation:'Meditation',normal:'Awake brain',other:'Undecided'},
+syn:'Synthetic example',normalized:'This file holds no true voltage, so readings based on amplitude are less reliable.',voice:['Beginning','Signal','Neurologist','Psychiatrist','Time','Language of the soul','AI','Last word'],big:'The file is larger than 1 GB.',hour:'h',small:'A research narrative. Not a diagnosis or proof of an afterlife.'
+}};
+const t=k=>T[state.lang][k];
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pct=v=>state.lang==='tr'?'%'+Math.round(v*100):Math.round(v*100)+'%';
+const L=(o,f)=>o?(o[f+'_'+state.lang]||o[f+'_tr']||o[f+'_en']||o[f]||''):'';
+const clock=x=>{x=Math.round(x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60);return x<120?`${x} ${t('sec')}`:x<7200?`${Math.floor(x/60)} ${t('min')}`:`${h} ${t('hour')} ${m} ${t('min')}`};
+const keyOf=r=>r&&LOOK[r.category?.key]?r.category.key:'other';
+const say=(m,bad)=>{$('status').textContent=m;$('status').className=bad?'bad':''};
+
+/* ---------- 3D: one particle cloud that morphs between forms (plain WebGL) ---------- */
+const N=innerWidth<700?14000:30000, TAU=Math.PI*2, R=Math.random;
+const sph=()=>{const u=R()*2-1,a=R()*TAU,s=Math.sqrt(1-u*u);return[s*Math.cos(a),u,s*Math.sin(a)]};
+const brainPt=()=>{
+  const q=R();
+  if(q<.07){const d=sph();return[d[0]*.4,-.6+d[1]*.2+.02*Math.sin(d[1]*40),-.62+d[2]*.3]}
+  if(q<.1){const y=R();return[(R()-.5)*.2,-.55-y*.65,-.25-y*.15+(R()-.5)*.2]}
+  for(;;){const d=sph(),f=Math.abs(Math.sin(7*d[1]+2.6*Math.sin(4.2*d[2]+1)+2.2*Math.sin(5.1*d[0])));
+    if(R()>.05+f**5)continue;const r=.88+.13*f,y=d[1]*.8*r;
+    return[Math.sign(d[0])*(.05+Math.abs(d[0])*.74*r),y<-.35?-.35+(y+.35)*.45:y,d[2]*1.08*r]}};
+// Points with i%5<3 belong to the brain, the rest to
+// the scenario's surroundings (attribute h), so a morph never dissolves the brain.
+const aura=i=>i%5>2;
+const ring=(rad,w,tilt)=>{const a=R()*TAU,r=rad+(R()-.5)*w;return[Math.cos(a)*r,Math.sin(a)*tilt+(R()-.5)*.03,Math.sin(a)*r]};
+const AURA={
+  halo:()=>ring(1.62,.16,.2),
+  tunnel:()=>{if(R()<.16){const a=R()*TAU,r=Math.pow(R(),1.7)*1.7;return[Math.cos(a)*r,Math.sin(a)*r,-5.8]}const k=Math.floor(R()*30),a=R()*TAU,r=1.5+.07*Math.sin(a*6+k)+(R()-.5)*.03;return[Math.cos(a)*r,Math.sin(a)*r,1.4-k*.24]},
+  dunes:()=>{if(R()<.24){const d=sph();return[1.15+d[0]*.27,1.05+d[1]*.27,-.5+d[2]*.27]}return[(R()-.5)*5,-1.12,(R()-.5)*3.6]},
+  ocean:()=>[(R()-.5)*4.6,-.95-Math.floor(R()*3)*.24,(Math.floor(R()*11)-5)*.3],
+  burst:()=>{const k=Math.floor(R()*46),y=1-2*(k+.5)/46,a=k*2.39996,q=Math.sqrt(1-y*y),r=1.02+Math.pow(R(),1.4)*(.35+.55*((k*7)%10)/10),w=.09*(1.95-r);return[q*Math.cos(a)*r+(R()-.5)*w,y*r+(R()-.5)*w,q*Math.sin(a)*r+(R()-.5)*w]},
+  lattice:()=>{const g=()=>(Math.floor(R()*5)-2)*.62,p=[g(),g(),g()],ax=Math.floor(R()*3);if(R()<.8)p[ax]=(R()-.5)*2.48;return p},
+  lotus:()=>{const k=Math.floor(R()*3),a=R()*TAU,m=.75+k*.42,e=Math.pow(Math.abs(Math.cos(4*(a+k*.39))),.6),r=e*m*Math.sqrt(R());return[Math.cos(a)*r,-1.05+(.95-k*.3)*Math.pow(r/m,2)-.04*k,Math.sin(a)*r]},
+  mobius:()=>{const a=R()*TAU,w=(Math.floor(R()*9)/8-.5)*.6,r=1.6+w*Math.cos(a/2);return[r*Math.cos(a),w*Math.sin(a/2),r*Math.sin(a)]},
+  spiral:()=>{const r=.75+Math.pow(R(),.8)*1.25,a=r*3.1+Math.floor(R()*3)*TAU/3+(R()-.5)*.4;return[Math.cos(a)*r,(R()-.5)*.06,Math.sin(a)*r]},
+  hourglass:()=>{const y=R()*2-1,a=y*9+Math.floor(R()*2)*Math.PI,r=.75+.75*y*y;return[Math.cos(a)*r,y*1.35,Math.sin(a)*r]},
+  network:()=>{const d=NODES[Math.floor(R()*40)];if(R()<.35){const q=sph();return d.map((v,k)=>v*1.45+q[k]*.05)}const k=.62+R()*.83;return d.map(v=>v*k)}};
+const NODES=Array.from({length:40},(_,k)=>{const y=1-2*(k+.5)/40,a=k*2.39996,q=Math.sqrt(1-y*y);return[q*Math.cos(a),y*.85,q*Math.sin(a)]});
+const FORMS={brain:{spin:1,size:1},halo:{spin:1},tunnel:{flow:1,spin:0},dunes:{wave:.15,spin:0},ocean:{wave:.13,spin:0},burst:{spin:1},lattice:{spin:1},lotus:{spin:1,tilt:.12},
+  mobius:{spin:1,tilt:.2},spiral:{spin:1,tilt:.5},hourglass:{spin:1},network:{spin:1},dissolve:{spin:0,size:1},trace:{spin:0}};
+function build(name){
+  const out=new Float32Array(N*3);
+  if(name==='trace'){
+    // the recording's own first channel, folded into stacked rows
+    const s=state.res?.preview_channel?.length>60?state.res.preview_channel:Array.from({length:900},(_,i)=>Math.sin(i*.31)*(1+Math.sin(i*.021))),m=s.reduce((a,b)=>a+b,0)/s.length;
+    const top=[...s].map(v=>Math.abs(v-m)).sort((a,b)=>a-b)[Math.floor(s.length*.98)]||1,rows=18,w=Math.floor(s.length/rows);
+    for(let i=0;i<N;i++){const r=Math.floor(R()*rows),x=R(),q=x*(w-1),j=r*w+Math.floor(q),k=q%1,v=((s[j]*(1-k)+(s[j+1]??s[j])*k)-m)/top;
+      out.set([(x-.5)*3.6,.95-r*.115+clamp(v,-1.3,1.3)*.15*(.35+.65*Math.sin(x*Math.PI)),-r*.05],i*3)}
+  }else{const z=FORMS[name].size||.8;for(let i=0;i<N;i++){
+    let q;if(aura(i)&&AURA[name])q=AURA[name]();else{q=brainPt().map(v=>v*z);if(name==='dissolve'){const k=clamp(q[0]+.35,0,1)*R()*1.7;q=[q[0]+k,q[1]+k*(R()-.35),q[2]+k*(R()-.5)]}}
+    out.set(q,i*3)}}
+  return out;
+}
+const glc=document.createElement('canvas'),gl=glc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
+const G={form:'brain',prev:'brain',morph:1,spin:.6,spinK:1,tilt:0,amp:0,pulse:9,env:null,seed:0,time:0,U:{},ok:false,c1:[1,.7,.55],c2:[.6,.9,.8],glow:1};
+if(gl){
+  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
+  const P=gl.createProgram();
+  gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec3 a,b;attribute float s,h;uniform float amp,pu,m,t,sp,ti,asp,px,zoom;uniform vec2 wv,fl,off;varying float v,k,g,q2;
+vec3 move(vec3 p,float w,float f){if(h<.5)return p;if(p.y<.3)p.y+=w*(sin(p.x*1.9+t*.55+p.z*1.4)+.5*sin(p.x*3.3-t*.4+p.z*2.6));if(f>.5&&p.z>-5.7)p.z=mod(p.z+t*.28+5.9,7.5)-5.9;return p;}
+void main(){float q=smoothstep(0.,1.,clamp(m*1.7-s*.7,0.,1.));vec3 A=move(a,wv.x,fl.x),B=move(b,wv.y,fl.y),p=mix(A,B,q);
+p+=sin(q*3.1416)*.55*vec3(sin(s*911.),cos(s*577.),sin(s*331.));p*=1.+.012*sin(t*.8+s*6.)+(1.-h)*amp*.075*sin(s*47.+t*1.7);
+float im=(1.-h)*exp(-pow((length(p-vec3(.55,.2,.5))-pu)*7.,2.));p*=1.+im*.05;float c=cos(sp),d=sin(sp);p.xz=vec2(p.x*c+p.z*d,-p.x*d+p.z*c);c=cos(ti);d=sin(ti);p.yz=vec2(p.y*c-p.z*d,p.y*d+p.z*c);
+float w=3.9-p.z;g=step(.991,s);v=.45+.55*sin(t*(.5+s*1.1)+s*400.)+amp*.55;k=fract(s*37.);q2=h;v+=im*2.4;
+gl_Position=vec4((p.x*zoom/asp+off.x*w)*1.,p.y*zoom+off.y*w,(w-3.)*.1*w/10.,w);gl_PointSize=w<.25?0.:px*(g>.5?15.:1.6+2.*fract(s*91.)+im*2.)*3.9/w;}`));
+  gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying float v,k,g,q2;uniform vec3 c1,c2;uniform float glow;
+void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),a;if(g>.5)a=(exp(-r*r*26.)+.55*exp(-abs(p.x)*22.)*exp(-abs(p.y)*3.4)+.55*exp(-abs(p.y)*22.)*exp(-abs(p.x)*3.4))*smoothstep(1.,.5,r)*(.25+.75*v);else a=smoothstep(1.,.15,r)*(.3+.4*v);
+vec3 c=mix(mix(mix(c1,vec3(1.,.74,.45),k*k),c2,q2*.8),vec3(1.,.96,.88),g*.6);a*=glow;gl_FragColor=vec4(c*a,a*.6);}`));
+  gl.linkProgram(P);
+  if(gl.getProgramParameter(P,gl.LINK_STATUS)){
+    gl.useProgram(P);for(const n of['amp','pu','m','t','sp','ti','asp','px','zoom','wv','fl','off','c1','c2','glow'])G.U[n]=gl.getUniformLocation(P,n);
+    G.buf={};for(const n of['a','b','s','h']){G.buf[n]=gl.createBuffer();const l=gl.getAttribLocation(P,n);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf[n]);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n>'b'?1:3,gl.FLOAT,false,0,0)}
+    gl.bindBuffer(gl.ARRAY_BUFFER,G.buf.s);gl.bufferData(gl.ARRAY_BUFFER,Float32Array.from({length:N},R),gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER,G.buf.h);gl.bufferData(gl.ARRAY_BUFFER,Float32Array.from({length:N},(_,i)=>aura(i)?1:0),gl.STATIC_DRAW);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+    const p=build('brain');put('a',p);put('b',p);G.ok=true;
+  }
+  glc.addEventListener('webglcontextlost',()=>{G.ok=false});
+}
+function put(n,d){gl.bindBuffer(gl.ARRAY_BUFFER,G.buf[n]);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);G[n]=d}
+function setForm(name){
+  if(name.startsWith('reading:'))name=READ_FORM[name.slice(8)-1];
+  if(name==='scenario')name=state.res?LOOK[keyOf(state.res)][2]:'brain';
+  if(!G.ok||(name===G.form&&name!=='trace'))return;
+  put('a',G.b);put('b',build(name));G.prev=G.form;G.form=name;G.morph=0;
+}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function renderGL(w,h,ox,oy,zoom){
+  if(!G.ok)return false;
+  if(glc.width!==w||glc.height!==h){glc.width=w;glc.height=h}
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  const A=FORMS[G.prev],B=FORMS[G.form],U=G.U;
+  gl.uniform1f(U.m,G.morph);gl.uniform1f(U.amp,G.amp);gl.uniform1f(U.pu,G.pulse);gl.uniform1f(U.t,G.time);gl.uniform1f(U.sp,G.spin);gl.uniform1f(U.ti,G.tilt+.16*G.spinK+.03*Math.sin(G.time*.3));
+  gl.uniform1f(U.asp,w/h);gl.uniform1f(U.px,h/820*clamp(zoom/2,.42,1));gl.uniform1f(U.zoom,zoom);gl.uniform2f(U.wv,A.wave||0,B.wave||0);gl.uniform2f(U.fl,A.flow||0,B.flow||0);gl.uniform2f(U.off,ox,oy);
+  gl.uniform3fv(U.c1,G.c1);gl.uniform3fv(U.c2,G.c2);gl.uniform1f(U.glow,G.glow);gl.drawArrays(gl.POINTS,0,N);return true;
+}
+
+/* ---------- frame loop ---------- */
+const stage=$('stage'),sx=stage.getContext('2d'),film=$('film'),fx=film.getContext('2d');
+let last=0,seenStage=true,seenFilm=false;
+const stageEye=new IntersectionObserver(es=>{seenStage=es[0].isIntersecting});stageEye.observe(stage);
+const mini=$('mini'),mx=mini.getContext('2d');let seenMini=false;
+const miniEye=new IntersectionObserver(es=>{seenMini=es[0].isIntersecting});miniEye.observe(mini);
+const filmEye=new IntersectionObserver(es=>{seenFilm=es[0].isIntersecting});filmEye.observe(film);
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.1,(now-last)/1000||0);last=now;
+  G.time+=dt;G.morph=Math.min(1,G.morph+dt/2.2);
+  // an impulse crosses the brain when touched, and on its own every nine seconds
+  G.pulse+=dt*1.5;if(G.pulse>13)G.pulse=0;
+  const sway=FORMS[G.form].spin?1:0;G.spinK+=(sway-G.spinK)*Math.min(1,dt*1.6);G.tilt+=((FORMS[G.form].tilt||0)-G.tilt)*Math.min(1,dt*1.6);
+  G.spin=sway?G.spin+dt*.16*G.spinK:G.spin+(Math.sin(G.time*.22)*.13+Math.round(G.spin/TAU)*TAU-G.spin)*Math.min(1,dt*1.5);
+  if(G.env){const at=state.playing?filmAt(now):(G.time/60)%1,goal=G.env[Math.floor(at*(G.env.length-1))]||0;G.amp+=(goal-G.amp)*Math.min(1,dt*1.4);if(audio)sound()}else G.amp*=.98;
+  glitter(dt);
+  if(state.playing)tick(now);
+  if(state.playing||seenFilm)drawFilm(now);
+  if(seenStage){const wide=stage.clientWidth>980;draw3D(stage,sx,wide?.3:0,wide?.07:.4,wide?2.45:1.5)}
+  if(seenMini)draw3D(mini,mx,0,.08,Math.min(2,2*mini.clientWidth/mini.clientHeight));
+}
+function draw3D(cv,c,ox,oy,zoom){
+  const d=Math.min(devicePixelRatio||1,1.75),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(!w||!h)return;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  c.clearRect(0,0,w,h);if(renderGL(w,h,ox,oy,zoom))c.drawImage(glc,0,0);
+}
+
+/* ---------- film ---------- */
+const scenes=()=>state.res?.story?.scenes||[];
+const secs=s=>Math.max(8,L(s,'text').split(/\s+/).length*.4+2.5);
+function lines(c,text,max){const out=[];let l='';for(const w of text.split(/\s+/)){const n=l?l+' '+w:w;if(c.measureText(n).width>max&&l){out.push(l);l=w}else l=n}if(l)out.push(l);return out}
+const total=()=>scenes().reduce((a,x)=>a+secs(x),0)||1;
+function filmAt(now){const s=scenes();let a=0;for(let i=0;i<state.scene;i++)a+=secs(s[i]);return clamp((a+(now-state.sceneAt)/1000)/total(),0,1)}
+// Loudness curve (smoothed so light never flickers) and a seed, both taken from the recording.
+function measure(res){
+  const s=res.preview_channel||[];if(s.length<60){G.env=null;return}
+  const m=s.reduce((a,b)=>a+b,0)/s.length,w=Math.max(4,Math.round(s.length/60)),e=[];for(let i=0;i<s.length;i+=w){let a=0,n=0;for(let k=i;k<Math.min(s.length,i+w);k++){a+=Math.abs(s[k]-m);n++}e.push(a/n)}
+  const top=Math.max(...e)||1;G.env=e.map(v=>Math.sqrt(v/top));
+  let h=2166136261;for(const v of s)h=Math.imul(h^Math.round(v*100),16777619)>>>0;G.seed=h;
+}
+const rnd=k=>{const x=Math.sin(G.seed%9973*.137+k*78.233)*43758.5453;return x-Math.floor(x)};
+const soft=document.createElement('canvas');soft.width=240;soft.height=135;const softx=soft.getContext('2d');
+function drawFilm(now){
+  const W=1920,H=1080,look=LOOK[state.res?keyOf(state.res):'idle'],n=state.scene,sc=scenes()[n],c=fx,cx=W/2,cy=H*.4;
+  const age=state.playing?(now-state.sceneAt)/1000:3,len=sc?secs(sc):8,k=clamp(age/len,0,1),e=k*k*(3-2*k);
+  let g=c.createRadialGradient(cx,cy,30,cx,cy,W*.7);g.addColorStop(0,look[0]);g.addColorStop(1,'#120d12');c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,W,H);
+  g=c.createRadialGradient(cx,cy,10,cx,cy,620);g.addColorStop(0,`rgba(255,140,70,${.1+.2*G.amp})`);g.addColorStop(1,'rgba(255,140,70,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.lineWidth=2;c.strokeStyle=look[1];
+  for(const[q,step]of[[1,25],[-1,26.3]]){const ox=q*Math.sin(G.time*.16+rnd(9)*6)*130,oy=q*Math.cos(G.time*.12)*50,r0=(G.time*7)%step;c.globalAlpha=.085;c.beginPath();for(let r=r0+2;r<1300;r+=step){c.moveTo(cx+ox+r,cy+oy);c.arc(cx+ox,cy+oy,r,0,TAU)}c.stroke()}
+  c.globalAlpha=1;
+  if(SKY.ok&&!state.light){c.globalCompositeOperation='lighter';c.globalAlpha=.55;c.drawImage(gc,0,0,W,H);c.globalCompositeOperation='source-over';c.globalAlpha=1}
+  // camera: every recording and chapter gets its own path
+  const spin=G.spin,tilt=G.tilt,far=sc?.form==='trace',a=rnd(n*3+1),b=rnd(n*3+2),z=far?2.15:1.55+a*.35+(b>.5?e:1-e)*(.35+.35*a);
+  if(FORMS[G.form].spin)G.spin+=(a-.5)*2.2+(b-.5)*1.1*e;else G.spin+=(a-.5)*.22*(1-2*e);
+  G.tilt+=(b-.5)*.3*(1-e*1.6);
+  if(renderGL(W,H,(a-.5)*.12*(1-2*e),.2,z)){
+    softx.clearRect(0,0,240,135);softx.drawImage(glc,0,0,240,135);
+    c.globalCompositeOperation='lighter';c.globalAlpha=.5+.35*G.amp;c.imageSmoothingQuality='high';c.drawImage(soft,0,0,W,H);
+    c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(glc,0,0,W,H);
+  }
+  G.spin=spin;G.tilt=tilt;if(sc)spark(c,W,H,age,k,n,sc,keyOf(state.res));
+  g=c.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(18,13,18,0)');g.addColorStop(.5,'rgba(18,13,18,.8)');g.addColorStop(1,'#120d12');c.fillStyle=g;c.fillRect(0,H*.5,W,H*.5);
+  if(!sc)return;
+  const fade=state.playing?clamp(age/1.2,0,1)*clamp((len-age)/.8,0,1):1;
+  c.globalAlpha=fade;c.textAlign='left';c.fillStyle=FIRE;c.font='58px Marcellus, Georgia, serif';c.fillText(L(sc,'title'),105,735+(1-fade)*14);
+  c.fillStyle='#f7eedc';c.font='500 40px "Alegreya Sans", "Segoe UI", sans-serif';
+  const all=lines(c,L(sc,'text'),W-210),pages=Math.ceil(all.length/3),page=Math.min(pages-1,Math.floor(k*pages*.999));
+  all.slice(page*3,page*3+3).forEach((l,i)=>c.fillText(l,105,797+i*51));
+  c.globalAlpha=1;
+  // the recording itself as the progress line
+  const s=state.res.preview_channel||[],at=state.playing?filmAt(now):0,x0=105,w=W-210,y=985;
+  if(s.length>60){const m=s.reduce((p,v)=>p+v,0)/s.length,top=[...s].map(v=>Math.abs(v-m)).sort((p,v)=>p-v)[Math.floor(s.length*.99)]||1;
+    for(const[from,to,col]of[[0,at,FIRE],[at,1,'rgba(247,238,220,.32)']]){c.strokeStyle=col;c.lineWidth=2;c.beginPath();for(let i=Math.floor(from*(s.length-1));i<=to*(s.length-1);i++)c.lineTo(x0+i/(s.length-1)*w,y-clamp((s[i]-m)/top,-1.2,1.2)*25);c.stroke()}
+    c.fillStyle='#fff3e0';c.beginPath();c.arc(x0+at*w,y,7,0,TAU);c.fill()}
+  c.fillStyle='rgba(247,238,220,.8)';c.font='25px "Alegreya Sans", "Segoe UI", sans-serif';c.fillText(t('small'),105,1052);c.textAlign='right';c.fillText('LIMBO-GHOST',W-105,1052);
+}
+/* sound: a quiet chord tuned by the recording's own dominant rhythm */
+let audio=null,muted=store.get('lg_mute')==='1';
+function startSound(){
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;stopSound();
+  const x=new A(),out=x.createGain(),f=x.createBiquadFilter(),tap=x.createMediaStreamDestination(),spk=x.createGain(),hz=clamp(state.res.scenario?.features?.peak_hz||5,2,12),root=70+hz*7+rnd(5)*14;
+  f.type='lowpass';f.frequency.value=500;out.gain.value=0;out.gain.linearRampToValueAtTime(.16,x.currentTime+3);spk.gain.value=muted?0:1;
+  const minor=['terminal','epilepsy','anesthesia'].includes(keyOf(state.res)),osc=[1,minor?1.2:1.25,1.5,2,3.01].map((r,i)=>{const o=x.createOscillator(),q=x.createGain();o.type=i<2?'triangle':'sine';o.frequency.value=root*r;o.detune.value=(rnd(20+i)-.5)*14;q.gain.value=[.5,.28,.3,.18,.07][i];o.connect(q).connect(f);o.start();return o});
+  f.connect(out);out.connect(tap);out.connect(spk).connect(x.destination);audio={x,out,f,tap,spk,osc};
+}
+function sound(){audio.f.frequency.setTargetAtTime(260+1500*G.amp,audio.x.currentTime,.5)}
+function stopSound(){if(!audio)return;const a=audio;audio=null;a.out.gain.cancelScheduledValues(a.x.currentTime);a.out.gain.setTargetAtTime(0,a.x.currentTime,.25);setTimeout(()=>a.x.close(),1200)}
+/* gold dust in depth: flakes drift towards the visitor, tumble and catch the light.
+   Glints swell and fade over more than a second; nothing flashes. */
+const gc=$('glitter'),look3={x:0,y:0,tx:0,ty:0};
+const flake=(rgbs)=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${rgbs},1)`);g.addColorStop(.12,`rgba(${rgbs},.75)`);g.addColorStop(.4,`rgba(${rgbs},.13)`);g.addColorStop(1,`rgba(${rgbs},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);
+  x.globalCompositeOperation='lighter';for(const[a,b]of[[30,1.3],[1.3,30]]){const l=x.createRadialGradient(0,0,0,0,0,1);l.addColorStop(0,`rgba(${rgbs},.9)`);l.addColorStop(1,`rgba(${rgbs},0)`);x.save();x.translate(32,32);x.scale(a,b);x.fillStyle=l;x.fillRect(-1,-1,2,2);x.restore()}return c};
+const GOLD=[flake('255,163,92'),flake('255,214,150'),flake('255,246,226')];
+addEventListener('pointermove',e=>{look3.tx=e.clientX/innerWidth-.5;look3.ty=e.clientY/innerHeight-.5},{passive:true});
+const SKY={n:innerWidth<700?7000:20000,U:{},ok:false},sg=gc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
+if(sg){
+  const sh=(k,src)=>{const o=sg.createShader(k);sg.shaderSource(o,src);sg.compileShader(o);return o},P=sg.createProgram();
+  // r: four random numbers. Most flakes ride one of three spirals and flow inwards; the rest drift in depth.
+  sg.attachShader(P,sh(sg.VERTEX_SHADER,`attribute vec4 r;uniform float t,asp,px,amp,pu,scr;uniform vec2 eye;varying float gl,al,kk,st;
+void main(){float T=6.28318,f=fract(r.x*71.3+r.w*13.7),u=fract(r.x+t*(.008+.008*f)),spir=step(r.w,.84),w;vec3 p;vec2 c;float rad=0.;
+if(spir>.5){float A=step(r.w,.46),B=step(r.w,.66)-A,arms=A>.5?5.:B>.5?3.:4.,size=A>.5?3.1:B>.5?1.7:1.9,dir=B>.5?-1.:1.;
+rad=.06+size*pow(1.-u,1.25);float a=dir*(floor(r.y*arms)/arms*T+log(rad)*2.3+t*.075+(r.z-.5)*(.2+.75*f*f)),h=(f-.5)*.24+.13*sin(rad*4.2-t*.7);
+p=vec3(cos(a)*rad,h,sin(a)*rad);float ti=A>.5?1.02:B>.5?.72:1.25;ti+=.09*sin(t*.11+r.w*0.);float k=cos(ti),d=sin(ti);p.yz=vec2(p.y*k-p.z*d,p.y*d+p.z*k);
+c=A>.5?vec2(.34,.1):B>.5?vec2(-.78,-.55):vec2(-.62,.72);c.y+=scr*(A>.5?.12:.3);al=smoothstep(0.,.12,u)*smoothstep(1.,.9,u);w=3.4-p.z*.75;}
+else{float z=fract(r.x-t*.014);p=vec3((r.y-.5)*5.,mod((r.z-.5)*5.+scr*.9+2.5,5.)-2.5,0.);c=vec2(0.);w=.5+z*3.;al=smoothstep(0.,.1,z)*smoothstep(1.,.75,z);}
+float im=spir*exp(-pow((rad-pu*.8)*3.5,2.));gl=pow(abs(sin(t*(.25+f*.5)+r.y*90.)),6.)+im*.8+amp*.25;kk=f;st=step(.93,r.z*.5+f*.5+(1.-spir)*.02);
+vec2 q=(p.xy*1.9-eye*.35)/w;gl_Position=vec4(vec2(q.x/max(asp,.75),q.y)*1.55+c,0.,1.);gl_PointSize=px*(st>.5?15.+12.*gl:2.2+3.4*gl)*2./w;}`));
+  sg.attachShader(P,sh(sg.FRAGMENT_SHADER,`precision mediump float;varying float gl,al,kk,st;uniform vec3 c1,c2;uniform float day;
+void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),a=st>.5?(exp(-r*r*24.)+.6*exp(-abs(p.x)*24.)*exp(-abs(p.y)*3.6)+.6*exp(-abs(p.y)*24.)*exp(-abs(p.x)*3.6))*smoothstep(1.,.5,r):smoothstep(1.,.1,r);
+a*=al*(.26+.74*min(gl,1.2));vec3 c=mix(mix(c1,vec3(1.,.8,.5),kk),c2,step(.72,fract(kk*7.))*.75);c=mix(c,vec3(1.,.96,.86),min(gl,1.)*.5*(1.-day));c=mix(c,c*vec3(.72,.42,.2),day);
+gl_FragColor=vec4(c*a,a*day);}`));
+  sg.linkProgram(P);
+  if(sg.getProgramParameter(P,sg.LINK_STATUS)){
+    sg.useProgram(P);for(const n of['t','asp','px','amp','pu','scr','eye','c1','c2','day'])SKY.U[n]=sg.getUniformLocation(P,n);
+    sg.bindBuffer(sg.ARRAY_BUFFER,sg.createBuffer());sg.bufferData(sg.ARRAY_BUFFER,Float32Array.from({length:SKY.n*4},R),sg.STATIC_DRAW);
+    const l=sg.getAttribLocation(P,'r');sg.enableVertexAttribArray(l);sg.vertexAttribPointer(l,4,sg.FLOAT,false,0,0);
+    sg.enable(sg.BLEND);SKY.ok=true;
+  }else console.error(sg.getProgramInfoLog(P));
+  gc.addEventListener('webglcontextlost',()=>{SKY.ok=false});
+}
+function glitter(dt){
+  if(!SKY.ok)return;
+  const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d),U=SKY.U,f=(n,v)=>sg.uniform1f(U[n],v);
+  if(gc.width!==w||gc.height!==h){gc.width=w;gc.height=h;sg.viewport(0,0,w,h)}
+  look3.x+=(look3.tx-look3.x)*Math.min(1,dt*2.5);look3.y+=(look3.ty-look3.y)*Math.min(1,dt*2.5);
+  f('t',G.time);f('asp',w/h);f('px',d*clamp(innerHeight/900,.7,1.2));f('amp',G.amp);f('pu',G.pulse);f('scr',scrollY/innerHeight);f('day',state.light?1:0);
+  sg.uniform2f(U.eye,look3.x,-look3.y);sg.uniform3fv(U.c1,G.c1);sg.uniform3fv(U.c2,G.c2);
+  sg.blendFunc(sg.ONE,state.light?sg.ONE_MINUS_SRC_ALPHA:sg.ONE);sg.clearColor(0,0,0,0);sg.clear(sg.COLOR_BUFFER_BIT);sg.drawArrays(sg.POINTS,0,SKY.n);
+}
+/* the Spark: the small traveller of the film */
+function spark(c,W,H,age,k,n,sc,key){
+  const cx=W/2,cy=H*.4,s1=rnd(n*5+40),dir=rnd(n+60)>.5?1:-1,row=sc.form==='trace',s=state.res.preview_channel||[],into=key==='terminal'&&sc.form==='scenario';
+  const at=q=>{ // q: seconds since the chapter began
+    if(row){const u=clamp(q/(age/Math.max(k,.001)),0,1);return[cx+(u-.5)*W*.62,cy-190-90*G.amp*Math.abs(Math.sin(q*2.6)),1]}
+    const a=dir*q*(.55+.3*s1)+s1*TAU,pull=into?1-clamp(q/(age/Math.max(k,.001)),0,1)*.93:1,z=Math.sin(a);
+    return[cx+Math.cos(a)*(430+120*Math.sin(q*.7+s1*9))*pull,cy+(z*95+130*Math.sin(q*.9+s1*4))*pull,(1+.32*z)*(into?.3+.7*pull:1)]};
+  c.save();c.globalCompositeOperation='lighter';
+  for(let i=46;i>0;i--){const q=age-i*.035;if(q<0)continue;const[x,y,z]=at(q),f=1-i/46,r=(4+22*f)*z;c.globalAlpha=f*f*.5;c.drawImage(GOLD[i%3],x-r,y-r,r*2,r*2)}
+  const[x,y,z]=at(age),r=86*z*(1+.1*Math.sin(age*3)+.5*G.amp);c.globalAlpha=1;c.drawImage(GOLD[1],x-r,y-r,r*2,r*2);c.restore();
+  c.globalAlpha=1;c.fillStyle='#fff1d6';c.beginPath();c.arc(x,y,17*z,0,TAU);c.fill();
+  const shut=(into&&k>.55)||(key==='sleep'&&n>2&&n<7)||age%3.4<.13,[x2]=at(age+.12),d=clamp((x2-x)*.12,-4,4)*z;c.fillStyle='#3a1a10';
+  for(const e of[-1,1]){c.beginPath();c.ellipse(x+d+e*5.6*z,y-1.5*z,2.3*z,(shut?.6:3.5)*z,0,0,TAU);c.fill()}
+}
+function goScene(i){state.scene=i;$('caption').textContent=L(scenes()[i],'text');state.sceneAt=performance.now();setForm(scenes()[i]?.form||'scenario');[...$('scenes').children].forEach((b,k)=>b.setAttribute('aria-current',k===i))}
+function tick(now){if((now-state.sceneAt)/1000<secs(scenes()[state.scene]))return;if(state.scene+1<scenes().length)goScene(state.scene+1);else stopFilm()}
+function playFilm(){if(!scenes().length)return;startSound();state.playing=true;goScene(0);labels()}
+function stopFilm(){if(!state.playing)return;state.playing=false;stopSound();if(state.rec?.state==='recording')state.rec.stop();labels()}
+function record(){
+  if(state.rec){stopFilm();return}
+  if(!film.captureStream||!window.MediaRecorder){say(t('noVid'),true);alert(t('noVid'));return}
+  const type=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x)),bits=[];
+  if(!type){alert(t('noVid'));return}
+  stopFilm();playFilm();const stream=film.captureStream(30);if(audio)audio.tap.stream.getAudioTracks().forEach(x=>stream.addTrack(x));
+  const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:12e6});
+  rec.ondataavailable=e=>{if(e.data.size)bits.push(e.data)};
+  rec.onstop=()=>{const u=URL.createObjectURL(new Blob(bits,{type:'video/webm'})),a=document.createElement('a');a.href=u;a.download=`limbo-ghost-${keyOf(state.res)}.webm`;a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);state.rec=null;say(t('recOk'));labels()};
+  state.rec=rec;rec.start(500);say(t('recOn'));labels();
+}
+
+/* ---------- results ---------- */
+function look(key){const[d,v,f]=LOOK[key],r=document.documentElement.style;r.setProperty('--deep',d);r.setProperty('--veil',v);G.c2=rgb(v);G.glow=state.res?.55+.45*clamp(state.res.prediction?.consciousness_index??.7,0,1):.95;setForm(f)}
+const READ_FORM=['brain','network','ocean','spiral','lotus','hourglass','dissolve','tunnel','trace','scenario'];
+function show(res,move=true){
+  stopFilm();state.res=res;state.reading=null;state.scene=0;$('results').hidden=false;measure(res);look(keyOf(res));paint();
+  const bd=$('sonuc');bd.classList.remove('live');void bd.offsetWidth;bd.classList.add('live');clearTimeout(show.off);show.off=setTimeout(()=>bd.classList.remove('live'),2600);countUp();
+  if(!move)return;
+  if(scrollY<innerHeight*.9)$('sonuc').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function dials(vals){
+  $('dials').innerHTML=t('dial').map(([a,b],i)=>{const v=vals?clamp(Number(vals[i])||0,0,1):null;return`<div style="--i:${i}"><h3>${esc(a)}</h3><div class="big" data-v="${v??''}">${v===null?'--':pct(v)}</div><span class="meter"><i style="width:${(v||0)*100}%"></i></span><p>${v===null?'':`<strong>${esc(t('levels')[v<.35?0:v<.65?1:2])}.</strong> `}${esc(b)}</p></div>`}).join('');
+}
+function countUp(){
+  const els=[...document.querySelectorAll('#dials .big')],a=performance.now();
+  const f=n=>{const k=Math.min(1,(n-a)/1300),e=1-(1-k)**3;els.forEach(x=>{if(x.dataset.v)x.textContent=pct(x.dataset.v*e)});if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+}
+function blank(){
+  dials(null);$('meta').textContent='';$('headline').textContent='';$('plain').textContent=t('wait');$('death').hidden=true;$('readN').textContent='';$('miniT').textContent=t('idleT');
+}
+function paint(){
+  const r=state.res;if(!r)return blank();
+  const key=keyOf(r),names=t('names'),p=r.prediction||{},m=r.metrics||{},sc=r.scenario||{},ex=r.expert;
+  document.querySelector('.tag').classList.remove('wow');$('tagTitle').textContent=names[key];$('tagText').textContent=r.synthetic?t('syn'):r.title||r.filename||'';
+  const from=r.window?.start_s||0,whole=r.window?.total_s||r.duration_s,vd=r.verdict;
+  $('death').hidden=!vd?.death;$('death').className='death '+(['yes','no'].includes(vd?.death)?vd.death:'unclear');$('deathT').textContent=L(vd,'title');$('deathS').textContent=L(vd,'text');
+  $('meta').textContent=[r.synthetic?t('syn'):r.title||r.filename,`${r.n_channels} ${t('ch')}`,clock(whole),`${Math.round(r.fs)} Hz`,L(r.category,'reason')].filter(Boolean).join('  ·  ');
+  $('headline').textContent=L(ex,'headline')||names[key];$('plain').textContent=L(ex,'plain')||L(p,'interpretation');
+  const notes=[];if(r.category?.title_conflict)notes.push(t('conflict')(names[r.category.title_conflict],names[key]));if(sc.unit==='normalized')notes.push(t('normalized'));
+  $('conflict').hidden=!notes.length;$('conflict').textContent=notes.join(' ');
+  $('facts').innerHTML=(sc.evidence||[]).map(e=>`<div><dt>${esc(L(e,'text'))}</dt><dd>${esc(L(e,'value'))}</dd></div>`).join('');
+  const s=sc.scores||{},left=Math.max(0,1-Object.values(s).reduce((a,b)=>a+b,0)),c=s[key]??sc.confidence??0;
+  $('likeS').textContent=(sc.scores?t('likeW')[c>=.6?2:c>=.42?1:0]+'. ':'')+t('likeS');
+  $('like').innerHTML=sc.scores?SCEN.map(k=>[k,s[k]||0]).sort((a,b)=>b[1]-a[1]).concat([['other',left]]).map(([k,v])=>`<div class="${k===key?'on':''}" style="--c:${DOT[k]}"><span>${esc(k==='other'?t('und'):names[k])}</span><b><i style="width:${v*100}%"></i></b><span>${pct(v)}</span></div>`).join(''):'';
+  $('catSelect').innerHTML=`<option value="auto">${esc(t('auto'))}</option>`+[...SCEN,'other'].map(k=>`<option value="${k}">${esc(names[k])}</option>`).join('');
+  $('catSelect').value=r.category?.source==='manual'?key:'auto';$('catSelect').disabled=!state.file||r.fileRef!==state.file.name;
+  trace();
+  const tl=sc.timeline||[];$('strip').hidden=!tl.length;
+  const runs=[];for(const x of tl){const q=runs[runs.length-1];if(q&&q.key===x.key)q.end=x.end;else runs.push({t:q?q.end:x.t,end:x.end,key:x.key})}
+  $('strip').innerHTML=runs.map(x=>`<i style="--c:${DOT[x.key]||DOT.other};flex:${Math.max(.001,x.end-x.t)} 0 0" title="${esc(`${clock(x.t)} – ${clock(x.end)}: ${names[x.key]||''}`)}"></i>`).join('');
+  $('stripax').innerHTML=[0,.5,1].map(q=>`<span>${esc(clock(whole*q))}</span>`).join('');
+  const span={};runs.forEach(x=>{span[x.key]=(span[x.key]||0)+x.end-x.t});const sum=Object.values(span).reduce((a,b)=>a+b,0)||1;
+  $('stripkey').innerHTML=Object.entries(span).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span style="--c:${DOT[k]||DOT.other}">${esc(names[k]||'')} ${v/sum<.01?'<'+pct(.01):pct(v/sum)}</span>`).join('');
+  document.querySelector('.voices').hidden=!ex;for(const f of['neuro','psyche','soul'])$(f).textContent=L(ex,f);
+  dials([p.consciousness_index,p.confidence,m.collapse_index,m.phase_locking_value]);
+  $('readN').textContent=t('readN')(L(ex,'reading')||names[key]);
+  $('reads').innerHTML=(r.afterlife_predictions||[]).map(x=>`<button class="pick" style="--i:${Number(x.id)}" data-id="${Number(x.id)}" aria-pressed="${state.reading===x.id}"><span class="n">${Number(x.id)}</span><span class="h">${esc(L(x,'title'))}</span><span class="val">${pct(x.score||0)}</span><span class="meter"><i style="width:${clamp((x.score||0)*100,0,100)}%"></i></span><p>${esc(L(x,'text'))}</p></button>`).join('');
+  const cur=(r.afterlife_predictions||[]).find(x=>x.id===state.reading);$('miniT').textContent=cur?L(cur,'title'):names[key];mini.setAttribute('aria-label',t('stageA'));
+  $('items').innerHTML=(r.analysis_items||[]).map(x=>`<li style="--i:${Number(x.id)}" class="${['good','warn','bad'].includes(x.status)?x.status:''}"><span class="n">${Number(x.id)}</span><span class="h">${esc(L(x,'title'))}</span><span class="val">${esc(L(x,'value'))}</span><p>${esc(L(x,'text'))}</p></li>`).join('');
+  $('scenes').innerHTML=scenes().map((x,i)=>`<button class="sc" data-i="${i}" aria-current="${i===state.scene}">${esc(L(x,'title'))}<small>${esc(t('voice')[i]||'')}</small></button>`).join('');
+  $('caption').textContent=L(scenes()[state.scene],'text');
+}
+function trace(){
+  const s=state.res?.preview_channel||[],el=$('trace');el.style.display=s.length?'':'none';if(!s.length)return;
+  const W=el.clientWidth||800,H=230,m=s.reduce((a,b)=>a+b,0)/s.length,a=Math.max(...s.map(v=>Math.abs(v-m)))||1,k=(H/2-26)/a;
+  const d=s.map((v,i)=>`${i?'L':'M'}${(i/(s.length-1)*W).toFixed(1)} ${(H/2-14-(v-m)*k).toFixed(1)}`).join(''),dur=state.res.duration_s,from=state.res.window?.start_s||0,n=W<500?3:6;
+  let ax='';for(let i=0;i<=n;i++){const x=i/n*W;ax+=`<line x1="${x}" x2="${x}" y1="0" y2="${H-26}" stroke="var(--rule)"/><text x="${x}" y="${H-6}" fill="var(--soft)" font-size="15" text-anchor="${i===0?'start':i===n?'end':'middle'}">${esc(from+dur>120?new Date((from+dur*i/n)*1e3).toISOString().slice(11,19):Math.round(dur*i/n)+' '+t('sec'))}</text>`}
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=ax+`<path d="${d}" fill="none" stroke="var(--hot)" stroke-width="1.4" stroke-linejoin="round"/>`;
+}
+const loadArc=()=>{try{const v=JSON.parse(store.get('lg_archive')||'[]');return Array.isArray(v)?v:[]}catch{return[]}};
+function save(res){const a=loadArc();a.unshift({savedAt:new Date().toISOString(),name:res.title||res.filename,result:res});if(!store.set('lg_archive',JSON.stringify(a.slice(0,30))))say(t('full'),true);archive()}
+function archive(){const a=loadArc();$('clearBtn').hidden=!a.length;$('saved').innerHTML=a.length?a.map((x,i)=>{const k=keyOf(x.result);return`<button data-i="${i}" style="--c:${DOT[k]}">${esc(x.result?.synthetic?t('syn'):x.name)}<small>${esc(t('names')[k])}</small><small>${esc(new Date(x.savedAt).toLocaleString(state.lang))}</small></button>`}).join(''):`<p class="soft">${esc(t('empty'))}</p>`}
+
+/* ---------- requests ---------- */
+const base=()=>$('backendUrl').value.trim().replace(/\/+$/,'')||(location.protocol.startsWith('http')?location.origin:'http://127.0.0.1:8000');
+const num=id=>Number($(id).value.trim().replace(',','.'));
+async function call(path,opt={}){
+  const k=$('apiKey').value.trim();let r;
+  try{r=await fetch(base()+path,{...opt,headers:k?{'X-API-Key':k}:{}})}catch{throw Error(t('net'))}
+  if(!r.ok){let d=r.statusText;try{const j=await r.json();d=typeof j.detail==='string'?j.detail:d}catch{}throw Error(d)}
+  return r.json();
+}
+// The published site has no server: the same Python code runs in a worker (Pyodide).
+const inBrowser=()=>document.documentElement.dataset.engine==='browser'&&!$('backendUrl').value.trim();
+let worker=null,jobs=new Map(),jobId=0;
+function engine(msg){
+  if(!worker){
+    worker=new Worker('engine.js',{type:'module'});
+    worker.onmessage=({data:d})=>{const j=jobs.get(d.id);if(!j)return;if(d.stage){say(t(d.stage));return}jobs.delete(d.id);d.error?j.no(Error(d.error)):j.ok(JSON.parse(d.json))};
+    worker.onerror=()=>{const w=worker;worker=null;w.terminate();jobs.forEach(j=>j.no(Error(t('net'))));jobs.clear()};
+  }
+  return new Promise((ok,no)=>{const id=++jobId;jobs.set(id,{ok,no});worker.postMessage({id,...msg})});
+}
+async function busy(fn){const b=[...document.querySelectorAll('#samples button,#analyzeBtn,#pickBtn,#catSelect')];b.forEach(x=>x.disabled=true);$('sonuc').classList.add('reading');say(t('busy'));try{await fn()}catch(e){say(t('fail')(e.message),true)}finally{b.forEach(x=>x.disabled=false);$('sonuc').classList.remove('reading');if(state.res)paint()}}
+function analyze(category='auto'){
+  const f=state.file;if(!f)return say(t('noFile'),true);
+  const fs=num('fsInput');if(!(fs>=20&&fs<=20000))return say(t('badNum'),true);
+  return busy(async()=>{
+    let res;if(!inBrowser()||worker)say(t('scan'));
+    if(inBrowser())res=await engine({type:'file',file:f,name:f.name,fs,category});
+    else{const fd=new FormData();fd.append('file',f);fd.append('fs_hint',fs);fd.append('category',category);res=await call('/api/analyze-upload',{method:'POST',body:fd})}
+    res.fileRef=f.name;say(t('done'));show(res,category==='auto');save(res);
+  });
+}
+const sample=k=>busy(async()=>{const r=inBrowser()?await engine({type:'sample',scenario:k}):await call('/api/demo/'+k);r.synthetic=true;say(t('done'));show(r);save(r)});
+function choose(f){
+  if(!f)return;if(!/\.(edf|bdf|csv|txt|npy|mat)$/i.test(f.name))return say(t('badType'),true);if(f.size>2**30)return say(t('big'),true);
+  state.file=f;$('opts').hidden=false;$('fsWrap').hidden=/\.(edf|bdf)$/i.test(f.name);labels();say(t('chosen')(f.name));$('analyzeBtn').focus();
+}
+
+/* ---------- language, theme, events ---------- */
+function labels(){
+  document.documentElement.lang=state.lang;document.documentElement.classList.toggle('light',state.light);
+  if(!$('status').textContent)$('status').textContent=t('ready');document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});
+  $('langBtn').textContent=state.lang==='tr'?'English':'Türkçe';$('themeBtn').textContent=t(state.light?'dark':'light');
+  $('dropTitle').textContent=state.file?state.file.name:t('drop');$('pickBtn').textContent=t(state.file?'repick':'pick');
+  $('playBtn').textContent=t(state.playing?'stop':'play');$('recBtn').textContent=t(state.rec?'recs':'rec');$('muteBtn').textContent=t(muted?'unmute':'mute');stage.setAttribute('aria-label',G.ok?t('stageA'):t('noGl'));film.setAttribute('aria-label',t('filmT'));
+  $('samples').innerHTML=SCEN.map(k=>`<button data-k="${k}" style="--c:${LOOK[k][1]}">${esc(t('names')[k])}</button>`).join('');
+  $('words').innerHTML=t('words').map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+  if(document.documentElement.dataset.engine==='browser')document.querySelector('[data-t=advN]').textContent=t('advLocal');
+  if(!state.res){$('tagTitle').textContent=t('idleT');$('tagText').textContent=G.ok?t('idleS'):t('noGl')}
+}
+const all=()=>{labels();paint();archive()};
+$('langBtn').onclick=()=>{state.lang=state.lang==='tr'?'en':'tr';store.set('lg_lang',state.lang);say('');all()};
+$('themeBtn').onclick=()=>{state.light=!state.light;store.set('lg_theme',state.light?'light':'dark');labels()};
+$('pickBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{choose(e.target.files[0]);e.target.value=''};
+$('analyzeBtn').onclick=()=>analyze();$('catSelect').onchange=e=>analyze(e.target.value);
+$('samples').onclick=e=>{const b=e.target.closest('button');if(b)sample(b.dataset.k)};
+$('reads').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;const id=Number(b.dataset.id);stopFilm();state.reading=state.reading===id?null:id;document.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',Number(x.dataset.id)===state.reading));setForm(state.reading?'reading:'+id:'scenario');$('miniT').textContent=state.reading?b.querySelector('.h').textContent:t('names')[keyOf(state.res)]};
+$('scenes').onclick=e=>{const b=e.target.closest('.sc');if(b)goScene(Number(b.dataset.i))};
+$('playBtn').onclick=()=>state.playing?stopFilm():playFilm();$('recBtn').onclick=record;$('fullBtn').onclick=()=>film.requestFullscreen?.();
+$('muteBtn').onclick=()=>{muted=!muted;store.set('lg_mute',muted?'1':'0');if(audio)audio.spk.gain.value=muted?0:1;labels()};
+$('saved').onclick=e=>{const b=e.target.closest('button');if(b)show(loadArc()[b.dataset.i].result)};
+$('clearBtn').onclick=()=>{if(confirm(t('clearQ'))){store.set('lg_archive','[]');archive()}};
+// touch the brain: an impulse runs through it and it tells you something about itself
+let wow=-1;
+$('top').onclick=e=>{if(e.target.closest('button,h1,a'))return;G.pulse=0;wow=(wow+1)%t('wow').length;const g=document.querySelector('.tag');g.classList.add('wow');$('tagTitle').textContent=t('wowT');$('tagText').textContent=t('wow')[wow]};
+let depth=0;
+addEventListener('dragenter',e=>{e.preventDefault();depth++;$('drop').classList.add('over')});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;$('drop').classList.remove('over')}});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();depth=0;$('drop').classList.remove('over');choose(e.dataTransfer.files[0])});
+const resized=new ResizeObserver(()=>{trace()});resized.observe($('trace'));resized.observe(stage);
+G.c1=[1,.47,.17];G.c2=rgb(LOOK.idle[1]);all();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
