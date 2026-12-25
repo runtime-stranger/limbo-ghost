@@ -19,11 +19,10 @@ from typing import Any
 
 import numpy as np
 from fastapi import (
-    File,
-    Form,
-    UploadFile,
     Depends,
     FastAPI,
+    File,
+    Form,
     HTTPException,
     Request,
     UploadFile,
@@ -32,7 +31,7 @@ from fastapi import (
     status,
 )
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from limbo_ghost.backend.schemas import (
@@ -54,7 +53,6 @@ from limbo_ghost.models.onnx_export import OnnxInferenceEngine
 from limbo_ghost.processing import ProcessingConfig, ProcessingPipeline
 from limbo_ghost.utils.config import Settings
 from limbo_ghost.utils.logger import configure_logging, log_event
-from limbo_ghost.data.lsl_stream import TerminalEegGenerator
 
 logger = logging.getLogger(__name__)
 
@@ -215,7 +213,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 import mne
             except Exception as exc:
                 raise HTTPException(status_code=500, detail=f"EDF deste?i i?in mne gerekli: {exc}") from exc
-            import tempfile, os
+            import os
+            import tempfile
             fd, tmp_name = tempfile.mkstemp(suffix=suffix)
             os.close(fd)
             tmp = Path(tmp_name)
@@ -336,6 +335,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         """Deep-learning style consciousness prediction (research/demo)."""
         try:
             import torch
+
             from limbo_ghost.models.classifier import PHASE_LABELS
 
             # Small DNN in PyTorch (deep learning) with deterministic weights derived from feature heuristics.
@@ -530,7 +530,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "spectral_entropy": round(fr.spectral_entropy, 4),
                     "plv": round(fr.phase_locking_value, 4),
                 })
-            except Exception:
+            except Exception as exc:
+                log_event("analyze.timeline_window_error", level="warning", reason=str(exc))
                 continue
             if len(timeline) >= 60:
                 break
@@ -543,7 +544,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             duration_s=round(float(data.shape[1] / fs), 3),
             channel_names=ch_names[: data.shape[0]],
             preview_channel=[round(float(x), 6) for x in preview_ds],
-            reconstructed_preview=[round(float(x), 6) for x in recon_preview] if recon_preview else None,
+            reconstructed_preview=(
+                [round(float(x), 6) for x in recon_preview] if recon_preview else None
+            ),
             metrics=FeatureResponse(
                 spectral_entropy=frame.spectral_entropy,
                 lempel_ziv_complexity=frame.lempel_ziv_complexity,
