@@ -87,6 +87,17 @@ class TestReader:
         assert len(rec.names) == 2
         np.testing.assert_allclose(rec.read(0, rec.n_samples), data, atol=1e-3)
 
+    def test_csv_from_a_minimal_file_object(self) -> None:
+        """Upload files on Python 3.10 have no ``readable`` method."""
+
+        class Minimal:
+            def __init__(self, content: bytes) -> None:
+                self._f = io.BytesIO(content)
+                self.read, self.seek, self.tell = self._f.read, self._f.seek, self._f.tell
+
+        rec = open_recording(Minimal(b"1.5,2\n" * 1000), "x.csv", FS)
+        assert (len(rec.names), rec.n_samples) == (2, 1000)
+
     def test_npy_and_mat(self) -> None:
         data = make_sample("normal", fs=FS)
         npy, mat = io.BytesIO(), io.BytesIO()

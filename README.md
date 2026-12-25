@@ -1,6 +1,6 @@
 # LIMBO-GHOST
 
-![Tests](https://img.shields.io/badge/tests-157%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-158%20passed-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-84%25-success)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 [![Live](https://img.shields.io/badge/live-open%20the%20site-ff9d63)](https://runtime-stranger.github.io/limbo-ghost/)
@@ -89,7 +89,7 @@ limbo-ghost/
 │   ├── models/            # DAE, classifier, scenario rules, ONNX export + inference
 │   ├── processing/        # filters, entropy, LZC, PLV, band powers, pipeline
 │   └── utils/             # config, structured logger, de-identification
-├── tests/                 # pytest suite (157 tests, 84% coverage)
+├── tests/                 # pytest suite (158 tests, 84% coverage)
 ├── pyproject.toml         # package build configuration & dependencies
 └── README.md
 ```
@@ -362,7 +362,7 @@ limbo-ghost/
 │   ├── models/            # DAE, sınıflandırıcı, senaryo kuralları, ONNX dışa aktarma + çıkarım
 │   ├── processing/        # filtreler, entropi, LZC, PLV, bant güçleri, hat
 │   └── utils/             # yapılandırma, yapılandırılmış günlükçü, kimlikten arındırma
-├── tests/                 # pytest paketi (157 test, %84 kapsama)
+├── tests/                 # pytest paketi (158 test, %84 kapsama)
 ├── pyproject.toml         # paket derleme yapılandırması ve bağımlılıklar
 └── README.md
 ```

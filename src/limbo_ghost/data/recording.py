@@ -159,9 +159,36 @@ def _number(value: str, decimal_comma: bool) -> float:
     return float(value.replace(",", ".") if decimal_comma else value)
 
 
+class _Raw(io.RawIOBase):
+    """Give any seekable file the full raw interface.
+
+    Before Python 3.11 the temporary file behind an upload lacks ``readable``.
+    """
+
+    def __init__(self, f: BinaryIO) -> None:
+        self._f = f
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def seek(self, offset: int, whence: int = 0) -> int:
+        self._f.seek(offset, whence)
+        return self._f.tell()
+
+    def readinto(self, buffer: memoryview) -> int:
+        data = self._f.read(len(buffer))
+        buffer[: len(data)] = data
+        return len(data)
+
+
 def _open_table(f: BinaryIO, fs: float) -> Recording:
     """Read CSV/TXT with any common delimiter, header and decimal comma."""
-    text = io.TextIOWrapper(f, encoding="utf-8-sig", errors="replace", newline="")
+    text = io.TextIOWrapper(
+        io.BufferedReader(_Raw(f)), encoding="utf-8-sig", errors="replace", newline=""
+    )
     try:
         head = [ln for ln in (text.readline() for _ in range(60)) if ln.strip()]
         if not head:
