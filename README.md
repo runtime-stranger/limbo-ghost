@@ -32,6 +32,11 @@ brain waves look like: the threshold of death, a dream, dreamless sleep, a
 seizure, anesthesia, meditation or ordinary waking. It then turns that recording
 into a short animated film about a small light, the Spark, travelling through it.
 
+**The name:** *limbo* is the threshold between two shores, neither here nor beyond.
+The *ghost* is the trace left by what has gone. The project stands on that threshold
+and asks: as the light goes out, does only a trace remain, or does a journey begin?
+It does not claim to know; it reads the trace with care.
+
 At cardiac arrest, cortical activity does not stop at once: it fades, sometimes
 after a brief surge, towards electrical silence. The project measures that
 transition, and says just as clearly when it is **not** there.
@@ -49,8 +54,8 @@ which can take about a minute; later ones are faster.
 
 <table>
 <tr>
-<td width="38%"><img alt="Result screen with the verdict" src="docs/result.jpg" /></td>
-<td width="62%"><img alt="Film frame with the Spark" src="docs/film.jpg" /></td>
+<td width="44%"><img alt="Result screen with the verdict" src="docs/result.jpg" /></td>
+<td width="56%"><img alt="Film frame with the Spark" src="docs/film.jpg" /></td>
 </tr>
 <tr><td>The verdict comes first, then the measurements.</td><td>A film for every recording, led by the Spark.</td></tr>
 </table>
@@ -333,6 +338,11 @@ dille söylesin: ölüm eşiği, rüya, rüyasız uyku, nöbet, anestezi, medita
 sıradan uyanıklık. Sonra o kaydı, içinde Kıvılcım adlı küçük bir ışığın yolculuk
 ettiği kısa bir animasyon filmine dönüştürsün.
 
+**Adın anlamı:** *Limbo* iki kıyı arasındaki eşiktir, ne burası ne ötesi. *Ghost*,
+gidenin geride bıraktığı izdir. Proje o eşikte durup sorar: Işık sönerken geriye
+yalnızca bir iz mi kalır, yoksa bir yolculuk mu başlar? Cevabı bildiğini söylemez;
+izi dikkatle okur.
+
 Kalp durduğunda beyin etkinliği bir anda kesilmez; bazen kısa bir yükselişin
 ardından elektriksel sessizliğe doğru söner. Proje bu geçişi ölçer ve kayıtta
 böyle bir iz **yoksa** bunu da açıkça söyler.
@@ -350,8 +360,8 @@ kadar beklemen gerekebilir; sonrakiler daha hızlıdır.
 
 <table>
 <tr>
-<td width="38%"><img alt="Kararın göründüğü sonuç ekranı" src="docs/result.jpg" /></td>
-<td width="62%"><img alt="Kıvılcım ile film karesi" src="docs/film.jpg" /></td>
+<td width="44%"><img alt="Kararın göründüğü sonuç ekranı" src="docs/result.jpg" /></td>
+<td width="56%"><img alt="Kıvılcım ile film karesi" src="docs/film.jpg" /></td>
 </tr>
 <tr><td>Önce karar, sonra ölçümler.</td><td>Her kayda ayrı film; yolcusu Kıvılcım.</td></tr>
 </table>
