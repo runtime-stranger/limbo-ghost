@@ -1,20 +1,25 @@
-# LIMBO-GHOST
+<div align="center">
 
-![Tests](https://img.shields.io/badge/tests-158%20passed-brightgreen)
-![Coverage](https://img.shields.io/badge/coverage-84%25-success)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-[![Live](https://img.shields.io/badge/live-open%20the%20site-ff9d63)](https://runtime-stranger.github.io/limbo-ghost/)
+<h1>LIMBO-GHOST</h1>
 
-**Near-Death Neural Decay & Last-Signal Recovery Analyzer**
+<h3>Beynin geride bıraktığı ışığı okuyoruz<br />We read the light a brain leaves behind</h3>
 
-> FOR RESEARCH & EDUCATIONAL USE ONLY. NOT INTENDED FOR CLINICAL DIAGNOSIS
-> OR PATIENT CARE. NOT A MEDICAL DEVICE.
+<a href="https://runtime-stranger.github.io/limbo-ghost/"><img alt="A glittering brain above moving rings of light; click to open the live site" src="docs/hero.webp" width="100%" /></a>
 
-### ▶ Live site / Canlı site: <https://runtime-stranger.github.io/limbo-ghost/>
+<br />
+
+<a href="https://runtime-stranger.github.io/limbo-ghost/"><img alt="Open the live site / Canlı siteyi aç" src="https://img.shields.io/badge/%E2%96%B6%20LIVE%20SITE-CANLI%20S%C4%B0TE-ff9d63?style=for-the-badge&labelColor=42202a" /></a>
+
+<https://runtime-stranger.github.io/limbo-ghost/>
+
+<img alt="tests: 158 passed" src="https://img.shields.io/badge/tests-158%20passed-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="coverage: 84%" src="https://img.shields.io/badge/coverage-84%25-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="runs in the browser" src="https://img.shields.io/badge/runs-in%20your%20browser-ff9d63?style=flat-square&labelColor=42202a" />
 
 **[English](#english)** · **[Türkçe](#türkçe)**
 
-![LIMBO-GHOST: glittering brain, upload panel, results and film](docs/frontend.png)
+</div>
+
+> For research and education only. Not a medical device and not a diagnosis.<br />
+> Yalnızca araştırma ve eğitim içindir. Tıbbi cihaz değildir, tanı koymaz.
 
 ---
 
@@ -41,8 +46,32 @@ The live site runs the project's Python code inside your browser (Pyodide). Your
 recording is **not uploaded anywhere**. The first analysis downloads the engine,
 which can take about a minute; later ones are faster.
 
+
+<table>
+<tr>
+<td width="38%"><img alt="Result screen with the verdict" src="docs/result.jpg" /></td>
+<td width="62%"><img alt="Film frame with the Spark" src="docs/film.jpg" /></td>
+</tr>
+<tr><td>The verdict comes first, then the measurements.</td><td>A film for every recording, led by the Spark.</td></tr>
+</table>
+
 ## Key Features
 
+- **Clear verdict first:** dying pattern *found*, *not found* or *cannot be
+  decided*, followed by the state that was found and any other states present.
+- **Scenario recognition from the signal, not the file name:** threshold of death
+  (afterlife reading), dream (REM), dreamless sleep, seizure-like,
+  anesthesia/coma, meditation or waking. If nothing fits, it says so.
+- **Large, real files:** EDF, BDF, CSV, TXT, NPY and MAT up to 1 GB. EDF/BDF is read
+  block by block and scanned from start to end; a 22-hour recording took about 25 s
+  on a desktop computer.
+- **Two 10-point readings for everyone:** a medical analysis with measured values,
+  and an AI afterlife estimate in everyday words.
+- **A film for every recording:** eight chapters drawn live in 3D. Camera, light,
+  sound and story follow the measurements; downloadable as WebM.
+- **A living page:** glitter spirals and moving rings that breathe with the
+  recording. Touch the brain and an impulse runs through it. Turkish/English,
+  dark/light.
 - **AI Waveform Reconstruction:** a PyTorch 1D-CNN Denoising Autoencoder (DAE)
   trained to reconstruct heavily degraded EEG signals, exported to ONNX Runtime
   for low-latency edge inference.
@@ -59,21 +88,6 @@ which can take about a minute; later ones are faster.
 - **Cybersecurity & Compliance:** automated HIPAA/GDPR metadata de-identification
   layer, API key authentication (`X-API-Key`), rate limiting (SlowAPI), and
   structured JSON logging (structlog).
-- **Clear verdict first:** dying pattern *found*, *not found* or *cannot be
-  decided*, followed by the state that was found and any other states present.
-- **Scenario recognition from the signal, not the file name:** threshold of death
-  (afterlife reading), dream (REM), dreamless sleep, seizure-like,
-  anesthesia/coma, meditation or waking. If nothing fits, it says so.
-- **Large, real files:** EDF, BDF, CSV, TXT, NPY and MAT up to 1 GB. EDF/BDF is read
-  block by block and scanned from start to end; a 22-hour recording took about 25 s
-  on a desktop computer.
-- **Two 10-point readings for everyone:** a medical analysis with measured values,
-  and an AI afterlife estimate in everyday words.
-- **A film for every recording:** eight chapters drawn live in 3D. Camera, light,
-  sound and story follow the measurements; downloadable as WebM.
-- **A living page:** glitter spirals and moving rings that breathe with the
-  recording. Touch the brain and an impulse runs through it. Turkish/English,
-  dark/light.
 
 ## Repository Structure
 
@@ -288,6 +302,21 @@ complying with local IRB/ethics and data-transfer agreements.
 
 MIT © LIMBO-GHOST contributors. See [LICENSE](LICENSE).
 
+## Legal Notice
+
+- This software performs **statistical signal analysis only** and is not a
+  medical device, not a diagnostic, and not a decision-support tool.
+- It is **not** intended to predict, prove, or disprove consciousness,
+  near-death experiences, or any clinical outcome.
+- Deployment in clinical, investigational, or defense settings requires
+  domain-specific validation, regulatory review (FDA/CE MDR), and applicable
+  ethics approval.
+- Distribution is under the MIT License; you assume all responsibility for
+  your use case.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IT IS NOT A
+MEDICAL DEVICE. SEE THE FULL [MIT LICENSE](LICENSE) FOR TERMS.
+
 ---
 
 # Türkçe
@@ -313,8 +342,32 @@ Canlı site, projenin Python kodunu tarayıcının içinde çalıştırır (Pyod
 Kaydın **hiçbir yere yüklenmez**. İlk analizde motor indirildiği için bir dakika
 kadar beklemen gerekebilir; sonrakiler daha hızlıdır.
 
+
+<table>
+<tr>
+<td width="38%"><img alt="Kararın göründüğü sonuç ekranı" src="docs/result.jpg" /></td>
+<td width="62%"><img alt="Kıvılcım ile film karesi" src="docs/film.jpg" /></td>
+</tr>
+<tr><td>Önce karar, sonra ölçümler.</td><td>Her kayda ayrı film; yolcusu Kıvılcım.</td></tr>
+</table>
+
 ## Temel Özellikler
 
+- **Önce net karar:** ölüm süreci izi *var*, *yok* ya da *karar verilemiyor*;
+  ardından bulunan hal ve kayıttaki diğer haller.
+- **Dosya adına değil sinyale bakan tanıma:** ölüm eşiği (afterlife okuması), rüya
+  (REM), rüyasız uyku, nöbet benzeri, anestezi/koma, meditasyon veya uyanıklık.
+  Hiçbiri uymuyorsa bunu söyler.
+- **Büyük ve gerçek dosyalar:** 1 GB'a kadar EDF, BDF, CSV, TXT, NPY ve MAT. EDF/BDF
+  parça parça okunur ve baştan sona taranır; 22 saatlik bir kayıt masaüstü
+  bilgisayarda yaklaşık 25 saniye sürdü.
+- **Herkes için iki tane 10 maddelik okuma:** ölçülmüş değerlerle tıbbi analiz ve
+  gündelik dille AI afterlife tahmini.
+- **Her kayda ayrı film:** canlı çizilen 3D sekiz bölüm. Kamera, ışık, ses ve
+  hikâye ölçümlere göre değişir; WebM olarak indirilebilir.
+- **Yaşayan bir sayfa:** kayıtla birlikte nefes alan sim spiralleri ve hareketli
+  halkalar. Beyne dokun, içinden bir sinir iletisi geçsin. Türkçe/İngilizce,
+  koyu/açık tema.
 - **Yapay Zekâ Dalga Formu Yeniden Yapılandırma:** ağır bozulmuş EEG
   sinyallerini yeniden yapılandırmak için eğitilmiş PyTorch 1D-CNN Gürültü
   Giderme Otomatik Kodlayıcısı (DAE); düşük gecikmeli uç çıkarım için ONNX
@@ -332,21 +385,6 @@ kadar beklemen gerekebilir; sonrakiler daha hızlıdır.
 - **Siber Güvenlik ve Uyum:** otomatik HIPAA/GDPR meta veri kimlikten arındırma
   katmanı, API anahtarı kimlik doğrulaması (`X-API-Key`), hız sınırlama
   (SlowAPI) ve yapılandırılmış JSON günlükleme (structlog).
-- **Önce net karar:** ölüm süreci izi *var*, *yok* ya da *karar verilemiyor*;
-  ardından bulunan hal ve kayıttaki diğer haller.
-- **Dosya adına değil sinyale bakan tanıma:** ölüm eşiği (afterlife okuması), rüya
-  (REM), rüyasız uyku, nöbet benzeri, anestezi/koma, meditasyon veya uyanıklık.
-  Hiçbiri uymuyorsa bunu söyler.
-- **Büyük ve gerçek dosyalar:** 1 GB'a kadar EDF, BDF, CSV, TXT, NPY ve MAT. EDF/BDF
-  parça parça okunur ve baştan sona taranır; 22 saatlik bir kayıt masaüstü
-  bilgisayarda yaklaşık 25 saniye sürdü.
-- **Herkes için iki tane 10 maddelik okuma:** ölçülmüş değerlerle tıbbi analiz ve
-  gündelik dille AI afterlife tahmini.
-- **Her kayda ayrı film:** canlı çizilen 3D sekiz bölüm. Kamera, ışık, ses ve
-  hikâye ölçümlere göre değişir; WebM olarak indirilebilir.
-- **Yaşayan bir sayfa:** kayıtla birlikte nefes alan sim spiralleri ve hareketli
-  halkalar. Beyne dokun, içinden bir sinir iletisi geçsin. Türkçe/İngilizce,
-  koyu/açık tema.
 
 ## Depo Yapısı
 
@@ -562,24 +600,7 @@ IRB/etik ve veri aktarım anlaşmalarına uymak sizin sorumluluğunuzdadır.
 
 MIT © LIMBO-GHOST katkıda bulunanlar. [LICENSE](LICENSE) dosyasına bakın.
 
----
-
-## Yasal Uyarı (EN)
-
-- This software performs **statistical signal analysis only** and is not a
-  medical device, not a diagnostic, and not a decision-support tool.
-- It is **not** intended to predict, prove, or disprove consciousness,
-  near-death experiences, or any clinical outcome.
-- Deployment in clinical, investigational, or defense settings requires
-  domain-specific validation, regulatory review (FDA/CE MDR), and applicable
-  ethics approval.
-- Distribution is under the MIT License; you assume all responsibility for
-  your use case.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IT IS NOT A
-MEDICAL DEVICE. SEE THE FULL [MIT LICENSE](LICENSE) FOR TERMS.
-
-## Yasal Uyarı (TR)
+## Yasal Uyarı
 
 - Bu yazılım yalnızca **istatistiksel sinyal analizi** gerçekleştirir; tıbbi
   cihaz, tanı aracı veya karar destek aracı değildir.
