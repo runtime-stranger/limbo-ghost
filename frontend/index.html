@@ -147,14 +147,16 @@ dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:a
       <div class="drop" id="drop">
         <strong id="dropTitle"></strong>
         <p class="soft" data-t="formats"></p>
-        <button id="pickBtn"></button>
-        <input class="vh" type="file" id="fileInput" tabindex="-1" accept=".edf,.bdf,.csv,.txt,.npy,.mat" />
+        <button id="pickBtn"></button> <button id="dirBtn" data-t="pickDir"></button>
+        <input class="vh" type="file" id="fileInput" tabindex="-1" multiple accept=".edf,.bdf,.gdf,.vhdr,.vmrk,.eeg,.ahdr,.amrk,.dat,.set,.fdt,.fif,.gz,.cnt,.raw,.mff,.21e,.pnt,.log,.11d,.cmt,.cn2,.csv,.txt,.npy,.mat,.pdf,.png,.jpg,.jpeg,.webp,.gif,.ppt,.pptx" />
+        <input class="vh" type="file" id="dirInput" tabindex="-1" multiple webkitdirectory />
       </div>
       <div id="opts" hidden>
         <label id="fsWrap"><span data-t="fs"></span><input id="fsInput" inputmode="decimal" value="250" /></label>
       </div>
       <button class="main" id="analyzeBtn" data-t="analyze"></button>
       <p id="status" role="status"></p>
+      <div id="docs"></div>
       <p class="soft" data-t="tries"></p><div class="tries" id="samples"></div>
       <h3 data-t="arcT" style="margin-top:28px"></h3><p class="soft" data-t="arcS"></p>
       <div class="saved" id="saved"></div><button id="clearBtn" data-t="clear"></button>
@@ -239,7 +241,7 @@ const DOT={terminal:'#e2566b',dream:'#e58ab4',sleep:'#4f9fd6',epilepsy:'#f0a030'
 
 const T={tr:{
 h1:'Beynin geride bıraktığı ışığı okuyoruz',sense:'Limbo-Ghost, iki dünya veya durum arasında sıkışıp kalmış, ne tam var olan ne de tamamen kaybolmuş belirsiz/hayaletimsi bir varoluş halini ifade eder.',mean:'Limbo iki kıyı arasındaki eşiktir: ne burası ne ötesi. Ghost, gidenin geride bıraktığı izdir. LIMBO-GHOST o eşikte durup sorar: Işık sönerken geriye yalnızca bir iz mi kalır, yoksa bir yolculuk mu başlar? Cevabı bilmiyoruz; izi dikkatle okuyoruz.',rights:'© 2026 LIMBO-GHOST. Tüm hakları saklıdır.',intro:'Bir EEG kaydı bırak. Kaydın ölüm eşiğine mi, rüyaya mı, derin uykuya mı yoksa başka bir hale mi benzediğini sinyalden ayırt edelim ve sade bir dille anlatalım.',
-drop:'EEG dosyanı buraya sürükle',formats:'EDF, BDF, CSV, TXT, NPY veya MAT. 5 GB’a kadar. Çok büyük kayıtlarda EDF, BDF ya da NPY seç.',pick:'Dosya seç',repick:'Başka dosya seç',analyze:'Analiz et',
+drop:'EEG dosyalarını buraya sürükle ya da yapıştır',formats:'EEG kaydı: EDF, BDF, GDF, BrainVision, EEGLAB, FIF, CNT, EGI, Nihon Kohden, CSV, TXT, NPY, MAT. Belge: PDF, PNG, JPG, WEBP, GIF, PPT, PPTX. Toplam 10 GB’a kadar. Birlikte çalışan dosyaları (ör. VHDR, VMRK, EEG) birlikte ekle.',pick:'Dosya seç',repick:'Başka dosya seç',pickDir:'Klasör seç',analyze:'Analiz et',
 fs:'Saniyedeki ölçüm sayısı (Hz)',tries:'Dosyan yok mu? Yapay bir örnekle dene:',
 notice:'Araştırma ve eğitim amaçlıdır. Tıbbi tanı koymaz; bilinç yaşandığını ya da ölümden sonra yaşamı kanıtlamaz. Acil bir durumda 112’yi arayın.',
 p1:'EEG verisi yükle',p2:'Sonuç özeti',p3:'3D sahne ve film',s1:'EEG dosyanı seç ya da aşağıya sürükle.',s2:'“Analiz et” düğmesine bas.',s3:'10 maddelik tıbbi analizi ve 10 maddelik AI afterlife tahminini oku, filmini izle.',full3:'Tam ekran',wait:'Henüz analiz yok. Bir EEG dosyası yükle ya da yapay bir örnek seç; sonuç burada canlanacak.',likeT:'En çok neye benziyor?',likeW:['Zayıf benzerlik','Orta düzeyde benzerlik','Güçlü benzerlik'],likeS:'Yüzdeler sinyalin ders kitabındaki örüntülere benzerliğidir, gerçekleşme olasılığı değildir.',und:'Belirsiz kalan',fix:'Türü yanlış mı? Elle değiştir',auto:'Sinyalden otomatik tanı',
@@ -252,15 +254,15 @@ levels:['düşük','orta','yüksek'],readT:'10 maddelik AI afterlife tahmini',re
 arcT:'Kayıtlı analizler',arcS:'Son 30 analiz yalnızca bu tarayıcıda saklanır.',clear:'Hepsini sil',clearQ:'Kayıtlı tüm analizler silinsin mi? Bu geri alınamaz.',empty:'Henüz kayıt yok. İlk analizin burada görünecek.',
 wordsT:'Kısa sözlük',words:[['EEG','Saçlı deriye konan elektrotlarla beynin elektriğini ölçen kayıt.'],['µV (mikrovolt)','Dalganın gücü. Bir pilin yaklaşık milyonda biri kadar küçük gerilimler.'],['Delta, teta, alfa, beta, gama','Yavaştan hızlıya beyin ritimleri. Delta derin uykuda, alfa sakin uyanıklıkta öne çıkar.'],['REM','Canlı rüyaların en sık görüldüğü uyku evresi.'],['Uyku iğciği','Uykuda beliren yarım-iki saniyelik kısa dalga paketi.'],['Entropi ve LZC','Sinyalin ne kadar karmaşık ve öngörülemez olduğunu anlatan iki ölçü.'],['PLV','İki bölgenin dalgalarının ne kadar eşzamanlı gittiği. 1 tam uyum, 0 uyumsuzluk.'],['Afterlife','Bu projede ölüm eşiğindeki kayıtlara verilen anlatı adı. Bilimsel bir bulgu adı değildir.']],
 adv:'Gelişmiş bağlantı ayarları',url:'Sunucu adresi',key:'API anahtarı (varsa)',advN:'Boş bırakırsan bu sayfanın sunucusu kullanılır. ',
-ready:'Hazır. Bir EEG dosyası yükleyebilirsin.',chosen:n=>`${n} hazır. Şimdi “Analiz et”e bas.`,busy:'Sinyal okunuyor…',done:'Analiz hazır. Sonuç özeti ve filmin bu sayfada.',noFile:'Önce bir dosya seç.',badType:'Bu dosya türü okunamıyor. EDF, BDF, CSV, TXT, NPY veya MAT seç.',badNum:'Saniyedeki ölçüm sayısı 20 ile 20.000 arasında olmalı.',
+ready:'Hazır. Bir EEG dosyası yükleyebilirsin.',chosen:n=>`${n} hazır. Şimdi “Analiz et”e bas.`,busy:'Sinyal okunuyor…',done:'Analiz hazır. Sonuç özeti ve filmin bu sayfada.',noFile:'Önce bir dosya seç.',badType:'Bu dosya türü okunamıyor. Desteklenen türler yukarıda yazıyor.',many:(n,f)=>`${n} kayıt/belge (${f} dosya)`,skip:n=>` ${n} dosya bu türlerden olmadığı için atlandı.`,up:p=>`Dosyalar yükleniyor: ${p}`,readers:'Bu dosya türünün okuyucusu hazırlanıyor…',step:(i,n,m)=>`${i}/${n}: ${m}`,someBad:m=>`Okunamayanlar: ${m}`,docDone:'Belge okundu. Ölçülebilecek bir EEG çizgisi olmadığı için ölüm izi, 10 madde ve film üretilmedi.',picture:'Bu sonuç bir resimdeki çizgilerden yaklaşık olarak okundu; gerçek gerilim ve süre bilinmiyor.',docInfo:d=>`${d.pages} sayfa, ${d.pictures} görsel, ${d.traces} EEG çizgisi`,docTerms:'Belgede geçen EEG terimleri',docText:'Belgeden',badNum:'Saniyedeki ölçüm sayısı 20 ile 20.000 arasında olmalı.',
 fail:m=>`Analiz tamamlanamadı: ${m}`,net:'sunucuya ulaşılamadı.',full:'Tarayıcı deposu dolu; bu analiz kaydedilmedi.',noVid:'Bu tarayıcı video kaydını desteklemiyor.',recOn:'Film oynatılırken kaydediliyor…',recOk:'Video indirildi.',
 light:'Açık tema',dark:'Koyu tema',idleT:'Bekleyen beyin',idleS:'Beyne dokun, nöronlar ateşlensin.',wowT:'Biliyor muydun?',wow:['Kafatasının içinde yaklaşık 86 milyar nöron var.','Bu ışık şehrinin tamamı yaklaşık 20 watt ile çalışır; loş bir ampul kadar.','Tek bir nöron saçlı deriden duyulmaz. EEG’de gördüğün her dalga, birlikte davranan çok sayıda hücrenin ortak sesidir.','En hızlı sinir lifleri iletiyi saniyede 100 metre dolayında taşır.','Nöronların yaklaşık beşte dördü, arkadaki küçük beyinciktedir.','REM uykusunda beyin neredeyse uyanıkken olduğu kadar enerji harcar.','2023’te yayımlanan bir çalışmada, yaşam desteği kesilen dört hastanın ikisinde son anlarda gama dalgaları arttı. Ne yaşadıklarını kimse bilmiyor.'],
 engine:'Analiz motoru tarayıcına indiriliyor. İlk seferde bir dakika kadar sürebilir…',scan:'Kayıt baştan sona taranıyor…',advLocal:'Bu sayfada analiz tarayıcının içinde yapılır; dosyan bilgisayarından çıkmaz. Kendi sunucunu kullanmak istersen adresini yaz.',stageA:'Kayda göre biçim değiştiren üç boyutlu parçacık heykeli',noGl:'Bu tarayıcıda 3D (WebGL) kapalı.',sec:'sn',ch:'kanal',min:'dk',
 names:{terminal:'Ölüm eşiği (afterlife)',dream:'Rüya (REM)',sleep:'Uyku (rüyasız)',epilepsy:'Nöbet benzeri',anesthesia:'Anestezi / koma',meditation:'Meditasyon',normal:'Uyanık beyin',other:'Belirsiz'},
-syn:'Yapay örnek',normalized:'Bu dosyada gerçek gerilim bilgisi yok; genliğe dayanan yorumlar daha az güvenilir.',voice:['Başlangıç','Sinyal','Nörolog','Psikiyatrist','Zaman','Ruhun dili','Yapay zekâ','Son söz'],big:'Dosya 5 GB’tan büyük.',hour:'sa',small:'Araştırma amaçlı anlatı. Tıbbi tanı ya da afterlife kanıtı değildir.'
+syn:'Yapay örnek',normalized:'Bu dosyada gerçek gerilim bilgisi yok; genliğe dayanan yorumlar daha az güvenilir.',voice:['Başlangıç','Sinyal','Nörolog','Psikiyatrist','Zaman','Ruhun dili','Yapay zekâ','Son söz'],big:'Dosyalar toplam 10 GB’tan büyük.',hour:'sa',small:'Araştırma amaçlı anlatı. Tıbbi tanı ya da afterlife kanıtı değildir.'
 },en:{
 h1:'We read the light a brain leaves behind',sense:'Limbo-Ghost describes an uncertain, ghostly state of being: caught between two worlds or states, neither fully present nor entirely gone.',mean:'Limbo is the threshold between two shores: neither here nor beyond. The ghost is the trace left by what has gone. LIMBO-GHOST stands on that threshold and asks: as the light goes out, does only a trace remain, or does a journey begin? We do not know the answer; we read the trace with care.',rights:'© 2026 LIMBO-GHOST. All rights reserved.',intro:'Drop in an EEG recording. We tell from the signal whether it resembles the threshold of death, a dream, deep sleep or another state, and explain it in plain language.',
-drop:'Drag your EEG file here',formats:'EDF, BDF, CSV, TXT, NPY or MAT. Up to 5 GB. For very large recordings use EDF, BDF or NPY.',pick:'Choose file',repick:'Choose another file',analyze:'Analyse',
+drop:'Drag or paste your EEG files here',formats:'EEG recording: EDF, BDF, GDF, BrainVision, EEGLAB, FIF, CNT, EGI, Nihon Kohden, CSV, TXT, NPY, MAT. Document: PDF, PNG, JPG, WEBP, GIF, PPT, PPTX. Up to 10 GB in total. Add files that belong together (e.g. VHDR, VMRK, EEG) at once.',pick:'Choose files',repick:'Choose other files',pickDir:'Choose folder',analyze:'Analyse',
 fs:'Measurements per second (Hz)',tries:'No file? Try a synthetic example:',
 notice:'For research and education. Not a medical diagnosis, and no proof of conscious experience or life after death. In an emergency call your local emergency number.',
 p1:'Upload EEG data',p2:'Result summary',p3:'3D scene and film',s1:'Choose your EEG file or drag it below.',s2:'Press “Analyse”.',s3:'Read the 10-point medical analysis and the 10-point AI afterlife estimate, then watch your film.',full3:'Full screen',wait:'No analysis yet. Upload an EEG file or pick a synthetic example; the result will come alive here.',likeT:'What does it resemble most?',likeW:['Weak resemblance','Moderate resemblance','Strong resemblance'],likeS:'Percentages show resemblance to textbook patterns, not the probability of an event.',und:'Left undecided',fix:'Wrong type? Change it',auto:'Recognise from the signal',
@@ -273,12 +275,12 @@ levels:['low','medium','high'],readT:'10-point AI afterlife estimate',readN:n=>`
 arcT:'Saved analyses',arcS:'Your last 30 analyses are kept only in this browser.',clear:'Delete all',clearQ:'Delete all saved analyses? This cannot be undone.',empty:'Nothing saved yet. Your first analysis will appear here.',
 wordsT:'Short glossary',words:[['EEG','A recording of the brain’s electricity through electrodes on the scalp.'],['µV (microvolt)','The strength of a wave. Voltages around a millionth of a battery.'],['Delta, theta, alpha, beta, gamma','Brain rhythms from slow to fast. Delta leads in deep sleep, alpha in calm wakefulness.'],['REM','The sleep stage in which vivid dreams are most common.'],['Sleep spindle','A short packet of waves, half a second to two seconds long, seen in sleep.'],['Entropy and LZC','Two measures of how complex and unpredictable the signal is.'],['PLV','How closely two regions keep time. 1 is full agreement, 0 is none.'],['Afterlife','This project’s narrative name for recordings at the threshold of death. It is not a scientific finding.']],
 adv:'Advanced connection settings',url:'Server address',key:'API key (if any)',advN:'Leave empty to use the server of this page.',
-ready:'Ready. You can upload an EEG file.',chosen:n=>`${n} is ready. Now press “Analyse”.`,busy:'Reading the signal…',done:'Analysis ready. The summary and your film are on this page.',noFile:'Choose a file first.',badType:'This file type cannot be read. Choose EDF, BDF, CSV, TXT, NPY or MAT.',badNum:'Measurements per second must be between 20 and 20,000.',
+ready:'Ready. You can upload an EEG file.',chosen:n=>`${n} is ready. Now press “Analyse”.`,busy:'Reading the signal…',done:'Analysis ready. The summary and your film are on this page.',noFile:'Choose a file first.',badType:'This file type cannot be read. The supported types are listed above.',many:(n,f)=>`${n} recordings/documents (${f} files)`,skip:n=>` ${n} files of other types were left out.`,up:p=>`Uploading: ${p}`,readers:'Preparing the reader for this file type…',step:(i,n,m)=>`${i}/${n}: ${m}`,someBad:m=>`Could not be read: ${m}`,docDone:'Document read. It shows no EEG line that could be measured, so no verdict, lists of ten or film were made.',picture:'This result was read approximately from lines in a picture; true voltage and time are unknown.',docInfo:d=>`${d.pages} pages, ${d.pictures} pictures, ${d.traces} EEG lines`,docTerms:'EEG terms in the document',docText:'From the document',badNum:'Measurements per second must be between 20 and 20,000.',
 fail:m=>`The analysis could not be completed: ${m}`,net:'the server could not be reached.',full:'Browser storage is full; this analysis was not saved.',noVid:'This browser does not support video recording.',recOn:'Recording while the film plays…',recOk:'Video downloaded.',
 light:'Light theme',dark:'Dark theme',idleT:'A brain in waiting',idleS:'Touch the brain and let the neurons fire.',wowT:'Did you know?',wow:['There are about 86 billion neurons inside a skull.','This whole city of light runs on about 20 watts, like a dim bulb.','A single neuron cannot be heard from the scalp. Every wave you see in an EEG is the shared voice of a great many cells acting together.','The fastest nerve fibres carry a message at around 100 metres per second.','About four fifths of all neurons sit in the small cerebellum at the back.','In REM sleep the brain uses almost as much energy as when awake.','In a study published in 2023, gamma waves rose in two of four patients after life support was withdrawn. Nobody knows what they experienced.'],
 engine:'Downloading the analysis engine into your browser. The first time can take about a minute…',scan:'Scanning the recording from start to end…',advLocal:'On this page the analysis runs inside your browser; your file never leaves your computer. To use your own server, enter its address.',stageA:'A three-dimensional particle sculpture that changes with the recording',noGl:'3D (WebGL) is off in this browser.',sec:'s',ch:'channels',min:'min',
 names:{terminal:'Threshold of death (afterlife)',dream:'Dream (REM)',sleep:'Sleep (dreamless)',epilepsy:'Seizure-like',anesthesia:'Anaesthesia / coma',meditation:'Meditation',normal:'Awake brain',other:'Undecided'},
-syn:'Synthetic example',normalized:'This file holds no true voltage, so readings based on amplitude are less reliable.',voice:['Beginning','Signal','Neurologist','Psychiatrist','Time','Language of the soul','AI','Last word'],big:'The file is larger than 5 GB.',hour:'h',small:'A research narrative. Not a diagnosis or proof of an afterlife.'
+syn:'Synthetic example',normalized:'This file holds no true voltage, so readings based on amplitude are less reliable.',voice:['Beginning','Signal','Neurologist','Psychiatrist','Time','Language of the soul','AI','Last word'],big:'The files are larger than 10 GB in total.',hour:'h',small:'A research narrative. Not a diagnosis or proof of an afterlife.'
 }};
 const t=k=>T[state.lang][k];
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -589,14 +591,14 @@ function paint(){
   $('death').hidden=!vd?.death;$('death').className='death '+(['yes','no'].includes(vd?.death)?vd.death:'unclear');$('deathT').textContent=L(vd,'title');$('deathS').textContent=L(vd,'text');
   $('meta').textContent=[r.synthetic?t('syn'):r.title||r.filename,`${r.n_channels} ${t('ch')}`,clock(whole),`${Math.round(r.fs)} Hz`,L(r.category,'reason')].filter(Boolean).join('  ·  ');
   $('headline').textContent=L(ex,'headline')||names[key];$('plain').textContent=L(ex,'plain')||L(p,'interpretation');
-  const notes=[];if(r.category?.title_conflict)notes.push(t('conflict')(names[r.category.title_conflict],names[key]));if(sc.unit==='normalized')notes.push(t('normalized'));
+  const notes=[];if(r.category?.title_conflict)notes.push(t('conflict')(names[r.category.title_conflict],names[key]));if(r.source==='picture')notes.push(t('picture'));else if(sc.unit==='normalized')notes.push(t('normalized'));
   $('conflict').hidden=!notes.length;$('conflict').textContent=notes.join(' ');
   $('facts').innerHTML=(sc.evidence||[]).map(e=>`<div><dt>${esc(L(e,'text'))}</dt><dd>${esc(L(e,'value'))}</dd></div>`).join('');
   const s=sc.scores||{},left=Math.max(0,1-Object.values(s).reduce((a,b)=>a+b,0)),c=s[key]??sc.confidence??0;
   $('likeS').textContent=(sc.scores?t('likeW')[c>=.6?2:c>=.42?1:0]+'. ':'')+t('likeS');
   $('like').innerHTML=sc.scores?SCEN.map(k=>[k,s[k]||0]).sort((a,b)=>b[1]-a[1]).concat([['other',left]]).map(([k,v])=>`<div class="${k===key?'on':''}" style="--c:${DOT[k]}"><span>${esc(k==='other'?t('und'):names[k])}</span><b><i style="width:${v*100}%"></i></b><span>${pct(v)}</span></div>`).join(''):'';
   $('catSelect').innerHTML=`<option value="auto">${esc(t('auto'))}</option>`+[...SCEN,'other'].map(k=>`<option value="${k}">${esc(names[k])}</option>`).join('');
-  $('catSelect').value=r.category?.source==='manual'?key:'auto';$('catSelect').disabled=!state.file||r.fileRef!==state.file.name;
+  $('catSelect').value=r.category?.source==='manual'?key:'auto';$('catSelect').disabled=!state.queue?.some(g=>g.name===r.fileRef);
   trace();
   const tl=sc.timeline||[];$('strip').hidden=!tl.length;
   const runs=[];for(const x of tl){const q=runs[runs.length-1];if(q&&q.key===x.key)q.end=x.end;else runs.push({t:q?q.end:x.t,end:x.end,key:x.key})}
@@ -629,7 +631,7 @@ const base=()=>$('backendUrl').value.trim().replace(/\/+$/,'')||(location.protoc
 const num=id=>Number($(id).value.trim().replace(',','.'));
 async function call(path,opt={}){
   const k=$('apiKey').value.trim();let r;
-  try{r=await fetch(base()+path,{...opt,headers:k?{'X-API-Key':k}:{}})}catch{throw Error(t('net'))}
+  try{r=await fetch(base()+path,{...opt,headers:{...opt.headers,...(k?{'X-API-Key':k}:{})}})}catch{throw Error(t('net'))}
   if(!r.ok){let d=r.statusText;try{const j=await r.json();d=typeof j.detail==='string'?j.detail:d}catch{}throw Error(d)}
   return r.json();
 }
@@ -639,26 +641,95 @@ let worker=null,jobs=new Map(),jobId=0;
 function engine(msg){
   if(!worker){
     worker=new Worker('engine.js',{type:'module'});
-    worker.onmessage=({data:d})=>{const j=jobs.get(d.id);if(!j)return;if(d.stage){say(t(d.stage));return}jobs.delete(d.id);d.error?j.no(Error(d.error)):j.ok(JSON.parse(d.json))};
+    worker.onmessage=({data:d})=>{const j=jobs.get(d.id);if(!j)return;if(d.stage){say(prefix(t(d.stage)));return}jobs.delete(d.id);d.error?j.no(Error(d.error)):j.ok(JSON.parse(d.json))};
     worker.onerror=()=>{const w=worker;worker=null;w.terminate();jobs.forEach(j=>j.no(Error(t('net'))));jobs.clear()};
   }
   return new Promise((ok,no)=>{const id=++jobId;jobs.set(id,{ok,no});worker.postMessage({id,...msg})});
 }
-async function busy(fn){const b=[...document.querySelectorAll('#samples button,#analyzeBtn,#pickBtn,#catSelect')];b.forEach(x=>x.disabled=true);$('sonuc').classList.add('reading');say(t('busy'));try{await fn()}catch(e){say(t('fail')(e.message),true)}finally{b.forEach(x=>x.disabled=false);$('sonuc').classList.remove('reading');if(state.res)paint()}}
+async function busy(fn){const b=[...document.querySelectorAll('#samples button,#analyzeBtn,#pickBtn,#dirBtn,#catSelect')];b.forEach(x=>x.disabled=true);$('sonuc').classList.add('reading');say(t('busy'));try{await fn()}catch(e){say(t('fail')(e.message),true)}finally{b.forEach(x=>x.disabled=false);$('sonuc').classList.remove('reading');if(state.res)paint()}}
+// With a server: pieces of 16 MB; after a break or a reload the upload continues where it stopped.
+async function upload(g){
+  const PIECE=16*2**20,key='lg_up:'+JSON.stringify(g.files.map(f=>[f.name,f.file.size,f.file.lastModified])),total=g.files.reduce((a,f)=>a+f.file.size,0)||1;
+  let id=store.get(key),got=null;
+  if(id)try{got=(await call('/api/uploads/'+id)).received}catch{id=null}
+  if(!id){const r=await call('/api/uploads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:g.files.map(f=>({name:f.name,size:f.file.size}))})});id=r.id;got=r.received;store.set(key,id)}
+  g.drop=()=>{localStorage.removeItem(key);call('/api/uploads/'+id,{method:'DELETE'}).catch(()=>{})};
+  let fails=0;
+  for(let i=0;i<g.files.length;i++){
+    const f=g.files[i].file;
+    while(got[i]<f.size){
+      say(prefix(t('up')(pct(got.reduce((a,b)=>a+b,0)/total))));
+      try{got[i]=(await call(`/api/uploads/${id}/${i}?offset=${got[i]}`,{method:'PUT',body:f.slice(got[i],got[i]+PIECE)})).received;fails=0}
+      catch(e){if(++fails>6)throw e;await new Promise(r=>setTimeout(r,1000*2**fails/2));try{got=(await call('/api/uploads/'+id)).received}catch{}}
+    }
+  }
+  return id;
+}
+let prefix=m=>m;
+function documents(list){
+  $('docs').innerHTML=list.map(d=>`<div class="note"><strong>${esc(d.filename)}</strong><p class="soft">${esc(t('docInfo')(d))}</p>${d.terms.length?`<details class="item"><summary>${esc(t('docTerms'))}</summary>${d.terms.map(x=>`<p><strong>${esc(L(x,'title'))}</strong> (${Number(x.count)}). ${esc(L(x,'text'))}</p>`).join('')}</details>`:''}${d.excerpt?`<details class="item"><summary>${esc(t('docText'))}</summary><p>${esc(d.excerpt)}…</p></details>`:''}</div>`).join('');state.docs=list;
+}
 function analyze(category='auto'){
-  const f=state.file;if(!f)return say(t('noFile'),true);
+  const auto=category==='auto',jobs=auto?state.queue||[]:(state.queue||[]).filter(g=>g.name===state.res?.fileRef).slice(0,1);if(!jobs.length)return say(t('noFile'),true);
   const fs=num('fsInput');if(!(fs>=20&&fs<=20000))return say(t('badNum'),true);
   return busy(async()=>{
-    let res;if(!inBrowser()||worker)say(t('scan'));
-    if(inBrowser())res=await engine({type:'file',file:f,name:f.name,fs,category});
-    else{const fd=new FormData();fd.append('file',f);fd.append('fs_hint',fs);fd.append('category',category);res=await call('/api/analyze-upload',{method:'POST',body:fd})}
-    res.fileRef=f.name;say(t('done'));show(res,category==='auto');save(res);
+    const bad=[],docs=[];let first=null;
+    for(const [i,g] of jobs.entries()){
+      prefix=jobs.length>1?m=>t('step')(i+1,jobs.length,`${g.name}. ${m}`):m=>m;
+      try{
+        let res;if(!inBrowser()||worker)say(prefix(t('scan')));
+        if(inBrowser())res=await engine({type:'file',files:g.files,fs,category});
+        else{
+          const id=await upload(g),fd=new FormData();say(prefix(t('scan')));fd.append('fs_hint',fs);fd.append('category',category);
+          res=await call(`/api/uploads/${id}/analyze`,{method:'POST',body:fd});
+        }
+        if(res.document)docs.push(res.document);
+        if(res.no_signal)continue;
+        delete res.document;res.fileRef=g.name;save(res);if(!first){first=res;show(res,auto)}
+      }catch(e){bad.push(`${g.name}: ${e.message}`)}
+    }
+    prefix=m=>m;if(auto)documents(docs);
+    if(bad.length&&jobs.length===1)throw Error(bad[0].slice(jobs[0].name.length+2));
+    say([first?t('done'):docs.length?t('docDone'):'',bad.length?t('someBad')(bad.join(' ')):''].filter(Boolean).join(' '),bad.length>0);
   });
 }
 const sample=k=>busy(async()=>{const r=inBrowser()?await engine({type:'sample',scenario:k}):await call('/api/demo/'+k);r.synthetic=true;say(t('done'));show(r);save(r)});
-function choose(f){
-  if(!f)return;if(!/\.(edf|bdf|csv|txt|npy|mat)$/i.test(f.name))return say(t('badType'),true);if(f.size>5*2**30)return say(t('big'),true);
-  state.file=f;$('opts').hidden=false;$('fsWrap').hidden=/\.(edf|bdf)$/i.test(f.name);labels();say(t('chosen')(f.name));$('analyzeBtn').focus();
+// Files of one recording share a folder and a name; an .mff recording is a folder of its own.
+const MAIN=/\.(edf|bdf|gdf|fif|fif\.gz|cnt|raw|csv|txt|npy|mat|pdf|png|jpe?g|webp|gif|pptx?)$/i;
+const SETS=[[/\.(vhdr|ahdr)$/i,/\.(vmrk|amrk|eeg|avg|dat|seg)$/i],[/\.set$/i,/\.fdt$/i],[/\.eeg$/i,/\.(21e|pnt|log|11d|cmt|cn2|cn3|edf\+|vmrk)$/i]];
+function group(list){
+  const groups=[],mff=new Map(),rest=[];
+  for(const x of list){const m=x.path.match(/^(.*?\.mff)\/(.+)$/i);if(m){if(!mff.has(m[1]))mff.set(m[1],[]);mff.get(m[1]).push(x)}else if(!/(^|\/)(\.|~\$|thumbs\.db|desktop\.ini)/i.test(x.path))rest.push(x)}
+  const last=p=>p.slice(p.lastIndexOf('/')+1),stem=p=>p.replace(/\.[^./]*$/,'').toLowerCase(),used=new Set();
+  for(const [p,files] of mff){const cut=p.length-last(p).length;groups.push({name:last(p),files:files.map(x=>({name:x.path.slice(cut),file:x.file}))})}
+  for(const [head,mate] of SETS)for(const x of rest){
+    if(used.has(x)||!head.test(x.path))continue;
+    const own=[x,...rest.filter(y=>y!==x&&!used.has(y)&&mate.test(y.path)&&stem(y.path)===stem(x.path))];
+    // The Nihon Kohden reader looks for its companions under capital extensions.
+    const nk=head.test('a.eeg'),as=p=>nk?last(p).replace(/\.[^.]*$/,e=>e.toUpperCase()):last(p);
+    own.forEach(y=>used.add(y));groups.push({name:as(x.path),files:own.map(y=>({name:as(y.path),file:y.file}))});
+  }
+  for(const x of rest)if(!used.has(x)&&MAIN.test(x.path)){used.add(x);groups.push({name:last(x.path),files:[{name:last(x.path),file:x.file}]})}
+  // Companions without their main file: say what is missing instead of dropping them silently.
+  if(!groups.length)for(const x of rest)if(/\.(vmrk|amrk|fdt)$/i.test(x.path)){used.add(x);groups.push({name:last(x.path),files:[{name:last(x.path),file:x.file}]})}
+  return{groups,skipped:rest.filter(x=>!used.has(x)).length};
+}
+const plain=files=>[...files].map(f=>({path:f.webkitRelativePath||f.name,file:f}));
+async function dropped(dt){
+  const roots=[...dt.items||[]].map(i=>i.webkitGetAsEntry?.()).filter(Boolean),out=[];if(!roots.length)return plain(dt.files);
+  const walk=async(e,path)=>{
+    if(e.isFile)out.push({path:path+e.name,file:await new Promise((ok,no)=>e.file(ok,no))});
+    else{const r=e.createReader();for(;;){const part=await new Promise((ok,no)=>r.readEntries(ok,no));if(!part.length)break;for(const x of part)await walk(x,path+e.name+'/')}}
+  };
+  for(const e of roots)await walk(e,'');return out;
+}
+function choose(list){
+  if(!list.length)return;
+  const {groups,skipped}=group(list);if(!groups.length)return say(t('badType'),true);
+  if(groups.reduce((a,g)=>a+g.files.reduce((x,f)=>x+f.file.size,0),0)>10*2**30)return say(t('big'),true);
+  (state.queue||[]).forEach(g=>g.drop?.());state.queue=groups;documents([]);
+  const n=groups.reduce((a,g)=>a+g.files.length,0);state.file={name:groups.length>1?t('many')(groups.length,n):groups[0].name};
+  $('opts').hidden=false;$('fsWrap').hidden=!groups.some(g=>/\.(csv|txt|npy|mat)$/i.test(g.name));labels();say(t('chosen')(state.file.name)+(skipped?t('skip')(skipped):''));$('analyzeBtn').focus();
 }
 
 /* ---------- language, theme, events ---------- */
@@ -673,10 +744,11 @@ function labels(){
   if(document.documentElement.dataset.engine==='browser')document.querySelector('[data-t=advN]').textContent=t('advLocal');
   if(!state.res){$('tagTitle').textContent=t('idleT');$('tagText').textContent=G.ok?t('idleS'):t('noGl')}
 }
-const all=()=>{labels();paint();archive()};
+const all=()=>{labels();documents(state.docs||[]);paint();archive()};
 $('langBtn').onclick=()=>{state.lang=state.lang==='tr'?'en':'tr';store.set('lg_lang',state.lang);say('');all()};
 $('themeBtn').onclick=()=>{state.light=!state.light;store.set('lg_theme',state.light?'light':'dark');labels()};
-$('pickBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>{choose(e.target.files[0]);e.target.value=''};
+$('pickBtn').onclick=()=>$('fileInput').click();$('dirBtn').onclick=()=>$('dirInput').click();$('fileInput').onchange=$('dirInput').onchange=e=>{choose(plain(e.target.files));e.target.value=''};
+addEventListener('paste',e=>{const f=e.clipboardData?.files;if(!f?.length||$('pickBtn').disabled)return;e.preventDefault();dropped(e.clipboardData).then(choose).catch(x=>say(t('fail')(x.message),true))});
 $('analyzeBtn').onclick=()=>analyze();$('catSelect').onchange=e=>analyze(e.target.value);
 $('samples').onclick=e=>{const b=e.target.closest('button');if(b)sample(b.dataset.k)};
 $('reads').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;const id=Number(b.dataset.id);stopFilm();state.reading=state.reading===id?null:id;document.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',Number(x.dataset.id)===state.reading));setForm(state.reading?'reading:'+id:'scenario');$('miniT').textContent=state.reading?b.querySelector('.h').textContent:t('names')[keyOf(state.res)]};
@@ -690,7 +762,7 @@ let wow=-1;
 $('top').onclick=e=>{if(e.target.closest('button,h1,a'))return;G.pulse=0;wow=(wow+1)%t('wow').length;const g=document.querySelector('.tag');g.classList.add('wow');$('tagTitle').textContent=t('wowT');$('tagText').textContent=t('wow')[wow]};
 let depth=0;
 addEventListener('dragenter',e=>{e.preventDefault();depth++;$('drop').classList.add('over')});addEventListener('dragleave',()=>{if(--depth<=0){depth=0;$('drop').classList.remove('over')}});
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();depth=0;$('drop').classList.remove('over');choose(e.dataTransfer.files[0])});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();depth=0;$('drop').classList.remove('over');if(!$('pickBtn').disabled)dropped(e.dataTransfer).then(choose).catch(x=>say(t('fail')(x.message),true))});
 const fit=()=>{const k=innerWidth<620?1:clamp(Math.min(innerHeight/589,innerWidth/534),1,1.6),st=document.documentElement.style;st.setProperty('--k',k.toFixed(3));st.setProperty('--z',(innerWidth<760?k:clamp(innerWidth/1280,1,1.2)).toFixed(3))};fit();addEventListener('resize',fit);
 const resized=new ResizeObserver(()=>{trace()});resized.observe($('trace'));resized.observe(stage);
 G.c1=[1,.47,.17];G.c2=rgb(LOOK.idle[1]);all();requestAnimationFrame(loop);

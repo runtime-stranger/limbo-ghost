@@ -12,7 +12,7 @@
 
 <https://runtime-stranger.github.io/limbo-ghost/>
 
-<img alt="tests: 181 passed" src="https://img.shields.io/badge/tests-181%20passed-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="coverage: 85%" src="https://img.shields.io/badge/coverage-85%25-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="runs in the browser" src="https://img.shields.io/badge/runs-in%20your%20browser-ff9d63?style=flat-square&labelColor=42202a" />
+<img alt="tests: 227 passed" src="https://img.shields.io/badge/tests-227%20passed-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="coverage: 85%" src="https://img.shields.io/badge/coverage-85%25-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="runs in the browser" src="https://img.shields.io/badge/runs-in%20your%20browser-ff9d63?style=flat-square&labelColor=42202a" />
 
 **[English](#english)** · **[Türkçe](#türkçe)**
 
@@ -68,8 +68,16 @@ which can take about a minute; later ones are faster.
 - **Scenario recognition from the signal, not the file name:** threshold of death
   (afterlife reading), dream (REM), dreamless sleep, seizure-like,
   anesthesia/coma, meditation or waking. If nothing fits, it says so.
-- **Large, real files:** EDF, BDF, CSV, TXT, NPY and MAT up to 5 GB. EDF/BDF is read
-  block by block (NPY too when large). Up to four hours is scanned without gaps, longer
+- **Nearly every EEG file:** EDF/EDF+, BDF, GDF, BrainVision (VHDR + VMRK + EEG), EEGLAB
+  (SET + FDT), FIF, CNT (Neuroscan), EGI (MFF, RAW), Nihon Kohden (EEG with 21E, PNT, LOG),
+  CSV, TXT, NPY and MAT. Files that belong together are matched into one recording.
+- **Documents and pictures too:** PDF, PNG, JPG, WEBP, GIF, PPT and PPTX. Their text is
+  searched for EEG terms, and EEG lines in a picture are traced into an *approximate*
+  signal. A picture holds no volts and no certain clock, so it is labelled as such and
+  never yields a firm verdict about death.
+- **Every way to add files:** choose, drag and drop, paste, several files or a whole folder.
+- **Large recordings:** 10 GB in total. EDF, BDF, GDF, BrainVision, FIF, CNT, EGI and
+  large NPY files are read block by block; CSV, TXT, MAT and single-file SET must fit in memory. Up to four hours is scanned without gaps, longer
   recordings are sampled evenly from start to end; a 22-hour recording took about 25 s
   on a desktop computer.
 - **Two 10-point readings for everyone:** a medical analysis with measured values,
@@ -115,7 +123,7 @@ limbo-ghost/
 │   ├── models/            # DAE, classifier, scenario rules, ONNX export + inference
 │   ├── processing/        # filters, entropy, LZC, PLV, band powers, pipeline
 │   └── utils/             # config, structured logger, de-identification
-├── tests/                 # pytest suite (181 tests, 85% coverage)
+├── tests/                 # pytest suite (227 tests, 85% coverage)
 ├── pyproject.toml         # package build configuration & dependencies
 └── README.md
 ```
@@ -178,7 +186,10 @@ Consume with any LSL-compatible tool (e.g. `pylsl`, LabRecorder, OpenViBE).
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/analyze-upload` | Analyse a file (form fields: `file`, `fs_hint`, `title`, `category`; 5 GB limit) |
+| `POST /api/analyze-upload` | Analyse one file (form fields: `file`, `fs_hint`, `title`, `category`; 10 GB limit) |
+| `POST /api/uploads` | Start a chunked upload: `{"files": [{"name", "size"}]}`, 10 GB in total |
+| `PUT /api/uploads/{id}/{index}?offset=` | Add a piece (raw body); `GET /api/uploads/{id}` tells where to resume |
+| `POST /api/uploads/{id}/analyze` | Analyse the files as one recording; `DELETE /api/uploads/{id}` removes them (automatic after a day) |
 | `GET /api/demo/{scenario}` | Analyse a synthetic example (`terminal`, `dream`, `sleep`, `epilepsy`, `anesthesia`, `meditation`, `normal`) |
 
 The recording is scanned in 30-second epochs. Each epoch is judged with readable
@@ -268,7 +279,7 @@ Response frames:
 |---|---|
 | Authentication | `X-API-Key` header, constant-time `hmac.compare_digest` |
 | Rate limiting | `slowapi`, per client and route (default 120 req/min, `LIMBO_RATE_LIMIT`) |
-| Upload safety | 5 GB limit checked before reading, pickled NPY refused, file paths dropped |
+| Upload safety | 10 GB total checked before reading, free disk checked, pickled NPY refused, names cannot leave the upload folder; browser readers are pinned by SHA-256 |
 | Browser headers | `nosniff`, `no-referrer`, no framing; Content-Security-Policy on the static site |
 | CORS | explicit allow-list, credentials enabled |
 | Input validation | Pydantic schemas with physical range constraints |
@@ -376,8 +387,16 @@ kadar beklemen gerekebilir; sonrakiler daha hızlıdır.
 - **Dosya adına değil sinyale bakan tanıma:** ölüm eşiği (afterlife okuması), rüya
   (REM), rüyasız uyku, nöbet benzeri, anestezi/koma, meditasyon veya uyanıklık.
   Hiçbiri uymuyorsa bunu söyler.
-- **Büyük ve gerçek dosyalar:** 5 GB'a kadar EDF, BDF, CSV, TXT, NPY ve MAT. EDF/BDF
-  parça parça okunur, büyük NPY de öyle. Dört saate kadar olan kayıt boşluksuz, daha
+- **Neredeyse her EEG dosyası:** EDF/EDF+, BDF, GDF, BrainVision (VHDR + VMRK + EEG), EEGLAB
+  (SET + FDT), FIF, CNT (Neuroscan), EGI (MFF, RAW), Nihon Kohden (EEG ile 21E, PNT, LOG),
+  CSV, TXT, NPY ve MAT. Birlikte çalışan dosyalar tek kayıt olarak eşleşir.
+- **Belge ve görseller de:** PDF, PNG, JPG, WEBP, GIF, PPT ve PPTX. Metinlerinde EEG
+  terimleri aranır, resimdeki EEG çizgileri *yaklaşık* sinyale çevrilir. Resimde gerçek
+  gerilim ve kesin süre olmadığı için sonuç böyle etiketlenir ve ölüm hakkında kesin
+  karar verilmez.
+- **Her yolla ekleme:** seçme, sürükle-bırak, yapıştırma, birden çok dosya ya da klasör.
+- **Büyük kayıtlar:** toplam 10 GB. EDF, BDF, GDF, BrainVision, FIF, CNT, EGI ve büyük NPY
+  parça parça okunur; CSV, TXT, MAT ve tek dosyalık SET belleğe sığmalıdır. Dört saate kadar olan kayıt boşluksuz, daha
   uzunu baştan sona eşit aralıklarla taranır; 22 saatlik bir kayıt masaüstü
   bilgisayarda yaklaşık 25 saniye sürdü.
 - **Herkes için iki tane 10 maddelik okuma:** ölçülmüş değerlerle tıbbi analiz ve
@@ -424,7 +443,7 @@ limbo-ghost/
 │   ├── models/            # DAE, sınıflandırıcı, senaryo kuralları, ONNX dışa aktarma + çıkarım
 │   ├── processing/        # filtreler, entropi, LZC, PLV, bant güçleri, hat
 │   └── utils/             # yapılandırma, yapılandırılmış günlükçü, kimlikten arındırma
-├── tests/                 # pytest paketi (181 test, %85 kapsama)
+├── tests/                 # pytest paketi (227 test, %85 kapsama)
 ├── pyproject.toml         # paket derleme yapılandırması ve bağımlılıklar
 └── README.md
 ```
@@ -487,7 +506,10 @@ Herhangi bir LSL uyumlu araçla tüketin (örn. `pylsl`, LabRecorder, OpenViBE).
 
 | Uç nokta | Görevi |
 |---|---|
-| `POST /api/analyze-upload` | Dosya analiz eder (form alanları: `file`, `fs_hint`, `title`, `category`; sınır 5 GB) |
+| `POST /api/analyze-upload` | Tek dosya analiz eder (form alanları: `file`, `fs_hint`, `title`, `category`; sınır 10 GB) |
+| `POST /api/uploads` | Parçalı yükleme başlatır: `{"files": [{"name", "size"}]}`, toplam 10 GB |
+| `PUT /api/uploads/{id}/{index}?offset=` | Parça ekler (ham gövde); `GET /api/uploads/{id}` nereden devam edileceğini söyler |
+| `POST /api/uploads/{id}/analyze` | Dosyaları tek kayıt olarak analiz eder; `DELETE /api/uploads/{id}` siler (bir gün sonra kendiliğinden) |
 | `GET /api/demo/{scenario}` | Yapay örnek analiz eder (`terminal`, `dream`, `sleep`, `epilepsy`, `anesthesia`, `meditation`, `normal`) |
 
 Kayıt 30 saniyelik bölümler halinde taranır. Her bölüm okunabilir kurallarla
@@ -578,7 +600,7 @@ Yanıt çerçeveleri:
 |---|---|
 | Kimlik doğrulama | `X-API-Key` başlığı, sabit süreli `hmac.compare_digest` |
 | Hız sınırlama | `slowapi`, istemci ve uç nokta başına (varsayılan 120 istek/dk, `LIMBO_RATE_LIMIT`) |
-| Yükleme güvenliği | okumadan önce denetlenen 5 GB sınırı, pickle içeren NPY reddi, dosya yollarının atılması |
+| Yükleme güvenliği | okumadan önce denetlenen toplam 10 GB sınırı ve boş disk alanı, pickle içeren NPY reddi, yükleme klasöründen çıkamayan adlar; SHA-256 ile sabitlenmiş tarayıcı okuyucuları |
 | Tarayıcı başlıkları | `nosniff`, `no-referrer`, çerçeveleme yasağı; statik sitede Content-Security-Policy |
 | CORS | açık izin listesi, kimlik bilgileri etkin |
 | Girdi doğrulama | fiziksel aralık kısıtlamalı Pydantic şemaları |

@@ -5,6 +5,7 @@ Exposes:
     * ``POST /api/reconstruct``    - batch ONNX reconstruction.
     * ``POST /api/features``       - synchronous feature extraction.
     * ``POST /api/analyze-upload`` - full analysis of an uploaded recording.
+    * ``/api/uploads``             - chunked, resumable upload of files that belong together.
     * ``GET /api/demo/{scenario}`` - the same analysis on a synthetic example.
     * ``WS /ws/eeg-stream``        - real-time streaming analysis.
 
@@ -15,6 +16,8 @@ configured; the WebSocket endpoint validates the header at upgrade time.
 from __future__ import annotations
 
 import logging
+import shutil
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +39,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from limbo_ghost.backend.intake import analyse_files
 from limbo_ghost.backend.report import RESEARCH_NOTICE, analyse_recording, analyse_sample
 from limbo_ghost.backend.schemas import (
     AnalyzeResponse,
@@ -45,6 +49,7 @@ from limbo_ghost.backend.schemas import (
     ReconstructResponse,
     StreamConfig,
     StreamMeta,
+    UploadPlan,
 )
 from limbo_ghost.backend.security import (
     authorize_request,
@@ -52,7 +57,8 @@ from limbo_ghost.backend.security import (
     install_security_middleware,
 )
 from limbo_ghost.backend.streaming import RealtimeEngine
-from limbo_ghost.data.recording import RecordingError, open_recording
+from limbo_ghost.backend.uploads import UploadError, UploadStore, safe_name
+from limbo_ghost.data.recording import SUPPORTED, RecordingError, open_recording
 from limbo_ghost.models.onnx_export import OnnxInferenceEngine
 from limbo_ghost.models.scenario import SCENARIOS
 from limbo_ghost.processing import ProcessingConfig, ProcessingPipeline
@@ -62,7 +68,7 @@ from limbo_ghost.utils.logger import configure_logging, log_event
 logger = logging.getLogger(__name__)
 
 # Largest accepted recording.
-MAX_UPLOAD_MB: int = 5 * 1024
+MAX_UPLOAD_MB: int = 10 * 1024
 
 
 def _api_key_dependency(cfg: Settings) -> Any:
@@ -243,19 +249,88 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         name = Path((file.filename or "upload").replace("\\", "/")).name
 
         def work() -> dict[str, Any]:
-            # The upload is spooled to disk; EDF, BDF and large NPY are read block by block.
-            rec = open_recording(file.file, name, fs_hint)
-            return analyse_recording(rec, name, title, category, _reconstruct)
+            if Path(name).suffix.lower() in SUPPORTED:
+                # The upload is spooled to disk; EDF, BDF and large NPY are read block by block.
+                rec = open_recording(file.file, name, fs_hint)
+                return analyse_recording(rec, name, title, category, _reconstruct)
+            with tempfile.TemporaryDirectory(prefix="limbo_") as tmp:
+                safe = safe_name(name)
+                with (Path(tmp) / safe).open("wb") as out:
+                    shutil.copyfileobj(file.file, out, 1 << 20)
+                report = analyse_files(tmp, [safe], fs_hint, title, category, _reconstruct)
+            if report.get("no_signal"):
+                raise RecordingError("Belgede ölçülebilecek bir EEG çizgisi bulunamadı.")
+            return report
 
+        return await _analysed(work)
+
+    async def _analysed(work: Any) -> dict[str, Any]:
+        """Run an analysis off the event loop and turn failures into clear answers."""
         try:
             return await run_in_threadpool(work)
         except RecordingError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except UploadError as exc:
+            raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
         except (ValueError, ArithmeticError, MemoryError) as exc:
             log_event("analyze.failed", level="warning", reason=type(exc).__name__)
             raise HTTPException(
                 status_code=400, detail="Sinyal işlenemedi; dosya bozuk ya da alışılmadık olabilir."
             ) from exc
+
+    store = UploadStore()
+
+    @app.post("/api/uploads", tags=["analysis"], dependencies=[auth])
+    def start_upload(plan: UploadPlan) -> dict[str, Any]:
+        """Open a resumable upload for files that form one recording (10 GB in total)."""
+        try:
+            key = store.create([(f.name, f.size) for f in plan.files])
+            return {"id": key, "received": store.received(key)}
+        except UploadError as exc:
+            raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+
+    @app.get("/api/uploads/{key}", tags=["analysis"], dependencies=[auth])
+    def upload_state(key: str) -> dict[str, Any]:
+        """Tell how many bytes of each file have arrived."""
+        try:
+            return {"id": key, "received": store.received(key)}
+        except UploadError as exc:
+            raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+
+    @app.put("/api/uploads/{key}/{index}", tags=["analysis"], dependencies=[auth])
+    @app.state.limiter.exempt
+    async def upload_piece(
+        key: str, index: int, request: Request, offset: int = 0,
+    ) -> dict[str, int]:
+        """Append one piece of a file (raw body) at ``offset``."""
+        try:
+            return {"received": await store.append(key, index, offset, request.stream())}
+        except UploadError as exc:
+            raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+
+    @app.post("/api/uploads/{key}/analyze", tags=["analysis"], dependencies=[auth])
+    async def analyze_pieces(
+        key: str,
+        fs_hint: float = Form(250.0),
+        title: str = Form(""),
+        category: str = Form("auto"),
+    ) -> dict[str, Any]:
+        """Analyse a complete upload. Unused uploads are deleted after a day."""
+
+        def work() -> dict[str, Any]:
+            root, names = store.finished(key)
+            return analyse_files(root, names, fs_hint, title, category, _reconstruct)
+
+        return await _analysed(work)
+
+    @app.delete("/api/uploads/{key}", tags=["analysis"], dependencies=[auth])
+    def drop_upload(key: str) -> dict[str, bool]:
+        """Delete an upload."""
+        try:
+            store.drop(key)
+        except UploadError as exc:
+            raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+        return {"ok": True}
 
     @app.get(
         "/api/demo/{scenario}",

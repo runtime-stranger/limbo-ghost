@@ -38,7 +38,7 @@ def test_safe_headers() -> None:
     assert "frame-ancestors 'none'" in headers["content-security-policy"]
 
 
-@pytest.mark.parametrize("size", [str(6 * 1024**3), "-1", "abc"])
+@pytest.mark.parametrize("size", [str(11 * 1024**3), "-1", "abc"])
 def test_oversized_body_is_refused_before_reading(size: str) -> None:
     r = make_client().post("/api/analyze-upload", content=b"x", headers={"content-length": size})
     assert r.status_code == 413

@@ -38,6 +38,8 @@ class Recording:
     read: Callable[[int, int], np.ndarray]
     known_unit: bool = False  # True when values are certainly microvolts
     notes: list[str] = field(default_factory=list)
+    unit: str = ""  # set when the reader already knows it ("normalized": no true voltage)
+    source: str = "signal"  # "picture" when the values were traced from an image
 
     @property
     def duration_s(self) -> float:

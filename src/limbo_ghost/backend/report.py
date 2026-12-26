@@ -192,6 +192,8 @@ class _Reader:
             scaled, self.unit = to_microvolts(probe)
             self.factor = {"V": 1e6, "normalized": 20.0}.get(self.unit, 1.0)
             probe = scaled
+        if rec.unit:
+            self.unit = rec.unit
         good = _good_channels(probe - np.median(probe, axis=-1, keepdims=True))
         self.eeg = [self.eeg[i] for i in good]
         self.names = [rec.names[i] for i in self.eeg]
@@ -305,6 +307,21 @@ def _stops_abruptly(data: np.ndarray, fs: float) -> bool:
     if active < 3 or loud.size == 0 or loud[-1] >= n - 3:
         return False
     return bool(np.all(level[loud[-1] + 2:] < 0.12 * active))
+
+
+def _picture_verdict(key: str) -> dict[str, str]:
+    """A picture has no volts and no certain clock, so it never settles the question."""
+    label = PROFILES[key]
+    near_tr = "tek bir hale oturmuyor" if key == "other" else f"en çok “{label['tr']}” haline benziyor"
+    near_en = "fits no single state" if key == "other" else f"looks most like “{label['en']}”"
+    return {
+        "death": "unclear", "title_tr": "Resimden ölüm izi için kesin karar verilemez",
+        "title_en": "A picture cannot settle whether a dying pattern is present",
+        "text_tr": f"Dalgalar resimdeki çizgilerden yaklaşık olarak okundu; çizgi {near_tr}. Gerçek "
+                   "gerilim ve süre bilinmiyor. Kesin analiz için kaydın kendi dosyasını yükle.",
+        "text_en": f"The waves were read approximately from drawn lines; the line {near_en}. True "
+                   "voltage and time are unknown. Upload the recording itself for a firm analysis.",
+    }
 
 
 def _verdict(key: str, source: str, result: dict[str, Any], abrupt: bool,
@@ -487,6 +504,12 @@ def _medical_items(f: dict[str, float], key: str, info: dict[str, Any],
     if info["total_s"] < 30:
         notes_tr.append("Kayıt 30 saniyeden kısa.")
         notes_en.append("The recording is shorter than 30 seconds.")
+    if "picture" in info["notes"]:
+        notes_tr.append("Değerler bir resimden yaklaşık okundu; süre tahminidir.")
+        notes_en.append("Values were read approximately from a picture; time is estimated.")
+    if "epochs" in info["notes"]:
+        notes_tr.append("Kayıt bölümlere ayrılmış; aralardaki süre dosyada yok.")
+        notes_en.append("The recording was cut into epochs; the time between them is missing.")
     if "truncated" in info["notes"] or "skipped" in info["notes"]:
         notes_tr.append("Dosyanın bir bölümü eksik ya da okunamadı.")
         notes_en.append("Part of the file is missing or could not be read.")
@@ -660,6 +683,9 @@ def analyse_recording(
     if result["unit"] == "empty":
         index = 0.0
     conf = float(result["scores"].get(key, 0.0)) if key != "other" else 0.0
+    if rec.source == "picture":
+        conf = min(conf, 0.35)  # traced lines never carry strong evidence
+        verdict = _picture_verdict(key)
     phase = "NORMAL" if key != "terminal" else (
         "ISOELECTRIC_FLATLINE" if marks["suppressed"] > 0.9 else "HYPOXIA")
 
@@ -682,6 +708,7 @@ def analyse_recording(
                 "found": seen["found"], "coverage": seen["coverage"]}
     return {
         "ok": True, "filename": filename, "title": clean_title, "category": cat,
+        "source": rec.source,
         "scenario": scenario, "verdict": verdict, "expert": expert,
         "window": {"start_s": round(start, 2), "total_s": round(rec.duration_s, 2)},
         "fs": rec.fs, "n_channels": len(reader.names), "n_samples": int(data.shape[1]),

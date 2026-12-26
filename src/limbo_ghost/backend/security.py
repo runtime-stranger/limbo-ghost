@@ -80,7 +80,7 @@ def install_security_middleware(
     api_key: str | None,
     allowed_origins: list[str],
     per_minute: int = 120,
-    max_body: int = 5 * 1024**3,
+    max_body: int = 10 * 1024**3,
 ) -> None:
     """Attach CORS, rate limiting, and exception handlers to the app.
 

@@ -82,12 +82,27 @@ class FeatureResponse(BaseModel):
     band_powers: dict[str, float] = Field(default_factory=dict)
 
 
+class UploadFilePlan(BaseModel):
+    """One file of an announced upload."""
+
+    name: str = Field(min_length=1, max_length=1000)
+    size: int = Field(ge=0)
+
+
+class UploadPlan(BaseModel):
+    """Files that will arrive in pieces and form one recording."""
+
+    files: list[UploadFilePlan] = Field(min_length=1, max_length=2000)
+
+
 class AnalyzeResponse(BaseModel):
     """Response for uploaded EEG file analysis."""
 
     ok: bool = True
     filename: str
     title: str = ""
+    source: str = "signal"
+    document: dict[str, Any] | None = None
     category: dict[str, Any] = Field(default_factory=dict)
     scenario: dict[str, Any] = Field(default_factory=dict)
     verdict: dict[str, str] = Field(default_factory=dict)

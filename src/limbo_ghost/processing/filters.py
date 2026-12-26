@@ -119,7 +119,7 @@ def wavelet_denoise(
         threshold: float = sigma * np.sqrt(2.0 * np.log(n_times))
         denoised = [
             pywt.threshold(c, threshold, mode=mode)
-            if idx > 0
+            if idx > 0 and threshold > 0  # a constant line would divide by zero
             else c
             for idx, c in enumerate(coeffs)
         ]
