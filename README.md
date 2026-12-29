@@ -20,6 +20,9 @@
 <https://runtime-stranger.github.io/limbo-ghost/soru.html?lang=en#ekran><br />
 [Write your answer](https://runtime-stranger.github.io/limbo-ghost/soru.html?lang=en)
 
+**Sunum (PDF) / Presentation (PDF, in Turkish)**<br />
+<https://runtime-stranger.github.io/limbo-ghost/sunum.pdf>
+
 <img alt="tests: 227 passed" src="https://img.shields.io/badge/tests-227%20passed-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="coverage: 85%" src="https://img.shields.io/badge/coverage-85%25-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-ff9d63?style=flat-square&labelColor=42202a" /> <img alt="runs in the browser" src="https://img.shields.io/badge/runs-in%20your%20browser-ff9d63?style=flat-square&labelColor=42202a" />
 
 **[English](#english)** · **[Türkçe](#türkçe)**
