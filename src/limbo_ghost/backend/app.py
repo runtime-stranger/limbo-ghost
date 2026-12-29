@@ -28,6 +28,7 @@ from fastapi import (
     File,
     Form,
     HTTPException,
+    Query,
     Request,
     UploadFile,
     WebSocket,
@@ -59,6 +60,7 @@ from limbo_ghost.backend.security import (
 from limbo_ghost.backend.streaming import RealtimeEngine
 from limbo_ghost.backend.uploads import UploadError, UploadStore, safe_name
 from limbo_ghost.data.recording import SUPPORTED, RecordingError, open_recording
+from limbo_ghost.data.scenario_samples import SPECIAL
 from limbo_ghost.models.onnx_export import OnnxInferenceEngine
 from limbo_ghost.models.scenario import SCENARIOS
 from limbo_ghost.processing import ProcessingConfig, ProcessingPipeline
@@ -338,12 +340,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         tags=["analysis"],
         dependencies=[auth],
     )
-    def demo(scenario: str, category: str = "auto") -> dict[str, Any]:
+    def demo(
+        scenario: str, category: str = "auto", seed: int = Query(7, ge=0, le=9999),
+    ) -> dict[str, Any]:
         """Analyse a synthetic example recording through the real pipeline."""
-        if scenario not in SCENARIOS:
+        if scenario not in SCENARIOS + SPECIAL:
             raise HTTPException(status_code=404, detail="Bilinmeyen örnek.")
         try:
-            return analyse_sample(scenario, category)
+            return analyse_sample(scenario, category, seed)
         except RecordingError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 

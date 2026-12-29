@@ -77,3 +77,5 @@ ignore = [
 "src/limbo_ghost/models/consciousness_predictor.py" = ["RUF001"]
 "src/limbo_ghost/models/scenario.py" = ["RUF001"]
 "src/limbo_ghost/backend/narratives.py" = ["RUF001", "E501"]
+"src/limbo_ghost/backend/journeys.py" = ["RUF001", "E501"]
+"src/limbo_ghost/backend/situations.py" = ["RUF001", "E501"]

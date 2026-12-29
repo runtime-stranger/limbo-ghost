@@ -10,16 +10,17 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from fractions import Fraction
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from scipy.signal import resample_poly
 
-from limbo_ghost.backend import portrait
+from limbo_ghost.backend import journeys, portrait
 from limbo_ghost.backend.narratives import build_expert, build_story, clock, fit_readings
 from limbo_ghost.data.recording import Recording, RecordingError
-from limbo_ghost.data.scenario_samples import make_sample
+from limbo_ghost.data.scenario_samples import SPECIAL, make_sample
 from limbo_ghost.models.scenario import (
     SCENARIOS,
     classify_scenario,
@@ -402,7 +403,7 @@ def _pc(v: float) -> dict[str, str]:
 
 
 def _medical_items(f: dict[str, float], key: str, info: dict[str, Any],
-                   seal: dict[str, Any]) -> list[dict[str, Any]]:
+                   seal: dict[str, Any], seed: int = 0) -> list[dict[str, Any]]:
     """Ten measured findings, each with its usual range and a plain meaning."""
     items: list[dict[str, Any]] = []
 
@@ -525,6 +526,15 @@ def _medical_items(f: dict[str, float], key: str, info: dict[str, Any],
         1: pace, 2: soil,
         4: (f"Delta %{100 * f['delta']:.0f}, teta %{100 * f['theta']:.0f}.",
             f"Delta {100 * f['delta']:.0f}%, theta {100 * f['theta']:.0f}%."),
+        3: (f"Alfa tepesi çevresinden {10 ** f['alpha_peak']:.1f} kat güçlü.",
+            f"The alpha peak stands {10 ** f['alpha_peak']:.1f} times above its surroundings."),
+        5: (f"Tam değer {sl:.2f}.", f"The exact value is {sl:.2f}."),
+        6: (f"Ortalama dalga gücü {uv:.1f} µV iken sessiz oran %{100 * q:.1f}.",
+            f"With an average strength of {uv:.1f} µV, the silent share is {100 * q:.1f}%."),
+        8: (f"İğcik bandındaki tepe {10 ** f['sigma_peak']:.2f} kat.",
+            f"The peak in the spindle band is {10 ** f['sigma_peak']:.2f} times."),
+        9: (f"En belirgin ritim saniyede {f['peak_hz']:.1f} dalga, yineleme %{100 * f['rhythmicity']:.1f}.",
+            f"The clearest rhythm runs at {f['peak_hz']:.1f} Hz and repeats by {100 * f['rhythmicity']:.1f}%."),
         7: portrait.silence(seal, info["total_s"]) if fades else ("", ""),
         10: ("Kanıt güçlü." if sure >= 0.65 else "Kanıt orta düzeyde." if sure >= 0.4 else
              "Kanıt zayıf; sonucu bir olasılık olarak oku.",
@@ -533,13 +543,14 @@ def _medical_items(f: dict[str, float], key: str, info: dict[str, Any],
     }
     for item in items:
         extra = own.get(item["id"], ("", ""))
-        item["text_tr"] = f"{item['text_tr']} {extra[0]}".strip()
-        item["text_en"] = f"{item['text_en']} {extra[1]}".strip()
+        fact = journeys.pick(seed, f"m{item['id']}", journeys.MED_POOL[item["id"]])
+        item["text_tr"] = " ".join(f"{item['text_tr']} {extra[0]} {fact[0]}".split())
+        item["text_en"] = " ".join(f"{item['text_en']} {extra[1]} {fact[1]}".split())
     return items
 
 
 def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc: float,
-              ent: float, conf: float, seal: dict[str, Any]) -> list[dict[str, Any]]:
+              ent: float, conf: float, seal: dict[str, Any], seed: int = 0) -> list[dict[str, Any]]:
     """Ten interpretive scores; each names the measurement it rests on."""
     dying = key == "terminal"
     slow, theta = seal["slow"], float(seal["features"]["theta"])
@@ -549,12 +560,12 @@ def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc
              "meditation": 0.5, "normal": 0.1}.get(key, 0.35)
     away = {"terminal": 0.9, "sleep": 0.85, "dream": 0.8, "anesthesia": 0.95, "epilepsy": 0.6,
             "meditation": 0.35, "normal": 0.05}.get(key, 0.3)
-    c, s = f"%{100 * plv:.0f}", f"%{100 * collapse:.0f}"
+    c, s = f"%{100 * plv:.1f}", f"%{100 * collapse:.1f}"
     raw: list[tuple[str, str, float, str, str, str, str]] = [
         ("İç deneyimin sürme ihtimali", "Chance that inner experience continues", idx,
          "Düzenli sinyal, iç deneyim için gereken zeminin korunduğunu düşündürür.",
          "An ordered signal suggests the ground for inner experience is preserved.",
-         f"korunan yapı %{100 * idx:.0f}", f"preserved structure {100 * idx:.0f}%"),
+         f"korunan yapı %{100 * idx:.1f}", f"preserved structure {100 * idx:.1f}%"),
         ("Bilinçli farkındalık penceresi", "Window of conscious awareness",
          (0.6 * plv + 0.4 * lzc) * (1 - collapse),
          "Bölgeler birlikte çalışıp sinyal zengin kaldıkça farkındalık daha olasıdır.",
@@ -563,7 +574,7 @@ def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc
         ("Bilinçaltı işlem", "Unconscious processing", (0.4 * (1 - ent) + 0.6 * lzc) * (1 - collapse),
          "Beyin, dışarıya hiçbir şey göstermeden de sesleri ve anıları işleyebilir.",
          "A brain can process sounds and memories without showing anything outside.",
-         f"karmaşıklık {lzc:.2f}", f"complexity {lzc:.2f}"),
+         f"karmaşıklık {lzc:.3f}", f"complexity {lzc:.3f}"),
         ("Hayatın film şeridi gibi geçmesi", "Life passing before the eyes",
          0.4 * conf + 0.3 * plv if dying else 0.25 + 0.3 * plv + 0.4 * theta,
          "Ölümden dönenlerin bir bölümü bunu anlatır. Birkaç hastada son anlarda gama artışı "
@@ -575,7 +586,7 @@ def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc
         ("Duygusal dinginlik", "Emotional calm", idx * (1 - abs(ent - 0.45)),
          "Düzenli ritimler sakinlikle bağdaşır. Duygunun kendisi EEG'den okunamaz.",
          "Regular rhythms fit with calm. The feeling itself cannot be read from EEG.",
-         f"entropi {ent:.2f}", f"entropy {ent:.2f}"),
+         f"entropi {ent:.3f}", f"entropy {ent:.3f}"),
         ("Zaman algısının değişmesi", "Altered sense of time", 0.8 * drift + 0.2 * slow,
          "Uyku, rüya ve eşik hallerinde zaman uzar, kısalır ya da kaybolur.",
          "In sleep, dreams and threshold states time stretches, shrinks or disappears.",
@@ -605,7 +616,16 @@ def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc
     swapped = fit_readings(
         [{"id": i + 1, "title_tr": r[0], "title_en": r[1], "score": r[2], "text_tr": r[3],
           "text_en": r[4]} for i, r in enumerate(raw)], key)
+    pictures = journeys.shuffled(seed, "pictures", journeys.comparisons(seal, lzc))
     for item, r in zip(swapped, raw, strict=True):
+        if item["id"] in journeys.READ_POOL:
+            opening = journeys.pick(seed, f"r{item['id']}", (
+                (item["text_tr"], item["text_en"]), *journeys.READ_POOL[item["id"]]))
+            item["text_tr"], item["text_en"] = opening
+        if pictures and item["id"] not in (1, 3, 5):
+            own = pictures.pop()
+            item["text_tr"] += f" {own[0]}"
+            item["text_en"] += f" {own[1]}"
         if not dying and item["id"] in (8, 10):
             # The swapped title speaks about the found state, so its score must too.
             item["score"] = conf if item["id"] == 10 else 0.5 * conf + 0.3 * idx
@@ -629,6 +649,7 @@ def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc
 def analyse_recording(
     rec: Recording, filename: str, title: str = "", category: str = "auto",
     reconstruct: Callable[[np.ndarray], list[float] | None] | None = None,
+    context: str | None = None,
 ) -> dict[str, Any]:
     """Scan a whole recording and return the JSON-ready report.
 
@@ -638,6 +659,7 @@ def analyse_recording(
         title: Optional display title.
         category: ``"auto"`` or a scenario chosen by the user.
         reconstruct: Optional denoiser for the first channel.
+        context: Known situation of a synthetic example; it shapes the words, not the finding.
 
     Raises:
         RecordingError: When the recording cannot be analysed.
@@ -693,15 +715,20 @@ def analyse_recording(
             "coverage": seen["coverage"], "unit": result["unit"], "confidence": conf,
             "notes": rec.notes}
     seal = portrait.measure(data, fs, start, marks)
+    seed = journeys.fingerprint(data)
+    if category != "auto":
+        context = None  # the user asked for the reading of another state
     names = {k: (v["tr"], v["en"]) for k, v in PROFILES.items()}
-    expert = build_expert(key)
+    expert = build_expert(key) | (journeys.expert_for(context) if context else {})
     view = portrait.impression(key, names[key], cat["source"] == "manual", conf, seal,
                                rec.duration_s)
     pace = portrait.rhythm(seal)
     for n, lang in enumerate(("tr", "en")):
         expert[f"plain_{lang}"] = f"{view[n]} {expert[f'plain_{lang}']}"
         expert[f"neuro_{lang}"] = f"{pace[n]} {expert[f'neuro_{lang}']}"
-    readings = _readings(key, verdict["death"], index, collapse, plv, lzc, ent, conf, seal)
+    readings = _readings(key, verdict["death"], index, collapse, plv, lzc, ent, conf, seal, seed)
+    states = [x["key"] for x in seen["timeline"]]
+    changes = sum(a != b for a, b in pairwise(states))
     step = max(1, data.shape[1] // 1400)
     preview = data[0]
     others = data[1:8, ::max(1, data.shape[1] // 700)]
@@ -729,20 +756,29 @@ def analyse_recording(
             "model_type": "Rule-based EEG scenario recognition (research/demo)",
             "disclaimer": RESEARCH_NOTICE,
         },
-        "analysis_items": _medical_items(marks, key, info, seal),
+        "analysis_items": _medical_items(marks, key, info, seal, seed),
         "afterlife_predictions": readings,
+        "quantum_predictions": journeys.quantum_readings(
+            seed, seal, plv, lzc, ent, collapse, changes),
+        "context": {"key": context, "label_tr": journeys.SPECIAL_STORIES[context]["label"][0],
+                    "label_en": journeys.SPECIAL_STORIES[context]["label"][1]} if context else None,
         "story": {"scenes": build_story(key, verdict, result["evidence"], plv, seen, readings,
-                                        names, rec.duration_s, seal, conf)},
+                                        names, rec.duration_s, seal, conf, seed, context),
+                  "style": journeys.style(key, context, seed)},
         "notice": RESEARCH_NOTICE,
     }
 
 
-def analyse_sample(scenario: str, category: str = "auto") -> dict[str, Any]:
-    """Run a synthetic example through the same path as an uploaded file."""
-    if scenario not in SCENARIOS:
+def analyse_sample(scenario: str, category: str = "auto", seed: int = 7) -> dict[str, Any]:
+    """Run a synthetic example through the same path as an uploaded file.
+
+    Every ``seed`` is another recording of the same situation.
+    """
+    if scenario not in SCENARIOS + SPECIAL:
         raise KeyError(scenario)
-    data = make_sample(scenario)
+    data = make_sample(scenario, seed=seed)
     rec = Recording([f"CH{i + 1}" for i in range(len(data))], 250.0, data.shape[1],
                     lambda a, n: data[:, a: a + n], known_unit=True)
     # A neutral name: the scenario must be recognised from the signal.
-    return analyse_recording(rec, "sentetik.csv", "Sentetik örnek", category)
+    return analyse_recording(rec, "sentetik.csv", "Sentetik örnek", category,
+                             context=scenario if scenario in SPECIAL else None)

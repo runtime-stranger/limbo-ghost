@@ -120,6 +120,8 @@ class AnalyzeResponse(BaseModel):
     prediction: dict[str, Any]
     analysis_items: list[dict[str, Any]] = Field(default_factory=list)
     afterlife_predictions: list[dict[str, Any]] = Field(default_factory=list)
+    quantum_predictions: list[dict[str, Any]] = Field(default_factory=list)
+    context: dict[str, Any] | None = None
     story: dict[str, Any] = Field(default_factory=dict)
     notice: str
 

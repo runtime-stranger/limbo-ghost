@@ -11,7 +11,7 @@ from __future__ import annotations
 from itertools import pairwise
 from typing import Any
 
-from limbo_ghost.backend import portrait
+from limbo_ghost.backend import journeys, portrait
 
 # headline: one plain sentence. plain: explanation for a complete newcomer.
 # reading: name of the 10-item interpretation list for this scenario.
@@ -391,20 +391,25 @@ def _turning_point(
 def build_story(
     scenario: str, verdict: dict[str, str], evidence: list[dict[str, str]], synchrony: float,
     seen: dict[str, Any], readings: list[dict[str, Any]], names: dict[str, tuple[str, str]],
-    total_s: float, seal: dict[str, Any], confidence: float,
+    total_s: float, seal: dict[str, Any], confidence: float, seed: int = 0,
+    context: str | None = None,
 ) -> list[dict[str, Any]]:
     """Compose the eight film chapters of one recording from its own measurements."""
-    tr, en = SPARK[scenario]["tr"], SPARK[scenario]["en"]
+    descent, calm, back = portrait.FILM_FORMS[scenario]
+    film = journeys.plan(scenario, context, seed, {
+        "forms": (None, descent, calm, "scenario", back), "titles": portrait.FILM_TITLES[scenario],
+        "lines": tuple(zip(SPARK[scenario]["tr"], SPARK[scenario]["en"], strict=True))})
+    tr, en = ([line[n] for line in film["lines"]] for n in (0, 1))
     fact_tr = " ".join(f"{x['text_tr']}: {x['value_tr']}." for x in evidence[:2])
     fact_en = " ".join(f"{x['text_en']}: {x['value_en']}." for x in evidence[:2])
-    near, near_en, near_form = (
-        ("el ele tutuşuyor", "are holding hands", "lattice") if synchrony >= 0.65 else
-        ("arada bir göz göze geliyor", "catch each other's eye now and then", "network")
-        if synchrony >= 0.35 else
-        ("herkes kendi şarkısını söylüyor", "each sing their own song", "spiral"))
+    near, near_en = journeys.near(seed, synchrony)
+    near_form, descent, calm, edge_form, back = film["forms"]
+    near_form = near_form or (
+        "lattice" if synchrony >= 0.65 else "network" if synchrony >= 0.35 else "spiral")
+    wave = journeys.wave_line(seed)
+    begin, trace, two, turn = film["common"]
     turn_tr, turn_en, after = _turning_point(seen["timeline"], names, scenario == "terminal")
-    descent, calm, back = portrait.FILM_FORMS[scenario]
-    down, edge, home = portrait.FILM_TITLES[scenario]
+    down, edge, home = film["titles"]
     pace, soil = portrait.rhythm(seal), portrait.ground(seal)
     peaks, sign = portrait.moments(seal), portrait.signature(scenario, seal, total_s)
     # Item 9 is about the limits of measuring and 10 sums up, so neither lends its shape.
@@ -416,19 +421,19 @@ def build_story(
         return text.replace("? ", "?|").replace(". ", ".|").split("|")[0]
 
     chapters = [
-        ("brain", "Kıvılcım yola çıkıyor", "The Spark sets out",
+        ("brain", *begin,
          f"{tr[0]} Önünde {clock(total_s, 'tr')} süren bir kayıt var. {pace[0]}",
          f"{en[0]} Ahead lies a recording of {clock(total_s, 'en')}. {pace[1]}"),
-        ("trace", "Bu senin dalgan", "This is your wave",
-         f"Kıvılcımın altındaki tepeler bu kaydın kendisi. {fact_tr}",
-         f"The hills beneath the Spark are this very recording. {fact_en}"),
-        (near_form, "Komşular", "The neighbours",
+        ("trace", *trace,
+         f"{wave[0]} {fact_tr}",
+         f"{wave[1]} {fact_en}"),
+        (near_form, *two,
          f"Beynin iki bölgesi yüzde {100 * synchrony:.0f} uyumda: {near}.",
          f"Two regions of the brain are {100 * synchrony:.0f} percent in step: they {near_en}."),
         (descent, *down, f"{tr[1]} {soil[0]}", f"{en[1]} {soil[1]}"),
-        (portrait.STATE_FORM[after] if after else calm, "Dönemeç", "The turn",
+        (portrait.STATE_FORM[after] if after and not context else calm, *turn,
          f"{turn_tr} {peaks[0]}", f"{turn_en} {peaks[1]}"),
-        ("scenario", *edge, f"{tr[2]} {sign[0]}", f"{en[2]} {sign[1]}"),
+        (edge_form, *edge, f"{tr[2]} {sign[0]}", f"{en[2]} {sign[1]}"),
         (f"reading:{top['id']}", "Yapay zekânın yorumu", "The AI's reading",
          f"{verdict['title_tr']}. {mine['title_tr']}: yüzde {100 * mine['score']:.0f}. "
          + first(mine["text_tr"]),
