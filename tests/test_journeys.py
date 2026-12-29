@@ -15,10 +15,11 @@ from limbo_ghost.data.scenario_samples import SPECIAL
 from limbo_ghost.models.scenario import SCENARIOS
 
 LISTS = ("analysis_items", "afterlife_predictions", "quantum_predictions")
-STATE = {"cardiac": "terminal", "tonic": "epilepsy", "dmt": "dream", "touch": "normal",
+STATE = {"cardiac": "terminal", "weedend": "terminal",
+         "tonic": "epilepsy", "dmt": "dream", "touch": "normal",
          "lucid": "dream", "syncope": "normal", "focal": "epilepsy", "ketamine": "dream"}
 STATE |= dict.fromkeys(("panic", "benzo", "caffeine", "lsd", "wound", "burn", "love", "pleasure",
-                         "bleed"),
+                         "bleed", "weed"),
                        "normal")
 
 

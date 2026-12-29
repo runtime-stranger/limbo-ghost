@@ -16,7 +16,7 @@ from limbo_ghost.models.scenario import SCENARIOS
 SPECIAL: tuple[str, ...] = (
     "cardiac", "tonic", "dmt", "touch", "lucid", "syncope",
     "focal", "panic", "benzo", "caffeine", "lsd", "ketamine", "wound", "burn", "love", "pleasure",
-    "bleed",
+    "bleed", "weed", "weedend",
 )
 
 
@@ -158,6 +158,19 @@ def make_sample(
         turn = 0.5 + 0.5 * np.sin(2 * np.pi * t / (9 + 4 * rng.random()))
         core = (_background(rng, n, fs, -1.2, 4) + rhythm(4, 8, 12)
                 + rhythm(3, 14, 30) * turn + rhythm(2.5, 30, 45) * (1 - turn))
+    elif scenario == "weed":
+        # Weaker theta, a soft alpha that comes and goes in long waves.
+        drift = 0.75 + 0.25 * np.sin(2 * np.pi * t / (11 + 5 * rng.random()))
+        core = (_background(rng, n, fs, -1.3, 3.2) + rhythm(9, 8.5, 11) * drift
+                + rhythm(2.2, 14, 25))
+    elif scenario == "weedend":
+        # The same intoxicated rhythm; then the heart stops, the waves slow, shrink and end.
+        stop = (0.25 + 0.04 * rng.random()) * seconds
+        awake = 1 / (1 + np.exp((t - stop - 0.22 * seconds) / (0.015 * seconds)))
+        fade = 1 / (1 + np.exp((t - stop - 0.37 * seconds) / (0.022 * seconds)))
+        core = fade * (awake * (_background(rng, n, fs, -1.3, 4) + rhythm(9, 8.5, 11)
+                                + rhythm(2.2, 14, 25))
+                       + (1 - awake) * _background(rng, n, fs, -3.0, 8))
     elif scenario == "bleed":
         # The restless LSD signal; then one side loses its fast waves and slows for good.
         on = (0.5 + 0.06 * rng.random()) * seconds
@@ -205,6 +218,6 @@ def make_sample(
     else:
         core = _background(rng, n, fs, -1.4, 5) + rhythm(14, 9, 11)
 
-    own = 0.4 if scenario in ("terminal", "anesthesia", "cardiac", "syncope") else 1.5
+    own = 0.4 if scenario in ("terminal", "anesthesia", "cardiac", "syncope", "weedend") else 1.5
     gains = np.linspace(0.85, 1.15, n_channels)
     return np.vstack([g * core + own * _background(rng, n, fs, -1.5, 1) for g in gains])
