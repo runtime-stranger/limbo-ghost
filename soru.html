@@ -34,7 +34,7 @@ button:hover{border-color:var(--glow)} :focus-visible{outline:3px solid var(--gl
 /* ---- telefon: yanıt formu ---- */
 .ask .shade{background:linear-gradient(transparent 26%,rgba(18,13,18,.82) 56%)}
 #ask{min-height:100svh;max-width:560px;margin:auto;padding:18px 20px 24px;display:flex;flex-direction:column}
-#ask .brand{font-size:20px;letter-spacing:.04em}
+#ask .top{display:flex;justify-content:space-between;align-items:center;gap:12px} #ask .lang{font-size:16px} #ask .brand{font-size:20px;letter-spacing:.04em}
 #ask .gap{flex:1;min-height:30svh}
 #ask h1{font-size:clamp(30px,8.6vw,40px)}
 #ask form{margin-top:18px}
@@ -65,7 +65,7 @@ textarea::placeholder{color:color-mix(in oklab,var(--bone) 62%,var(--deep))}
 .has h1{top:calc(48*var(--u))!important;width:calc(1120*var(--u))!important;font-size:calc(46*var(--u))!important}
 .has .qr{left:calc(1280*var(--u) + var(--x) - 216*var(--u));bottom:calc(40*var(--u));width:calc(176*var(--u));border-radius:calc(14*var(--u))}
 .has .how{opacity:0} .has #count{opacity:1}
-#bar{position:absolute;right:calc(40*var(--u));top:20px;display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .4s;font-size:16px} .awake #bar,#bar:focus-within{opacity:1} #bar button{font-size:16px;background:var(--field)}
+#bar{position:absolute;right:calc(40*var(--u));top:6px;display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .4s;font-size:16px} .awake #bar,#bar:focus-within{opacity:1} #bar button{font-size:16px;background:var(--field)}
 #net{position:absolute;left:calc(80*var(--u));bottom:14px;font-size:17px;color:#ffd0b4;padding:4px 14px;border-radius:99px;background:var(--field)}
 .slide #bar,.slide #net{display:none} #go{position:absolute;right:calc(56*var(--u));bottom:calc(48*var(--u));padding:calc(8*var(--u)) calc(24*var(--u));border:1px solid var(--rule);border-radius:99px;background:rgba(18,13,18,.45);font-size:calc(20*var(--u))} body:not(.slide) #go{display:none}
 @media (max-aspect-ratio:1/1){#live{overflow:auto;padding:70px 20px 20px;font-size:18px}#live h1,.qr,.how,#wall,#count{position:static!important;width:auto!important;height:auto;opacity:1}#live h1{font-size:32px!important}.qr{max-width:240px;margin:20px 0}.card{font-size:20px}#wall{overflow:visible;mask:none;padding:16px 0}.how .big{font-size:24px}#count{text-align:left}.has .how{display:none}.live .shade{background:rgba(18,13,18,.6)}}
@@ -77,25 +77,25 @@ textarea::placeholder{color:color-mix(in oklab,var(--bone) 62%,var(--deep))}
 <canvas id="glitter" aria-hidden="true"></canvas><canvas id="stage" aria-hidden="true"></canvas><div class="shade" aria-hidden="true"></div>
 
 <main id="ask" hidden>
-  <div class="big brand">LIMBO-GHOST</div><div class="gap"></div>
-  <h1>Sizce ölünce nereye gideceğiz?</h1>
+  <div class="top"><div class="big brand">LIMBO-GHOST</div><button class="lang" type="button">English</button></div><div class="gap"></div>
+  <h1 data-t="q">Sizce ölünce nereye gideceğiz?</h1>
   <form id="form">
     <textarea id="text" maxlength="160" aria-label="Yanıtın" placeholder="Aklından geçeni yaz" autocomplete="off"></textarea>
-    <div class="under"><span>Adın sorulmaz. Yanıtın salondaki ekranda görünür; kişisel bilgi yazma.</span><span id="left">160</span></div>
-    <button class="main" id="send" disabled>Anonim gönder</button>
+    <div class="under"><span data-t="priv">Adın sorulmaz. Yanıtın salondaki ekranda görünür; kişisel bilgi yazma.</span><span id="left">160</span></div>
+    <button class="main" id="send" data-t="send" disabled>Anonim gönder</button>
     <p id="note" role="status"></p>
   </form>
-  <section id="done" tabindex="-1" hidden><div class="big">Yanıtın yola çıktı</div><q id="mine"></q><p>Başını kaldır, birazdan ekranda.</p><button id="again">Bir yanıt daha yaz</button></section>
-  <p class="fine"><a href="./">Projenin sitesini aç</a></p>
+  <section id="done" tabindex="-1" hidden><div class="big" data-t="sent">Yanıtın yola çıktı</div><q id="mine"></q><p data-t="look">Başını kaldır, birazdan ekranda.</p><button id="again" data-t="again">Bir yanıt daha yaz</button></section>
+  <p class="fine"><a href="./" data-t="site">Projenin sitesini aç</a></p>
 </main>
 
 <main id="live" hidden>
-  <h1>Sizce ölünce nereye gideceğiz?</h1>
+  <h1 data-t="q">Sizce ölünce nereye gideceğiz?</h1>
   <div class="qr" role="img" aria-label="Yanıt sayfasının karekodu"><svg viewBox="0 0 41 41"><path stroke="#1d1013" d="M4 4.5h7m4 0h2m2 0h1m1 0h3m2 0h2m2 0h7m-33 1h1m5 0h1m8 0h3m4 0h3m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m1 0h5m2 0h2m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h4m4 0h1m3 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h2m2 0h1m4 0h3m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m1 0h3m3 0h6m1 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-23 1h1m3 0h1m2 0h5m2 0h1m-25 1h1m2 0h1m1 0h2m1 0h2m1 0h1m1 0h4m2 0h1m1 0h1m2 0h2m1 0h1m-28 1h2m1 0h3m2 0h2m6 0h2m2 0h2m2 0h4m3 0h2m-33 1h7m2 0h4m6 0h1m2 0h1m1 0h5m1 0h1m1 0h1m-31 1h1m4 0h1m2 0h2m2 0h3m2 0h3m2 0h2m2 0h2m2 0h1m-32 1h7m1 0h1m2 0h1m4 0h1m2 0h3m1 0h3m2 0h1m-30 1h2m2 0h1m2 0h3m5 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m-33 1h1m1 0h1m2 0h2m2 0h1m1 0h4m2 0h1m2 0h1m2 0h6m2 0h1m-32 1h1m2 0h1m1 0h1m1 0h1m1 0h2m3 0h2m1 0h7m2 0h1m1 0h2m1 0h1m-31 1h1m1 0h2m1 0h2m2 0h1m1 0h3m1 0h2m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m-32 1h1m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m2 0h3m4 0h2m2 0h1m1 0h1m1 0h1m-29 1h5m4 0h2m6 0h2m2 0h2m4 0h3m-32 1h1m1 0h1m3 0h4m1 0h1m1 0h6m1 0h1m2 0h4m4 0h1m-33 1h2m1 0h1m2 0h1m3 0h2m1 0h4m3 0h2m2 0h1m6 0h2m-30 1h1m1 0h1m1 0h3m1 0h7m2 0h1m1 0h1m1 0h3m3 0h3m-33 1h3m1 0h4m2 0h6m1 0h4m1 0h1m2 0h3m1 0h1m2 0h1m-32 1h2m1 0h2m3 0h1m3 0h2m1 0h1m3 0h6m1 0h3m1 0h2m-33 1h1m3 0h4m2 0h1m1 0h1m2 0h4m2 0h1m2 0h5m-21 1h1m2 0h2m1 0h1m4 0h3m1 0h2m3 0h2m2 0h1m-33 1h7m5 0h1m4 0h1m3 0h2m1 0h1m1 0h1m1 0h3m-31 1h1m5 0h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h4m1 0h1m3 0h1m2 0h2m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m3 0h2m1 0h2m1 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h1m1 0h3m-31 1h1m1 0h3m1 0h1m2 0h6m1 0h2m3 0h5m2 0h1m1 0h1m1 0h1m-33 1h1m5 0h1m3 0h1m1 0h6m1 0h3m1 0h4m-27 1h7m1 0h3m1 0h1m1 0h1m1 0h1m2 0h3m2 0h2m2 0h2m1 0h1"/></svg></div>
-  <div class="how"><p class="big">Karekodu okut, yanıtını yaz</p><p>İsim yok, hesap yok. Yanıtın anonim olarak bu ekrana düşer.</p></div>
+  <div class="how"><p class="big" data-t="scan">Karekodu okut, yanıtını yaz</p><p data-t="anon">İsim yok, hesap yok. Yanıtın anonim olarak bu ekrana düşer.</p></div>
   <div id="wall" aria-live="polite"><div class="col"></div><div class="col"></div></div>
-  <div id="count"><div class="big" id="num">0</div>anonim yanıt</div>
-  <div id="bar"><button id="pause">Duraklat</button><button id="wipe">Temizle</button><button id="full">Tam ekran</button></div>
+  <div id="count"><div class="big" id="num">0</div><span id="unit">anonim yanıt</span></div>
+  <div id="bar"><button class="lang" type="button">English</button><button id="pause">Duraklat</button><button id="wipe" data-t="wipe">Temizle</button><button id="full" data-t="full">Tam ekran</button></div>
   <div id="go">Canlı yanıtları aç</div>
   <div id="net" role="status">Bağlanıyor…</div>
 </main>
@@ -273,12 +273,24 @@ function glitter(dt){
 
 G.c1=[1,.47,.17];G.c2=rgb('#f3a6d2');G.glow=.95;
 
+/* ---------- dil: ana siteyle aynı seçim (lg_lang); ?lang=en ya da ?lang=tr ile de seçilir ---------- */
+const T={tr:{q:'Sizce ölünce nereye gideceğiz?',title:'Sizce nereye?',titleLive:'Canlı yanıtlar',label:'Yanıtın',ph:'Aklından geçeni yaz',priv:'Adın sorulmaz. Yanıtın salondaki ekranda görünür; kişisel bilgi yazma.',send:'Anonim gönder',sending:'Gönderiliyor…',fail:'Gönderilemedi. İnternetini kontrol edip yeniden dene.',sent:'Yanıtın yola çıktı',look:'Başını kaldır, birazdan ekranda.',again:'Bir yanıt daha yaz',site:'Projenin sitesini aç',
+qr:'Yanıt sayfasının karekodu',scan:'Karekodu okut, yanıtını yaz',anon:'İsim yok, hesap yok. Yanıtın anonim olarak bu ekrana düşer.',unit:()=>'anonim yanıt',pause:'Duraklat',go:'Sürdür',goN:n=>`Sürdür (${n} bekliyor)`,wipe:'Temizle',sure:'Emin misin? Yeniden bas',full:'Tam ekran',hide:'Bu yanıtı gizle',link:'Bağlanıyor…',nolink:'Bağlantı kurulamadı. Bu ağ engelliyor olabilir; bilgisayarı telefonunun internetine bağla.'},
+en:{q:'Where do you think we go when we die?',title:'Where do we go?',titleLive:'Live answers',label:'Your answer',ph:'Write what comes to mind',priv:'We don’t ask your name. Your answer appears on the screen in the room, so leave out personal details.',send:'Send anonymously',sending:'Sending…',fail:'Not sent. Check your internet connection and try again.',sent:'Your answer is on its way',look:'Look up, it will be on the screen soon.',again:'Write another answer',site:'Open the project site',
+qr:'QR code of the answer page',scan:'Scan the code, write your answer',anon:'No name, no account. Your answer appears on this screen anonymously.',unit:n=>n===1?'anonymous answer':'anonymous answers',pause:'Pause',go:'Resume',goN:n=>`Resume (${n} waiting)`,wipe:'Clear',sure:'Are you sure? Press again',full:'Full screen',hide:'Hide this answer',link:'Connecting…',nolink:'Could not connect. This network may be blocking it; connect the computer to your phone’s internet.'}};
+const asked=new URLSearchParams(location.search).get('lang');let lang=['tr','en'].includes(asked)?asked:store.get('lg_lang')==='en'?'en':'tr',relabel=()=>{};
+const t=k=>T[lang][k];
+function speak(){
+  document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});
+  document.querySelectorAll('.lang').forEach(b=>{b.textContent=lang==='tr'?'English':'Türkçe';b.lang=lang==='tr'?'en':'tr'});
+  document.title='LIMBO-GHOST | '+t(LIVE?'titleLive':'title');$('text').placeholder=t('ph');$('text').setAttribute('aria-label',t('label'));document.querySelector('.qr').setAttribute('aria-label',t('qr'));relabel()}
+document.querySelectorAll('.lang').forEach(b=>{b.onclick=()=>{lang=lang==='tr'?'en':'tr';store.set('lg_lang',lang);speak()}});
+
 /* ---------- görünüm ---------- */
 const mode=()=>location.hash==='#ekran'?'live':location.hash==='#slayt'?'slide':'ask';
 const M=mode(),LIVE=M!=='ask',root=document.documentElement,stage=$('stage'),sx=stage.getContext('2d');
 document.body.className=LIVE?'live '+(M==='slide'?'slide':''):'ask';$(LIVE?'live':'ask').hidden=false;
 addEventListener('hashchange',()=>{if(mode()!==M)location.reload()});
-if(LIVE)document.title='LIMBO-GHOST | Canlı yanıtlar';
 const fit=()=>{const u=Math.min(innerWidth/1280,innerHeight/720),s=root.style;s.setProperty('--u',u+'px');s.setProperty('--x',innerWidth-1280*u+'px');s.setProperty('--k',LIVE?clamp(u*1.25,1,2.4):1);
   s.setProperty('--gx',LIVE?'74%':'50%');s.setProperty('--gy',LIVE?'44%':'26%')};fit();addEventListener('resize',fit);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,seat={x:0,y:.4,z:1.6};let last=0,settled=false;
@@ -287,7 +299,7 @@ function place(k){
   const w=innerWidth,h=innerHeight,has=document.body.classList.contains('has');let x=0,y,z;
   if(LIVE&&w>h){x=has?.62:.5;y=has?.2:.03;z=has?1.62:2.25;z=Math.min(z,z*(w/h)/1.7)}
   else if(LIVE){y=.6;z=Math.min(w*.42,h*.2)*7.8/h}
-  else{const a=56,b=document.querySelector('#ask h1').getBoundingClientRect().top+scrollY,s=Math.max(60,Math.min((b-a)*.9/1.87,w*.4));y=1-2*((a+b)/2-.185*s)/h;z=s*7.8/h}
+  else{const a=68,b=document.querySelector('#ask h1').getBoundingClientRect().top+scrollY,s=Math.max(60,Math.min((b-a)*.9/1.87,w*.4));y=1-2*((a+b)/2-.185*s)/h;z=s*7.8/h}
   seat.x+=(x-seat.x)*k;seat.y+=(y-seat.y)*k;seat.z+=(z-seat.z)*k}
 function frame(now){
   requestAnimationFrame(frame);
@@ -319,17 +331,17 @@ lines.forEach(c=>c.on('error',()=>{}));
 
 if(M==='ask'){
   const text=$('text'),send=$('send'),note=$('note');let busy=false,id=rand(8);
-  const say=(m,bad)=>{note.textContent=m;note.className=bad?'bad':''};
+  let said='';const say=(k,bad)=>{said=k;note.textContent=k?t(k):'';note.className=bad?'bad':''};relabel=()=>{note.textContent=said?t(said):''};
   const look=()=>{$('left').textContent=160-text.value.length;send.disabled=busy||!text.value.trim()};
   text.oninput=look;text.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}};look();
   $('form').onsubmit=async e=>{e.preventDefault();const m=text.value.replace(/\s+/g,' ').trim();if(!m||busy)return;
-    busy=true;look();say('Gönderiliyor…');
+    busy=true;look();say('sending');
     try{
       const body=await seal({t:m});
       // İlk onay yeter. Aynı id ile yinelenen gönderim ekranda tek kart olur.
       await Promise.race([Promise.any(lines.map(c=>c.publishAsync(ROOM+'/'+id,body,{qos:1,retain:true,properties:{messageExpiryInterval:86400}}).then(r=>{if(r?.reasonCode>=128)throw 0}))),new Promise((_,no)=>setTimeout(no,15000))]);
       id=rand(8);say('');$('mine').textContent=m;text.value='';$('form').hidden=true;$('done').hidden=false;$('done').focus({preventScroll:true});G.pulse=0;G.amp=.6;
-    }catch{say('Gönderilemedi. İnternetini kontrol edip yeniden dene.',true)}
+    }catch{say('fail',true)}
     busy=false;look()};
   $('again').onclick=()=>{$('done').hidden=true;$('form').hidden=false;text.focus()};
 }
@@ -337,22 +349,24 @@ if(M==='live'){
   const seen=new Map(),wall=$('wall'),cols=[...wall.children];let hidden=new Set(),paused=false,wait=[];
   try{hidden=new Set(JSON.parse(store.get('lg_hidden')||'[]'))}catch{}
   const keep=()=>store.set('lg_hidden',JSON.stringify([...hidden].slice(-3000)));
-  const tally=()=>{const n=wall.querySelectorAll('.card').length;$('num').textContent=n;document.body.classList.toggle('has',n>0);$('pause').textContent=paused?(wait.length?`Sürdür (${wait.length} bekliyor)`:'Sürdür'):'Duraklat'};
+  const tally=()=>{const n=wall.querySelectorAll('.card').length;$('num').textContent=n;document.body.classList.toggle('has',n>0);$('unit').textContent=t('unit')(n);$('pause').textContent=paused?wait.length?t('goN')(wait.length):t('go'):t('pause')};
+  relabel=()=>{tally();wall.querySelectorAll('.card button').forEach(x=>{x.title=t('hide');x.setAttribute('aria-label',x.title)})};
   function add(id){const c=document.createElement('div'),x=document.createElement('button');c.className='card new';c.dataset.id=id;c.textContent=seen.get(id);
-    x.textContent='×';x.title='Bu yanıtı gizle';x.setAttribute('aria-label',x.title);x.onclick=()=>{hidden.add(id);keep();c.remove();tally()};c.append(x);
+    x.textContent='×';x.title=t('hide');x.setAttribute('aria-label',x.title);x.onclick=()=>{hidden.add(id);keep();c.remove();tally()};c.append(x);
     (cols[0].offsetHeight<=cols[1].offsetHeight?cols[0]:cols[1]).prepend(c);if(wall.scrollTop<40)wall.scrollTop=0;G.pulse=0;G.amp=.5;tally()}
   const slot=t=>t.slice(ROOM.length+1);
   lines.forEach(c=>{c.on('connect',()=>c.subscribe(ROOM+'/+',{qos:1}));
     c.on('message',async(topic,b)=>{const id=slot(topic);if(!/^[0-9a-f]{16}$/.test(id)||seen.has(id)||b.length>4000)return;const o=await open_(b.toString());
       if(typeof o?.t!=='string'||!o.t.trim()||seen.has(id))return;seen.set(id,o.t.slice(0,160));if(hidden.has(id))return;if(paused){wait.push(id);tally()}else add(id)})});
-  let since=Date.now();setInterval(()=>{const on=lines.some(c=>c.connected);if(on)since=Date.now();$('net').hidden=on;$('net').textContent=Date.now()-since>12000?'Bağlantı kurulamadı. Bu ağ engelliyor olabilir; bilgisayarı telefonunun internetine bağla.':'Bağlanıyor…'},500);
+  let since=Date.now();setInterval(()=>{const on=lines.some(c=>c.connected);if(on)since=Date.now();$('net').hidden=on;$('net').textContent=Date.now()-since>12000?t('nolink'):t('link')},500);
   $('pause').onclick=()=>{paused=!paused;if(!paused)wait.splice(0).forEach(add);tally()};
-  let sure=0;$('wipe').onclick=e=>{const b=e.currentTarget;if(!sure){b.textContent='Emin misin? Yeniden bas';sure=setTimeout(()=>{sure=0;b.textContent='Temizle'},4000);return}
-    clearTimeout(sure);sure=0;b.textContent='Temizle';for(const k of seen.keys())hidden.add(k);keep();wait=[];cols.forEach(c=>c.replaceChildren());tally()};
+  let sure=0;$('wipe').onclick=e=>{const b=e.currentTarget;if(!sure){b.textContent=t('sure');sure=setTimeout(()=>{sure=0;b.textContent=t('wipe')},4000);return}
+    clearTimeout(sure);sure=0;b.textContent=t('wipe');for(const k of seen.keys())hidden.add(k);keep();wait=[];cols.forEach(c=>c.replaceChildren());tally()};
   $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen?.().catch(()=>{});
   let nap;const wake=()=>{document.body.classList.add('awake');clearTimeout(nap);nap=setTimeout(()=>document.body.classList.remove('awake'),3500)};for(const n of['pointermove','pointerdown','keydown'])addEventListener(n,wake);wake();
   navigator.wakeLock?.request('screen').catch(()=>{});
 }
+speak();
 </script>
 </body>
 </html>
