@@ -16,6 +16,7 @@ from limbo_ghost.models.scenario import SCENARIOS
 SPECIAL: tuple[str, ...] = (
     "cardiac", "tonic", "dmt", "touch", "lucid", "syncope",
     "focal", "panic", "benzo", "caffeine", "lsd", "ketamine", "wound", "burn", "love", "pleasure",
+    "bleed",
 )
 
 
@@ -157,6 +158,16 @@ def make_sample(
         turn = 0.5 + 0.5 * np.sin(2 * np.pi * t / (9 + 4 * rng.random()))
         core = (_background(rng, n, fs, -1.2, 4) + rhythm(4, 8, 12)
                 + rhythm(3, 14, 30) * turn + rhythm(2.5, 30, 45) * (1 - turn))
+    elif scenario == "bleed":
+        # The restless LSD signal; then one side loses its fast waves and slows for good.
+        on = (0.5 + 0.06 * rng.random()) * seconds
+        hurt = 1 / (1 + np.exp(-(t - on) / (0.02 * seconds)))
+        core = (_background(rng, n, fs, -1.2, 4) + rhythm(4, 8, 12) + rhythm(3, 14, 30)
+                + rhythm(2.5, 30, 45)) * (1 - 0.35 * hurt)
+        slow = hurt * (rhythm(17, 0.8, 2.6) + rhythm(5, 4, 6.5))
+        side = np.linspace(1.1, 0.05, n_channels)
+        return np.vstack([core * (1 - 0.45 * w * hurt) + w * slow
+                          + 1.5 * _background(rng, n, fs, -1.5, 1) for w in side])
     elif scenario == "ketamine":
         # Gamma bursts of a few seconds taking turns with slow waves.
         width = 4.1 + 0.8 * rng.random()

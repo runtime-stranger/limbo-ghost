@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 from scipy.signal import resample_poly
 
-from limbo_ghost.backend import journeys, portrait
+from limbo_ghost.backend import findings, journeys, portrait
 from limbo_ghost.backend.narratives import build_expert, build_story, clock, fit_readings
 from limbo_ghost.data.recording import Recording, RecordingError
 from limbo_ghost.data.scenario_samples import SPECIAL, make_sample
@@ -403,7 +403,7 @@ def _pc(v: float) -> dict[str, str]:
 
 
 def _medical_items(f: dict[str, float], key: str, info: dict[str, Any],
-                   seal: dict[str, Any], seed: int = 0) -> list[dict[str, Any]]:
+                   seal: dict[str, Any], deep: dict[str, Any] | None) -> list[dict[str, Any]]:
     """Ten measured findings, each with its usual range and a plain meaning."""
     items: list[dict[str, Any]] = []
 
@@ -469,12 +469,13 @@ def _medical_items(f: dict[str, float], key: str, info: dict[str, Any],
     prof = PROFILES[key]
     end = f["trailing_silence"]
     fades = key == "terminal"
+    tells = deep is None or key in {"terminal", "anesthesia"}
     add(("Sönme ve kalp bağlamı", "Fading and the heart"),
         _both(f"sonda %{100 * end:.0f} sessizlik", f"{100 * end:.0f}% silent at the end"),
         (("Dalgalar geri gelmeyen bir sessizliğe iniyor. " if fades else
-          "Geri dönüşsüz bir sönme görülmüyor. ") + prof["cardio_tr"],
+          "Geri dönüşsüz bir sönme görülmüyor. ") + (prof["cardio_tr"] if tells else ""),
          ("The waves sink into a silence that does not lift. " if fades else
-          "No irreversible fading is seen. ") + prof["cardio_en"]),
+          "No irreversible fading is seen. ") + (prof["cardio_en"] if tells else "")),
         "bad" if fades else "good")
 
     sp = f["spindles_per_min"]
@@ -520,37 +521,20 @@ def _medical_items(f: dict[str, float], key: str, info: dict[str, Any],
          " ".join(notes_en) or "Length, channels and units look sufficient."),
         "warn" if notes_tr or sure < 0.5 else "good")
 
-    # A measured sentence from this very recording for the items it concerns.
-    pace, soil = portrait.rhythm(seal), portrait.moments(seal)
-    own = {
-        1: pace, 2: soil,
-        4: (f"Delta %{100 * f['delta']:.0f}, teta %{100 * f['theta']:.0f}.",
-            f"Delta {100 * f['delta']:.0f}%, theta {100 * f['theta']:.0f}%."),
-        3: (f"Alfa tepesi çevresinden {10 ** f['alpha_peak']:.1f} kat güçlü.",
-            f"The alpha peak stands {10 ** f['alpha_peak']:.1f} times above its surroundings."),
-        5: (f"Tam değer {sl:.2f}.", f"The exact value is {sl:.2f}."),
-        6: (f"Ortalama dalga gücü {uv:.1f} µV iken sessiz oran %{100 * q:.1f}.",
-            f"With an average strength of {uv:.1f} µV, the silent share is {100 * q:.1f}%."),
-        8: (f"İğcik bandındaki tepe {10 ** f['sigma_peak']:.2f} kat.",
-            f"The peak in the spindle band is {10 ** f['sigma_peak']:.2f} times."),
-        9: (f"En belirgin ritim saniyede {f['peak_hz']:.1f} dalga, yineleme %{100 * f['rhythmicity']:.1f}.",
-            f"The clearest rhythm runs at {f['peak_hz']:.1f} Hz and repeats by {100 * f['rhythmicity']:.1f}%."),
-        7: portrait.silence(seal, info["total_s"]) if fades else ("", ""),
-        10: ("Kanıt güçlü." if sure >= 0.65 else "Kanıt orta düzeyde." if sure >= 0.4 else
-             "Kanıt zayıf; sonucu bir olasılık olarak oku.",
-             "The evidence is strong." if sure >= 0.65 else "The evidence is moderate."
-             if sure >= 0.4 else "The evidence is weak; read the result as one possibility."),
-    }
+    # What this very recording shows, one separate measurement for each item.
     for item in items:
-        extra = own.get(item["id"], ("", ""))
-        fact = journeys.pick(seed, f"m{item['id']}", journeys.MED_POOL[item["id"]])
-        item["text_tr"] = " ".join(f"{item['text_tr']} {extra[0]} {fact[0]}".split())
-        item["text_en"] = " ".join(f"{item['text_en']} {extra[1]} {fact[1]}".split())
+        own = findings.medical(deep, item["id"], key) if deep else portrait.moments(seal)
+        if not deep and item["id"] != 2:
+            continue
+        item["text_tr"] = " ".join(f"{item['text_tr']} {own[0]}".split())
+        item["text_en"] = " ".join(f"{item['text_en']} {own[1]}".split())
+    items[3]["text_tr"] += f" Delta %{100 * f['delta']:.0f}, teta %{100 * f['theta']:.0f}."
+    items[3]["text_en"] += f" Delta {100 * f['delta']:.0f}%, theta {100 * f['theta']:.0f}%."
     return items
 
 
-def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc: float,
-              ent: float, conf: float, seal: dict[str, Any], seed: int = 0) -> list[dict[str, Any]]:
+def _readings(key: str, idx: float, collapse: float, plv: float, lzc: float,
+              ent: float, conf: float, seal: dict[str, Any], deep: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Ten interpretive scores; each names the measurement it rests on."""
     dying = key == "terminal"
     slow, theta = seal["slow"], float(seal["features"]["theta"])
@@ -613,19 +597,19 @@ def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc
          "The score sums up the resemblance to accounts from the threshold of death. It neither "
          "proves nor disproves a life after death.", "tüm ölçümler", "all measurements"),
     ]
+    if deep:
+        fresh = findings.scores(deep, [r[2] for r in raw])
+        raw = [(*r[:2], v, *r[3:]) for r, v in zip(raw, fresh, strict=True)]
     swapped = fit_readings(
         [{"id": i + 1, "title_tr": r[0], "title_en": r[1], "score": r[2], "text_tr": r[3],
           "text_en": r[4]} for i, r in enumerate(raw)], key)
-    pictures = journeys.shuffled(seed, "pictures", journeys.comparisons(seal, lzc))
     for item, r in zip(swapped, raw, strict=True):
-        if item["id"] in journeys.READ_POOL:
-            opening = journeys.pick(seed, f"r{item['id']}", (
-                (item["text_tr"], item["text_en"]), *journeys.READ_POOL[item["id"]]))
-            item["text_tr"], item["text_en"] = opening
-        if pictures and item["id"] not in (1, 3, 5):
-            own = pictures.pop()
-            item["text_tr"] += f" {own[0]}"
-            item["text_en"] += f" {own[1]}"
+        own = findings.reading(deep, item["id"], key) if deep else None
+        if own:
+            # Only these say something about the state that the finding does not.
+            keep = item["id"] in (4, 8, 10)
+            item["text_tr"] = f"{item['text_tr']} {own[0]}" if keep else own[0]
+            item["text_en"] = f"{item['text_en']} {own[1]}" if keep else own[1]
         if not dying and item["id"] in (8, 10):
             # The swapped title speaks about the found state, so its score must too.
             item["score"] = conf if item["id"] == 10 else 0.5 * conf + 0.3 * idx
@@ -634,12 +618,10 @@ def _readings(key: str, death: str, idx: float, collapse: float, plv: float, lzc
         if not dying and item["id"] in (8, 10):
             grounds = (f"sinyalin bu hale benzerliği %{100 * conf:.0f}",
                        f"resemblance of the signal to this state {100 * conf:.0f}%")
-        tone = portrait.level(item["id"], item["score"])
-        item["text_tr"] += f" {tone[0]} Dayanak: {grounds[0]}."
-        item["text_en"] += f" {tone[1]} Based on: {grounds[1]}."
-    if death == "no":
-        swapped[0]["text_tr"] = "Ölüm süreci izi bulunmadı. " + swapped[0]["text_tr"]
-        swapped[0]["text_en"] = "No dying pattern was found. " + swapped[0]["text_en"]
+        if not own:
+            tone = portrait.level(item["id"], item["score"])
+            item["text_tr"] += f" {tone[0]} Dayanak: {grounds[0]}."
+            item["text_en"] += f" {tone[1]} Based on: {grounds[1]}."
     return swapped
 
 
@@ -716,6 +698,10 @@ def analyse_recording(
             "notes": rec.notes}
     seal = portrait.measure(data, fs, start, marks)
     seed = journeys.fingerprint(data)
+    deep = findings.study(data, fs, start, reader.names) if result["unit"] != "empty" else None
+    rest = {k: float(v) for k, v in result["scores"].items() if k != key and k in PROFILES}
+    second = max(rest, key=lambda k: rest[k]) if rest else None
+    runner = ((PROFILES[second]["tr"], PROFILES[second]["en"]), rest[second]) if second else None
     if category != "auto":
         context = None  # the user asked for the reading of another state
     names = {k: (v["tr"], v["en"]) for k, v in PROFILES.items()}
@@ -726,7 +712,7 @@ def analyse_recording(
     for n, lang in enumerate(("tr", "en")):
         expert[f"plain_{lang}"] = f"{view[n]} {expert[f'plain_{lang}']}"
         expert[f"neuro_{lang}"] = f"{pace[n]} {expert[f'neuro_{lang}']}"
-    readings = _readings(key, verdict["death"], index, collapse, plv, lzc, ent, conf, seal, seed)
+    readings = _readings(key, index, collapse, plv, lzc, ent, conf, seal, deep)
     states = [x["key"] for x in seen["timeline"]]
     changes = sum(a != b for a, b in pairwise(states))
     step = max(1, data.shape[1] // 1400)
@@ -756,10 +742,10 @@ def analyse_recording(
             "model_type": "Rule-based EEG scenario recognition (research/demo)",
             "disclaimer": RESEARCH_NOTICE,
         },
-        "analysis_items": _medical_items(marks, key, info, seal, seed),
+        "analysis_items": _medical_items(marks, key, info, seal, deep),
         "afterlife_predictions": readings,
         "quantum_predictions": journeys.quantum_readings(
-            seed, seal, plv, lzc, ent, collapse, changes),
+            seed, seal, plv, lzc, ent, collapse, changes, deep, runner),
         "context": {"key": context, "label_tr": journeys.SPECIAL_STORIES[context]["label"][0],
                     "label_en": journeys.SPECIAL_STORIES[context]["label"][1]} if context else None,
         "story": {"scenes": build_story(key, verdict, result["evidence"], plv, seen, readings,

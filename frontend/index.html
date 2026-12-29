@@ -250,9 +250,9 @@ const LOOK={
   meditation:['#38290f','#bfe48c','lotus'],normal:['#3f2413','#a5ecc8','halo'],other:['#38232b','#d9c5ee','mobius'],
   cardiac:['#451a14','#ff8d86','heart'],tonic:['#4a270a','#ffd45e','burst'],dmt:['#3a1f3a','#f3a6d2','mandala'],touch:['#43241c','#ffc4a3','contact'],lucid:['#33233a','#7fc8f2','mobius'],syncope:['#362621','#d3ebf0','hourglass'],
   focal:['#4a270a','#ffd45e','knot'],panic:['#451a14','#ff8d86','gates'],benzo:['#33232b','#7fc8f2','rain'],caffeine:['#3f2413','#ffd45e','network'],lsd:['#3a1f3a','#bfe48c','mandala'],
-  ketamine:['#33233a','#d3ebf0','tunnel'],wound:['#451a14','#ff8d86','helix'],burn:['#4a270a','#ff9d63','shells'],love:['#42202a','#f3a6d2','heart'],pleasure:['#43241c','#ffc4a3','lotus']};
+  ketamine:['#33233a','#d3ebf0','tunnel'],wound:['#451a14','#ff8d86','helix'],burn:['#4a270a','#ff9d63','shells'],love:['#42202a','#f3a6d2','heart'],bleed:['#451a14','#d9c5ee','mandala'],pleasure:['#43241c','#ffc4a3','lotus']};
 // Synthetic situations with a known context; the state itself is still read from the signal.
-const SPECIAL=['cardiac','tonic','focal','panic','dmt','lsd','ketamine','benzo','caffeine','love','pleasure','touch','wound','burn','lucid','syncope'];
+const SPECIAL=['cardiac','tonic','focal','panic','dmt','lsd','bleed','ketamine','benzo','caffeine','love','pleasure','touch','wound','burn','lucid','syncope'];
 const TINTS=['#f3a6d2','#ff8d86','#7fc8f2','#ffd45e','#d3ebf0','#bfe48c','#a5ecc8','#d9c5ee','#ffc4a3'];
 const SCEN=['terminal','dream','sleep','epilepsy','anesthesia','meditation','normal'];
 const DOT={terminal:'#e2566b',dream:'#e58ab4',sleep:'#4f9fd6',epilepsy:'#f0a030',anesthesia:'#93b3ba',meditation:'#8dbb52',normal:'#35ab8a',other:'#9d8ea8'};
@@ -278,7 +278,7 @@ ready:'Hazır. Bir EEG dosyası yükleyebilirsin.',chosen:n=>`${n} hazır. Şimd
 fail:m=>`Analiz tamamlanamadı: ${m}`,net:'sunucuya ulaşılamadı.',full:'Tarayıcı deposu dolu; bu analiz kaydedilmedi.',noVid:'Bu tarayıcı video kaydını desteklemiyor.',recOn:'Film oynatılırken kaydediliyor…',recOk:'Video indirildi.',
 light:'Açık tema',dark:'Koyu tema',idleT:'Bekleyen beyin',idleS:'Beyne dokun, nöronlar ateşlensin.',wowT:'Biliyor muydun?',wow:['Kafatasının içinde yaklaşık 86 milyar nöron var.','Bu ışık şehrinin tamamı yaklaşık 20 watt ile çalışır; loş bir ampul kadar.','Tek bir nöron saçlı deriden duyulmaz. EEG’de gördüğün her dalga, birlikte davranan çok sayıda hücrenin ortak sesidir.','En hızlı sinir lifleri iletiyi saniyede 100 metre dolayında taşır.','Nöronların yaklaşık beşte dördü, arkadaki küçük beyinciktedir.','REM uykusunda beyin neredeyse uyanıkken olduğu kadar enerji harcar.','2023’te yayımlanan bir çalışmada, yaşam desteği kesilen dört hastanın ikisinde son anlarda gama dalgaları arttı. Ne yaşadıklarını kimse bilmiyor.'],
 engine:'Analiz motoru tarayıcına indiriliyor. İlk seferde bir dakika kadar sürebilir…',scan:'Kayıt baştan sona taranıyor…',advLocal:'Bu sayfada analiz tarayıcının içinde yapılır; dosyan bilgisayarından çıkmaz. Kendi sunucunu kullanmak istersen adresini yaz.',stageA:'Kayda göre biçim değiştiren üç boyutlu parçacık heykeli',noGl:'Bu tarayıcıda 3D (WebGL) kapalı.',sec:'sn',ch:'kanal',min:'dk',
-names:{terminal:'Ölüm eşiği (afterlife)',dream:'Rüya (REM)',sleep:'Uyku (rüyasız)',epilepsy:'Nöbet benzeri',anesthesia:'Anestezi / koma',meditation:'Meditasyon',normal:'Uyanık beyin',other:'Belirsiz',cardiac:'Kalp krizi sonucu ölüm',tonic:'Epilepsi nöbeti',dmt:'DMT esnasında',touch:'Tensel temas esnasında',lucid:'Lüsid rüya',syncope:'Bayılma ve dönüş',focal:'Epilepsi krizi',panic:'Panik atak halindeyken',benzo:'Benzodiazepin etkisindeyken',caffeine:'Kafein etkisindeyken',lsd:'LSD etkisindeyken',ketamine:'Ketamin etkisindeyken',wound:'Kanayan ufak yarayla',burn:'Yanık acısı sırasında',love:'Aşk etkisindeyken',pleasure:'Haz etkisindeyken'},
+names:{terminal:'Ölüm eşiği (afterlife)',dream:'Rüya (REM)',sleep:'Uyku (rüyasız)',epilepsy:'Nöbet benzeri',anesthesia:'Anestezi / koma',meditation:'Meditasyon',normal:'Uyanık beyin',other:'Belirsiz',cardiac:'Kalp krizi sonucu ölüm',tonic:'Epilepsi nöbeti',dmt:'DMT esnasında',touch:'Tensel temas esnasında',lucid:'Lüsid rüya',syncope:'Bayılma ve dönüş',focal:'Epilepsi krizi',panic:'Panik atak halindeyken',benzo:'Benzodiazepin etkisindeyken',caffeine:'Kafein etkisindeyken',lsd:'LSD etkisindeyken',bleed:'LSD etkisindeyken beyin kanaması',ketamine:'Ketamin etkisindeyken',wound:'Kanayan ufak yarayla',burn:'Yanık acısı sırasında',love:'Aşk etkisindeyken',pleasure:'Haz etkisindeyken'},
 syn:'Yapay örnek',normalized:'Bu dosyada gerçek gerilim bilgisi yok; genliğe dayanan yorumlar daha az güvenilir.',voice:['Başlangıç','Sinyal','Nörolog','Psikiyatrist','Zaman','Ruhun dili','Yapay zekâ','Son söz'],big:'Dosyalar toplam 10 GB’tan büyük.',hour:'sa',small:'Araştırma amaçlı anlatı. Tıbbi tanı ya da afterlife kanıtı değildir.'
 },en:{
 h1:'We read the light a brain leaves behind',ask:'Where do you think we go when we die?',answers:'See the answers',deckTop:'Open the slides (PDF)',sense:'Limbo-Ghost describes an uncertain, ghostly state of being: caught between two worlds or states, neither fully present nor entirely gone.',mean:'Limbo is the threshold between two shores: neither here nor beyond. The ghost is the trace left by what has gone. LIMBO-GHOST stands on that threshold and asks: as the light goes out, does only a trace remain, or does a journey begin? We do not know the answer; we read the trace with care.',rights:'© 2026 LIMBO-GHOST. All rights reserved.',intro:'Drop in an EEG recording. We tell from the signal whether it resembles the threshold of death, a dream, deep sleep or another state, and explain it in plain language.',
@@ -301,7 +301,7 @@ ready:'Ready. You can upload an EEG file.',chosen:n=>`${n} is ready. Now press �
 fail:m=>`The analysis could not be completed: ${m}`,net:'the server could not be reached.',full:'Browser storage is full; this analysis was not saved.',noVid:'This browser does not support video recording.',recOn:'Recording while the film plays…',recOk:'Video downloaded.',
 light:'Light theme',dark:'Dark theme',idleT:'A brain in waiting',idleS:'Touch the brain and let the neurons fire.',wowT:'Did you know?',wow:['There are about 86 billion neurons inside a skull.','This whole city of light runs on about 20 watts, like a dim bulb.','A single neuron cannot be heard from the scalp. Every wave you see in an EEG is the shared voice of a great many cells acting together.','The fastest nerve fibres carry a message at around 100 metres per second.','About four fifths of all neurons sit in the small cerebellum at the back.','In REM sleep the brain uses almost as much energy as when awake.','In a study published in 2023, gamma waves rose in two of four patients after life support was withdrawn. Nobody knows what they experienced.'],
 engine:'Downloading the analysis engine into your browser. The first time can take about a minute…',scan:'Scanning the recording from start to end…',advLocal:'On this page the analysis runs inside your browser; your file never leaves your computer. To use your own server, enter its address.',stageA:'A three-dimensional particle sculpture that changes with the recording',noGl:'3D (WebGL) is off in this browser.',sec:'s',ch:'channels',min:'min',
-names:{terminal:'Threshold of death (afterlife)',dream:'Dream (REM)',sleep:'Sleep (dreamless)',epilepsy:'Seizure-like',anesthesia:'Anaesthesia / coma',meditation:'Meditation',normal:'Awake brain',other:'Undecided',cardiac:'Death after a heart attack',tonic:'Epileptic seizure',dmt:'During DMT',touch:'During gentle touch',lucid:'Lucid dream',syncope:'Fainting and return',focal:'Epileptic crisis',panic:'During a panic attack',benzo:'Under a benzodiazepine',caffeine:'Under caffeine',lsd:'Under LSD',ketamine:'Under ketamine',wound:'With a small bleeding cut',burn:'During the pain of a burn',love:'In love',pleasure:'In pleasure'},
+names:{terminal:'Threshold of death (afterlife)',dream:'Dream (REM)',sleep:'Sleep (dreamless)',epilepsy:'Seizure-like',anesthesia:'Anaesthesia / coma',meditation:'Meditation',normal:'Awake brain',other:'Undecided',cardiac:'Death after a heart attack',tonic:'Epileptic seizure',dmt:'During DMT',touch:'During gentle touch',lucid:'Lucid dream',syncope:'Fainting and return',focal:'Epileptic crisis',panic:'During a panic attack',benzo:'Under a benzodiazepine',caffeine:'Under caffeine',lsd:'Under LSD',bleed:'Brain haemorrhage under LSD',ketamine:'Under ketamine',wound:'With a small bleeding cut',burn:'During the pain of a burn',love:'In love',pleasure:'In pleasure'},
 syn:'Synthetic example',normalized:'This file holds no true voltage, so readings based on amplitude are less reliable.',voice:['Beginning','Signal','Neurologist','Psychiatrist','Time','Language of the soul','AI','Last word'],big:'The files are larger than 10 GB in total.',hour:'h',small:'A research narrative. Not a diagnosis or proof of an afterlife.'
 }};
 const t=k=>T[state.lang][k];
@@ -364,6 +364,17 @@ const AURA={
 const NODES=Array.from({length:40},(_,k)=>{const y=1-2*(k+.5)/40,a=k*2.39996,q=Math.sqrt(1-y*y);return[q*Math.cos(a),y*.85,q*Math.sin(a)]});
 const FORMS={brain:{spin:1,size:1},halo:{spin:1},tunnel:{flow:1,spin:0},dunes:{wave:.15,spin:0},ocean:{wave:.13,spin:0},burst:{spin:1},lattice:{spin:1},lotus:{spin:1,tilt:.12},
   mobius:{spin:1,tilt:.2},spiral:{spin:1,tilt:.5},hourglass:{spin:1},network:{spin:1},sierpinski:{spin:1},fern:{spin:0},lorenz:{spin:1},helix:{spin:1},knot:{spin:1,tilt:.35},slit:{wave:.06,spin:0},heart:{spin:0},gates:{spin:0},rain:{spin:0},mandala:{spin:0},contact:{spin:0},shells:{spin:1,tilt:.2},dissolve:{spin:0,size:1},trace:{spin:0}};
+// No two recordings share a shape: the fingerprint of the signal twists, pleats and stretches the form,
+// and the loudness of the whole recording is drawn around it as one closed orbit.
+function own(name,q){
+  const flat=name==='dunes'||name==='ocean'||name==='slit',deep=name==='tunnel'||name==='gates';for(let k=0;k<3;k++)if(!(flat&&k===1)&&!(deep&&k===2))q[k]*=.88+.24*rnd(101+k);
+  if(flat)return;const m=3+Math.floor(rnd(104)*9),e=1+(.04+.1*rnd(105))*Math.sin(m*Math.atan2(q[1],q[0])+(2+5*rnd(106))*q[2]+TAU*rnd(107));q[0]*=e;q[1]*=e;
+  if(deep||name==='heart')return;const a=(rnd(108)-.5)*1.3*q[1],c=Math.cos(a),d=Math.sin(a),x=q[0];q[0]=x*c-q[2]*d;q[2]=x*d+q[2]*c;
+}
+function orbit(){
+  const E=G.env,l=E.length,u=R()*l,i=Math.floor(u),f=u%1,v=E[i]*(1-f)+E[(i+1)%l]*f,k=Math.floor(R()*3),r=1.72+(v-G.mean)*.75*(1-k*.3)+k*.055,a=u/l*TAU,w=1+Math.floor(rnd(109)*4),y=(.1+.3*rnd(110))*Math.sin(w*a+TAU*rnd(111))+(R()-.5)*.02,t=(rnd(112)-.5)*1.5,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  return[x,y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)];
+}
 // The scenery takes its relief from the recording: where the wave was strong it swells, where the wave died it closes.
 function sculpt(name,q){
   const E=G.env;if(!E)return;
@@ -384,7 +395,7 @@ function build(name){
       out.set([(x-.5)*3.6,.95-r*.115+clamp(v,-1.3,1.3)*.15*(.35+.65*Math.sin(x*Math.PI)),-r*.05],i*3)}
   }else{const z=FORMS[name].size||.8;for(let i=0;i<N;i++){
     let q;if(aura(i)&&AURA[name])q=AURA[name]();else{q=brainAt(i).map(v=>v*z);if(name==='dissolve'){const k=clamp(q[0]+.35,0,1)*R()*1.7;q=[q[0]+k,q[1]+k*(R()-.35),q[2]+k*(R()-.5)]}}
-    if(aura(i))sculpt(name,q);out.set(q,i*3)}}
+    if(aura(i)&&G.env){if(i*.61803%1<.14)q=orbit();else{own(name,q);sculpt(name,q)}}out.set(q,i*3)}}
   return out;
 }
 const glc=document.createElement('canvas'),gl=glc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
@@ -561,6 +572,24 @@ Object.assign(STAGE,{
   descent(c,W,H,q,k,n){const dir=n>5?-1:1;for(let j=0;j<46;j++){const u=(((j+dir*q*1.1)%46)+46)%46/46,r=760*Math.pow(1-u,1.6)+30,a=u*TAU*3.2,x=W/2+Math.cos(a)*r,y=H*.4+Math.sin(a)*r*.62;c.globalAlpha=.65*(1-u*.7);line(c,[[x,y],[W/2+Math.cos(a)*r*1.3,H*.4+Math.sin(a)*r*.8],[W/2+Math.cos(a+.36)*r*1.27,H*.4+Math.sin(a+.36)*r*.78],[W/2+Math.cos(a+.36)*r*.97,H*.4+Math.sin(a+.36)*r*.6],[x,y]],2.5)}},
   orbit(c,W,H,q,k,n){const p=(t,s)=>{const r=330+190*Math.cos(t*5/3);return[W/2+s*Math.cos(t)*r*1.25,H*.4+s*Math.sin(t)*r*.72]},T=q*.5+n*2.4,len=220;for(const s of[-1,1]){c.globalAlpha=.5;line(c,Array.from({length:len},(_,i)=>p(T-i*.045,s)),2.5);const[x,y]=p(T,s);c.globalAlpha=1;circle(c,x,y,15+3*Math.sin(q*2),true);c.globalAlpha=.4;circle(c,x,y,34+6*Math.sin(q*2))}const a=p(T,1),b=p(T,-1);c.globalAlpha=.3;line(c,[a,b],2)},
   bloom(c,W,H,q,k,n){for(let i=0;i<15;i++){const u=(q*.075+rnd(i+5))%1,x=W*(.04+.92*rnd(i+25)),y=H*(.06+.56*rnd(i+45)),o=Math.sin(u*Math.PI),r=(50+80*rnd(i+65))*o;c.globalAlpha=.62*o;for(let j=0;j<9;j++){const a=j*TAU/9+u*.8;c.lineWidth=2.5;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a-.35)*r,y+Math.sin(a-.35)*r,x+Math.cos(a)*r*1.35,y+Math.sin(a)*r*1.35);c.quadraticCurveTo(x+Math.cos(a+.35)*r,y+Math.sin(a+.35)*r,x,y);c.stroke()}circle(c,x,y,r*.16,true)}},
+  vessels(c,W,H,q,k,n){const x=W/2,y=H*.4,open=clamp((n+k-2.5)/3,0,1)*(n>6?1-k*.5:1),grow=clamp((n+k+1.5)/3,.4,1);
+    // shells of light around a transparent body, each edged with fine rays
+    for(let j=0;j<6;j++){const a=330+j*92+10*Math.sin(q*.5+j),b=250+j*64;c.globalAlpha=.4-.05*j;c.lineWidth=2;c.beginPath();c.ellipse(x,y+30,a,b,0,0,TAU);c.stroke();c.beginPath();for(let i=0;i<72;i++){const t=i*TAU/72+q*.03*(j%2?1:-1),r=1+.05*(1+Math.sin(i*TAU/6+q*.4));c.moveTo(x+Math.cos(t)*a,y+30+Math.sin(t)*b);c.lineTo(x+Math.cos(t)*a*r,y+30+Math.sin(t)*b*r)}c.stroke()}
+    // vessels: every branch is a small copy of the whole tree; light travels outwards
+    const paths=Array.from({length:7},()=>[]),lit=[];let dark=null;const go=(X,Y,a,l,d,id)=>{const X1=X+Math.cos(a)*l,Y1=Y+Math.sin(a)*l;paths[d].push([X,Y,X1,Y1,a]);const u=(q*.35-d*.17+8)%1;if((id+d)%3===0)lit.push([lerp(X,X1,u),lerp(Y,Y1,u),d]);if(d===3&&id===21)dark=[X1,Y1];if(d<6)for(const s of[-1,1])go(X1,Y1,a+s*(.36+.05*Math.sin(q*.4+d)),l*.77,d+1,id*2+(s>0?1:0))};
+    for(const s of[-1,1]){go(x+s*175,y-70,s>0?-.42:Math.PI+.42,135*grow,0,s>0?2:1);go(x+s*120,y+130,s>0?.5:Math.PI-.5,120*grow,0,s>0?4:3)}
+    paths.forEach((p,d)=>{c.globalAlpha=.75-.08*d;c.lineWidth=6-.75*d;c.beginPath();for(const[a,b,e,f,t]of p){c.moveTo(a,b);c.quadraticCurveTo((a+e)/2+Math.sin(t)*9,(b+f)/2-Math.cos(t)*9,e,f)}c.stroke()});c.globalAlpha=.9;for(const[a,b,d]of lit)circle(c,a,b,5-.5*d,true);
+    // the opened vessel: light spreads in golden-angle petals and settles
+    if(dark&&open>0){for(let i=0;i<150*open;i++){const a=i*2.39996+q*.04,r=13*Math.sqrt(i)*(.9+.1*Math.sin(q*.6+i));c.globalAlpha=.75*(1-i/190);circle(c,dark[0]+Math.cos(a)*r,dark[1]+Math.sin(a)*r,2+i*.035,true)}c.globalAlpha=.5*open;for(let i=1;i<4;i++)circle(c,...dark,i*58*open)}
+    if(n>3)for(let i=0;i<14;i++){const a=i*TAU/14+q*.03,g=clamp((n-4+k)*3-i*.12,0,1);if(g>0)eye(c,x+Math.cos(a)*700,y+30+Math.sin(a)*380,27,q+i,.85*g)}},
+  rosette(c,W,H,q,k,n){const x=W/2,y=H*.4,crack=clamp((n+k-3)/2,0,1),z=q*.055%1;
+    // a rose window without end: each ring is the next one, one step larger
+    for(let j=0;j<6;j++){const u=(j+z)/6,R=70*Math.pow(1.68,u*6),m=12,al=Math.sin(Math.PI*clamp(u,.02,.98));for(let i=0;i<m;i++){const t=i*TAU/m+(j%2)*TAU/24+q*.02,heavy=crack*(Math.cos(t)>0?1:0),s=R*.27,X=x+Math.cos(t)*R*1.2,Y=y+Math.sin(t)*R*.86+heavy*26*Math.sin(q*.35);c.globalAlpha=.62*al*(1-.6*heavy);c.lineWidth=2.4;circle(c,X,Y,s);
+        c.beginPath();for(let p=0;p<6;p++){const b=p*TAU/6+t+q*.1*(1-heavy);c.moveTo(X,Y);c.quadraticCurveTo(X+Math.cos(b-.5)*s*.8,Y+Math.sin(b-.5)*s*.8,X+Math.cos(b)*s,Y+Math.sin(b)*s);c.quadraticCurveTo(X+Math.cos(b+.5)*s*.8,Y+Math.sin(b+.5)*s*.8,X,Y)}c.stroke();
+        c.beginPath();c.moveTo(x+Math.cos(t)*R*.8,y+Math.sin(t)*R*.58);c.quadraticCurveTo(x+Math.cos(t+.2)*R*1.25,y+Math.sin(t+.2)*R*.9,x+Math.cos(t+TAU/m)*R*1.5,y+Math.sin(t+TAU/m)*R*1.08);c.stroke();if(s>34&&s<120)eye(c,X,Y,s*.5,q+i*1.3,al*(1-.6*heavy))}}
+    // tongues of flame rising around the window
+    for(let i=0;i<22;i++){const X=W*(.02+.96*i/21),h=(90+110*rnd(i+6))*(.8+.2*Math.sin(q*.8+i));c.globalAlpha=.42;c.lineWidth=2.5;for(const s of[1,.6]){c.beginPath();c.moveTo(X,H*.7);c.bezierCurveTo(X-46*s,H*.7-h*.4*s,X+30*s+12*Math.sin(q+i),H*.7-h*.6*s,X+10*Math.sin(q*.9+i),H*.7-h*s);c.bezierCurveTo(X+46*s,H*.7-h*.5*s,X+34*s,H*.7-h*.2*s,X,H*.7);c.stroke()}}
+    if(crack>0){const p=[[x+230,0]];for(let i=1;i<13;i++)p.push([x+230+(rnd(i+70)-.5)*150,H*.7*i/12]);const m=Math.ceil(p.length*crack);c.globalAlpha=.9;line(c,p.slice(0,m),4);c.globalAlpha=.5;for(let i=2;i<m;i+=2)line(c,[p[i],[p[i][0]+(rnd(i+90)-.3)*230,p[i][1]+60*rnd(i+95)]],2)}},
 });
 /* Liminal places: rooms on the way to elsewhere, lit and empty. The camera drifts on without arriving. */
 const quad=(c,pts,a)=>{c.globalAlpha=a;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()};
@@ -580,6 +609,51 @@ const LIMINAL=[
 ];
 for(const f of LIMINAL)STAGE[f.name]=f;
 FRACTAL.forEach(f=>{STAGE[f.name]=(c,W,H,q,k,n)=>f(c,W,H,q,clamp((n+k)/6,.55,1),rgb(c.strokeStyle))});
+/* The look of every film: a floating camera that never cuts, only blinks and dives; neon light,
+   split colours, trailing echoes, grain and giant titles. Light changes slowly: nothing strobes. */
+const sheet=(w,h)=>{const a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d')};
+const reel=sheet(960,540),tone=sheet(960,540),trail=sheet(960,540),grain=sheet(256,256),still=matchMedia('(prefers-reduced-motion: reduce)');
+{const d=grain.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}grain.putImageData(d,0,0)}
+const NEON=[['255,24,48','255,0,140','40,70,255'],['255,20,110','120,30,255','0,220,190'],['255,60,10','255,0,70','150,20,255'],['0,230,130','255,20,60','255,170,0'],['60,60,255','255,0,120','255,60,20'],['255,0,60','0,200,255','190,255,40'],['190,0,255','255,30,40','0,230,160']];
+const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
+const CAM={at:0,gap:16,key:''};
+function cinema(c,W,H,age,len,n,now){
+  const play=state.playing,move=still.matches?0:1,X=W/2,Y=H*.4,p=n+clamp(age/len,0,1),last=n>=scenes().length-1,turn=rnd(n+81)>.5?1:-1,before=rnd(n+80)>.5?1:-1;
+  if(play){CAM.gap+=(Math.min(200,now-CAM.at)-CAM.gap)*.05;CAM.at=now}
+  const dive=play&&!last?smooth((age-len+1.7)/1.7):0,rise=play&&n?1-smooth(age/2.1):0,hue=NEON[Math.floor(rnd(77)*NEON.length)];
+  // the camera drifts overhead, tips over, falls into the light and comes out on the other side
+  const roll=move*(.17*Math.sin(p*1.1+rnd(71)*TAU)+.05*Math.sin(G.time*.23)+turn*dive*1.25-before*rise*.95),cs=Math.cos(roll),sn=Math.sin(roll);
+  const px=X+move*26*Math.sin(G.time*.31),py=Y+move*16*Math.sin(G.time*.27+1);let z=1;
+  for(const[x,y]of[[0,0],[W,0],[0,H],[W,H]]){const a=x-px,b=y-py,u=a*cs+b*sn,v=b*cs-a*sn;z=Math.max(z,Math.abs(u)/X,v>0?v/(H-Y):-v/Y)}
+  z*=1+move*(.05+.04*Math.sin(p*2.3)+dive*dive*2.4+rise*rise*.9);
+  reel.globalCompositeOperation='copy';reel.setTransform(.5*z*cs,.5*z*sn,-.5*z*sn,.5*z*cs,px/2,py/2);reel.drawImage(film,-X,-Y,W,H);reel.setTransform(1,0,0,1,0,0);
+  // neon: three lamps wandering outside the frame, and a wash that stains the shadows
+  reel.globalCompositeOperation='screen';for(let i=0;i<3;i++){const a=G.time*(.09+.03*i)+rnd(i+90)*TAU+n*.7,x=480+Math.cos(a)*470,y=216+Math.sin(a*1.3)*250,r=430+60*Math.sin(G.time*.2+i),g=reel.createRadialGradient(x,y,0,x,y,r),v=[.5,.4,.32][i]*(.85+.15*G.amp);g.addColorStop(0,`rgba(${hue[i]},${v})`);g.addColorStop(.45,`rgba(${hue[i]},${v*.36})`);g.addColorStop(1,`rgba(${hue[i]},0)`);reel.fillStyle=g;reel.fillRect(0,0,960,540)}
+  reel.globalCompositeOperation='overlay';reel.globalAlpha=.5;reel.fillStyle=`rgb(${hue[Math.floor(n/3)%3]})`;reel.fillRect(0,0,960,540);reel.globalAlpha=1;
+  // echoes: the last moments keep receding into a tunnel behind the present
+  if(play&&move){const key=state.res?.created_at+'|'+G.seed;if(CAM.key!==key){CAM.key=key;trail.globalCompositeOperation='source-over';trail.fillStyle='#000';trail.fillRect(0,0,960,540)}
+    const f=Math.pow(.955,CAM.gap/16);reel.globalCompositeOperation='lighten';reel.globalAlpha=.5+.25*dive;reel.drawImage(trail.canvas,0,0);reel.globalAlpha=1;
+    trail.globalCompositeOperation='copy';trail.globalAlpha=1;const e=1.022+.03*dive;trail.setTransform(e,.006*turn,-.006*turn,e,480*(1-e),216*(1-e));trail.drawImage(reel.canvas,0,0);trail.setTransform(1,0,0,1,0,0);trail.globalCompositeOperation='source-over';trail.globalAlpha=1-f*.93;trail.fillStyle='#000';trail.fillRect(0,0,960,540);trail.globalAlpha=1}
+  // the tunnel of light between two chapters
+  const gate=Math.max(dive,rise*.8);if(gate>.02&&move){reel.globalCompositeOperation='screen';for(let i=0;i<9;i++){const u=(i/9+G.time*.35)%1,r=20+760*u*u;reel.globalAlpha=gate*.55*Math.sin(u*Math.PI);reel.strokeStyle=`rgb(${hue[i%3]})`;reel.lineWidth=5+30*u;reel.beginPath();reel.ellipse(480,216,r,r*.8,0,0,TAU);reel.stroke()}const g=reel.createRadialGradient(480,216,0,480,216,330);g.addColorStop(0,'rgba(255,236,214,.75)');g.addColorStop(1,'rgba(255,236,214,0)');reel.globalAlpha=gate*.6;reel.fillStyle=g;reel.fillRect(0,0,960,540);reel.globalAlpha=1}
+  reel.globalCompositeOperation='source-over';c.globalAlpha=1;c.imageSmoothingQuality='high';
+  // the lens splits colours, more so in the fall; slow devices skip it
+  if(CAM.gap<48){const o=3+5*G.amp+26*dive+14*rise;c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,W,H);c.globalCompositeOperation='lighter';
+    for(const[i,col]of['#f00','#0f0','#00f'].entries()){tone.globalCompositeOperation='copy';tone.drawImage(reel.canvas,0,0);tone.globalCompositeOperation='multiply';tone.fillStyle=col;tone.fillRect(0,0,960,540);const q=(i-1)*o;c.drawImage(tone.canvas,-Math.abs(q)+q,-Math.abs(q)*.56,W+2*Math.abs(q),H+1.12*Math.abs(q))}
+    c.globalCompositeOperation='source-over'}
+  else c.drawImage(reel.canvas,0,0,W,H);
+  const t=play?Math.floor(now/85):0;c.globalCompositeOperation='overlay';c.globalAlpha=.13;c.fillStyle=CAM.film||=c.createPattern(grain.canvas,'repeat');c.save();const gx=(t*97)%256,gy=(t*61)%256;c.translate(-gx,-gy);c.fillRect(0,0,W+256,H+256);c.restore();c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  const g=c.createRadialGradient(X,Y,H*.34,X,Y,W*.62);g.addColorStop(0,'rgba(8,2,8,0)');g.addColorStop(1,'rgba(8,2,8,.86)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // one slow blink instead of a cut
+  const lid=play?Math.min(last?1:smooth((len-age)/.6),smooth(age/.9)):1;if(lid<1){c.fillStyle='#050205';for(const j of[0,1,2]){c.globalAlpha=[.45,.6,1][j];const ry=Math.max(0,lid*H*1.05-(2-j)*46);c.beginPath();c.rect(0,0,W,H);c.ellipse(X,H*.45,W*.8,ry,0,0,TAU);c.fill('evenodd')}c.globalAlpha=1}
+}
+// the title of a chapter fills the screen, breathes once and dissolves
+function marquee(c,W,H,age,text,n){
+  if(!state.playing)return;const a=smooth((age-.5)/.8)*(1-smooth((age-2.7)/1));if(a<=0)return;
+  const words=text.toLocaleUpperCase(state.lang==='en'?'en':'tr').split(/\s+/),rows=[];for(const w of words){const l=rows[rows.length-1];if(l&&(l+' '+w).length<=11)rows[rows.length-1]=l+' '+w;else rows.push(w)}
+  const hue=NEON[Math.floor(rnd(77)*NEON.length)],face='"Alegreya Sans","Segoe UI",sans-serif',size=rows.map(r=>{c.font=`700 200px ${face}`;return Math.min(330,200*(W*.86)/c.measureText(r).width)});
+  const fit=Math.min(1,600/size.reduce((x,y)=>x+y*1.02,0)),grow=1+.05*smooth(age/4);c.save();c.textAlign='center';c.textBaseline='alphabetic';c.translate(W/2,H*.36);c.scale(grow,grow);let y=-size.reduce((x,v)=>x+v*fit*1.02,0)/2;
+  rows.forEach((r,i)=>{const z=size[i]*fit;y+=z*.86;c.font=`700 ${z}px ${face}`;c.globalCompositeOperation='screen';for(const[k,d]of[[0,-7],[2,7]]){c.globalAlpha=a*.8;c.fillStyle=`rgb(${hue[k]})`;c.fillText(r,d*(1+2*(1-a)),y)}c.globalCompositeOperation='source-over';c.globalAlpha=a*.92;c.fillStyle='#fff6ea';c.fillText(r,0,y);y+=z*.16});c.restore();c.globalAlpha=1}
 function drawFilm(now){
   const W=1920,H=1080,look=LOOK[state.res?lookOf(state.res):'idle'],style=state.res?.story?.style,veil=style?TINTS[style.tint%9]:look[1],n=state.scene,sc=scenes()[n],c=fx,cx=W/2,cy=H*.4;
   const age=state.playing?(now-state.sceneAt)/1000:3,len=sc?secs(sc):8,k=clamp(age/len,0,1),e=k*k*(3-2*k);
@@ -607,8 +681,10 @@ function drawFilm(now){
     c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(glc,0,0,W,H);
   }
   G.glow=lit;G.spin=spin;G.tilt=tilt;G.c2=c2;if(sc)spark(c,W,H,age,k,n,sc,keyOf(state.res));
+  if(sc)cinema(c,W,H,age,len,n,now);
   g=c.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(18,13,18,0)');g.addColorStop(.5,'rgba(18,13,18,.8)');g.addColorStop(1,'#120d12');c.fillStyle=g;c.fillRect(0,H*.5,W,H*.5);
   if(!sc)return;
+  marquee(c,W,H,age,L(sc,'title'),n);
   const fade=state.playing?clamp(age/1.2,0,1)*clamp((len-age)/.8,0,1):1;
   c.globalAlpha=fade;c.textAlign='left';c.fillStyle=FIRE;c.font='58px Marcellus, Georgia, serif';c.fillText(L(sc,'title'),105,735+(1-fade)*14);
   c.fillStyle='#f7eedc';c.font='500 40px "Alegreya Sans", "Segoe UI", sans-serif';
@@ -631,6 +707,8 @@ function startSound(){
   f.type='lowpass';f.frequency.value=900;out.gain.value=0;out.gain.linearRampToValueAtTime(1,x.currentTime+1.5);spk.gain.value=muted?0:1;
   lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.2;
   const minor=['terminal','epilepsy','anesthesia'].includes(keyOf(state.res)),osc=[1,minor?1.2:1.25,1.5,2,3.01].map((r,i)=>{const o=x.createOscillator(),q=x.createGain();o.type=i<2?'triangle':'sine';o.frequency.value=root*r;o.detune.value=(rnd(20+i)-.5)*14;q.gain.value=[.3,.24,.26,.2,.12][i];o.connect(q).connect(f);o.start();return o});
+  // a low hum under everything that swells and sinks like breath
+  const hum=x.createGain(),low=x.createBiquadFilter(),lfo=x.createOscillator(),dep=x.createGain();low.type='lowpass';low.frequency.value=260;low.Q.value=5;hum.gain.value=.3;lfo.frequency.value=.11+.08*rnd(64);dep.gain.value=.14;lfo.connect(dep).connect(hum.gain);lfo.start();for(const r of[.5,.503,.749]){const o=x.createOscillator();o.type='sawtooth';o.frequency.value=root*r;o.connect(low);o.start()}low.connect(hum).connect(out);
   f.connect(out);out.connect(lim);lim.connect(tap);lim.connect(spk).connect(x.destination);
   audio={x,out,f,tap,spk,osc,root,scale:SCALES[Math.floor(rnd(61)*SCALES.length)],beat:.34+.5*rnd(62)+.9/hz,next:x.currentTime+1,i:0};
 }

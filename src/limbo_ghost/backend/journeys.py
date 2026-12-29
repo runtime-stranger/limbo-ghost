@@ -10,13 +10,13 @@ established and what is speculation, and never claims to measure an afterlife.
 
 from __future__ import annotations
 
-import math
 import zlib
 from collections.abc import Sequence
 from typing import Any, TypeVar
 
 import numpy as np
 
+from limbo_ghost.backend import findings
 from limbo_ghost.backend.portrait import stamp
 from limbo_ghost.backend.situations import MORE
 
@@ -42,176 +42,10 @@ def shuffled(seed: int, slot: str, options: Sequence[T]) -> list[T]:
     return [options[i] for i in order]
 
 
-# ------------------------------------------------------ measured comparisons
-
-_NOTES: tuple[Pair, ...] = (
-    ("la", "A"), ("si bemol", "B flat"), ("si", "B"), ("do", "C"), ("do diyez", "C sharp"),
-    ("re", "D"), ("mi bemol", "E flat"), ("mi", "E"), ("fa", "F"), ("fa diyez", "F sharp"),
-    ("sol", "G"), ("sol diyez", "G sharp"),
-)
-
-
-def _number(v: float, lang: str) -> str:
-    text = f"{v:,.0f}"
-    return text.replace(",", ".") if lang == "tr" else text
-
-
-def comparisons(p: dict[str, Any], lzc: float) -> list[Pair]:
-    """Turn this recording's own measurements into pictures. Every line is arithmetic."""
-    f, r = p["features"], float(p["rate"])
-    uv, gap = max(float(f["rms_uv"]), 0.0), round(abs(p["peak_s"] - p["calm_s"]))
-    slow, fast = 100 * p["slow"], 100 * float(f["beta"] + f["gamma"])
-    out: list[Pair] = [
-        (f"En parlak an ile en sessiz an arasında {gap} saniye var; bu kaydın bütün hikâyesi o aralıkta geriliyor.",
-         f"{gap} seconds lie between the brightest and the quietest moment; the whole story is strung between them."),
-        (f"Sinyalin yeni şey söyleme oranı yüzde {100 * lzc:.0f}; geri kalanı kendini tekrarlayan bir nakarat.",
-         f"The signal says something new {100 * lzc:.0f} percent of the time; the rest is a refrain."),
-        (f"Yüz birim enerjinin {slow:.0f} birimi yavaş, {fast:.0f} birimi hızlı dalgalarda; bu oran bu kaydın parmak izi.",
-         f"Of a hundred units of energy, {slow:.0f} sit in slow waves and {fast:.0f} in fast ones: the mark of this recording."),
-        (f"Kaydın dönüm saniyesi {stamp(p['peak_s'])}. Orayı ileri geri sar; hikâye orada nefes alıyor.",
-         f"The hinge of this recording is {stamp(p['peak_s'])}. Rewind there; that is where the story breathes."),
-        (f"{stamp(p['calm_s'])} anında sinyal neredeyse fısıldıyor; sessizlik burada boşluk değil, bir ölçüm.",
-         f"At {stamp(p['calm_s'])} the signal almost whispers; silence here is a measurement, not a gap."),
-    ]
-    if uv >= 1:
-        times = 1.5e6 / uv
-        out.append((
-            f"Ortalama gerilim {uv:.0f} mikrovolt: bir kalem pilin yaklaşık {_number(round(times, -3), 'tr')} kat altında, yine de okunabiliyor.",
-            f"The average voltage is {uv:.0f} microvolts, some {_number(round(times, -3), 'en')} times below an AA battery, and still legible."))
-    if r >= 0.5:
-        laps = 299_792 / r / 40_075
-        note = _NOTES[round(12 * math.log2(r / 440)) % 12]
-        out += [
-            (f"Bu dalgayı kulağın duyacağı oktava taşısan yaklaşık “{note[0]}” notasını verirdi.",
-             f"Lifted into the octaves an ear can hear, this wave would sound close to the note {note[1]}."),
-            (f"Tek bir dalga tamamlanırken ışık Dünya’nın çevresini yaklaşık {laps:.1f} kez dolanır; beyin için bu bir göz kırpması bile değil.",
-             f"While one wave completes, light circles the Earth about {laps:.1f} times; for the brain it is less than a blink."),
-            (f"Dakikada 70 atan bir kalbin her vuruşuna bu kayıtta yaklaşık {r * 60 / 70:.0f} dalga düşerdi.",
-             f"For a heart beating 70 times a minute, about {r * 60 / 70:.0f} of these waves would fit in each beat."),
-            (f"Bu tempoyla bir saatte yaklaşık {_number(round(r * 3600, -2), 'tr')} dalga geçer; sen yalnızca küçük bir kıyısına bakıyorsun.",
-             f"At this pace about {_number(round(r * 3600, -2), 'en')} waves pass in an hour; you are looking at a small stretch of shore."),
-        ]
-    return out
-
-
-# ----------------------------------------------------------- the lists of ten
-
-# Other openings for the readings whose first sentence does not depend on the state.
-READ_POOL: dict[int, tuple[Pair, ...]] = {
-    1: (("Orkestra şefi sahnede mi? Düzen sürdükçe içeride birinin dinliyor olması daha akla yatkındır.",
-         "Is the conductor still on stage? As long as order holds, a listener inside is more plausible."),
-        ("Deneyim bir alev gibidir: biçimi titrer ama yakıtı düzenli etkinliktir.",
-         "Experience is like a flame: its shape flickers, but ordered activity is its fuel."),
-        ("Bir evin dolu olduğunu ışığın yanmasından değil, ışıkların düzenli gezinmesinden anlarsın.",
-         "You can tell a house is lived in not by a light, but by lights that move with purpose.")),
-    2: (("Farkındalık tek bir odada oturmaz; odalar birbirini duydukça belirir.",
-         "Awareness does not sit in one room; it appears as the rooms hear each other."),
-        ("Bir cümleyi anlamak için harflerin aynı anda orada olması gerekir; bölgeler için de öyledir.",
-         "To grasp a sentence all its letters must be present at once; the same goes for regions."),
-        ("Pencere camı iki şeyden yapılır: bölgeler arası uyum ve sinyalin zenginliği.",
-         "This window has two panes: agreement between regions and the richness of the signal.")),
-    3: (("Sahnenin arkasında dekor değiştirenler vardır; perde kapalıyken de çalışırlar.",
-         "Stagehands change the scenery behind the curtain, and they work while it is closed."),
-        ("Adını kalabalıkta duyunca başını çeviren şey, sen fark etmeden önce işini bitirmiştir.",
-         "Whatever turns your head at your own name in a crowd has finished before you notice."),
-        ("Bilinçaltı sessiz değildir; yalnızca söz almadan konuşur.",
-         "The unconscious is not silent; it only speaks without asking for the floor.")),
-    5: (("Dinginlik, dalganın küçülmesi değil, bir sonrakinin nereye geleceğinin belli olmasıdır. Duygunun kendisi EEG’den okunamaz.",
-         "Calm is not a smaller wave but knowing where the next one will land. The feeling itself cannot be read from EEG."),
-        ("Bir göl durgunken bile kıpırdar; aranan şey kıpırtısızlık değil, telaşsızlıktır. EEG duyguyu doğrudan göstermez.",
-         "Even a still lake moves; what counts is the lack of hurry, not of motion. EEG does not show feeling directly."),
-        ("Ritim telaşsızsa beden de çoğu kez öyledir; ama yüzdeki huzuru hiçbir elektrot göremez.",
-         "Where the rhythm is unhurried, the body often is too; but no electrode sees peace on a face.")),
-    6: (("Beynin tek bir saati yoktur; saniyeyi dalgalar birlikte kurar, dalga değişince saniye de değişir.",
-         "The brain has no single clock; waves build the second together, and when they change it changes."),
-        ("Beklerken uzayan dakika ile sevinirken kaçan saat aynı takvimdendir; fark içerideki ritimdedir.",
-         "The minute that stretches and the hour that flees share one calendar; the difference is the rhythm inside."),
-        ("Zaman burada ölçülen değil, dokunan bir şeydir.",
-         "Here time is woven rather than measured.")),
-    7: (("Dünya kapıyı çalar; talamus kapıcısı bazen açar, bazen hiç duymamış gibi yapar.",
-         "The world knocks; the thalamus at the door sometimes opens and sometimes pretends not to hear."),
-        ("Kopuş bir yok oluş değildir: radyo kapanmaz, sesi kısılır.",
-         "Detachment is not disappearance: the radio is turned down, not off."),
-        ("Bir sualtı dalgıcı yüzeyi görür ama sesleri seçemez; bilinç de bazen böyle uzaklaşır.",
-         "A diver sees the surface but cannot make out the voices; consciousness can drift like that.")),
-    9: (("Bu kayıt, bir konser salonunu dışarıdan duvara kulak dayayarak dinlemektir.",
-         "This recording is like following a concert with one ear against the outer wall."),
-        ("Elektrotlar kabuğun sesini alır; hipokampusun fısıltısı çoğu kez yolda kaybolur.",
-         "Electrodes pick up the cortex; the whisper of the hippocampus is mostly lost on the way."),
-        ("Haritanın boş yerleri boş arazi değildir, henüz ölçülmemiş arazidir.",
-         "The blank parts of a map are not empty land, only land not yet measured.")),
-}
-
-# A little-known fact for each medical finding.
-MED_POOL: dict[int, tuple[Pair, ...]] = {
-    1: (("İlk insan EEG’sini 1924’te Hans Berger kaydetti; bir çizgiye inanılması yıllar aldı.",
-         "Hans Berger recorded the first human EEG in 1924; it took years for the line to be believed."),
-        ("EEG’nin gücü zamandadır: görüntülemenin saniyede gördüğünü o milisaniyede görür.",
-         "EEG is strong in time: what imaging sees in seconds, it sees in milliseconds."),
-        ("Kanal sayısı arttıkça ses yükselmez, yalnızca yönü daha iyi seçilir.",
-         "More channels do not make the voice louder; they only tell its direction better.")),
-    2: (("Kafatası bir perde gibidir: kabuktaki gerilimin yalnızca küçük bir bölümü saçlı deriye ulaşır.",
-         "The skull is like a curtain: only a small part of the cortical voltage reaches the scalp."),
-        ("Bu gerilimi üreten şey tek hücreler değil, aynı yöne bakan piramidal hücre kalabalığıdır.",
-         "Single cells do not make this voltage; crowds of pyramidal cells facing the same way do."),
-        ("Terli bir alın bile bu sayıyı oynatabilir; gerilim hep bağlamıyla okunur.",
-         "Even a sweaty forehead can shift this number; voltage is always read in context.")),
-    3: (("Alfa, gözler kapanınca arka kafada güçlenir; Berger’in gördüğü ilk ritim de buydu.",
-         "Alpha strengthens at the back of the head when the eyes close; it was the first rhythm Berger saw."),
-        ("Hareket etmeyi düşünmek bile, eli yöneten bölgedeki mü ritmini zayıflatabilir.",
-         "Merely imagining a movement can weaken the mu rhythm over the region that guides the hand."),
-        ("Alfa tepesi yaşla birlikte çoğu kez biraz yavaşlar; bu tek başına hastalık değildir.",
-         "The alpha peak often slows a little with age; that alone is not an illness.")),
-    4: (("Teta, hatırlarken ve yön bulurken de yükselebilir; yavaş olması her zaman uyku demek değildir.",
-         "Theta can also rise while remembering and finding the way; slow does not always mean sleep."),
-        ("Bebeklerde yavaş dalgalar uyanıkken de olağandır; aynı çizgi yaşa göre başka okunur.",
-         "Slow waves are ordinary in awake babies; the same line reads differently by age."),
-        ("Göz kırpma, delta gibi görünen büyük bir salınım bırakır; uzman önce onu ayıklar.",
-         "A blink leaves a large swing that looks like delta; an expert sorts it out first.")),
-    5: (("Bu eğim ritimlerin altındaki zemindir; uyanıklık arttıkça çoğu kez yatıklaşır.",
-         "This slope is the ground beneath the rhythms; it usually flattens with wakefulness."),
-        ("1/f düzeni yalnızca beyinde değil, nehir akışlarında ve müzikte de bulunur.",
-         "The 1/f pattern appears not only in brains, but in river flows and music too."),
-        ("Bazı araştırmacılar bu eğimi, uyarma ile frenleme dengesinin bir gölgesi sayar.",
-         "Some researchers treat this slope as a shadow of the balance between excitation and inhibition.")),
-    6: (("Sıfır çizgisi ile sessiz beyin aynı şey değildir: gerçek sessizlikte bile cihazın hışırtısı kalır.",
-         "A zero line and a silent brain differ: even true silence leaves the hiss of the device."),
-        ("Klinikte sessizlik kararı tek bir kayda değil, süreye, ısıya ve ilaçlara bakılarak verilir.",
-         "Clinicians never judge silence from one trace; duration, temperature and drugs all count."),
-        ("Prematüre bebeklerin EEG’sinde aralıklı sessizlikler gelişimin olağan parçası olabilir.",
-         "In premature babies, intermittent silences can be an ordinary part of development.")),
-    7: (("Beyin, bedenin yaklaşık ellide biri ağırlığındadır ama oksijenin yaklaşık beşte birini kullanır.",
-         "The brain is about a fiftieth of the body's weight but uses about a fifth of its oxygen."),
-        ("Ani dolaşım durmasında EEG çoğu araştırmada otuz saniyeden kısa sürede kaybolur.",
-         "After abrupt circulatory arrest, most studies see the EEG vanish in under thirty seconds."),
-        ("Kalp ile beyin arasındaki hat çift yönlüdür: her atış da kabukta küçük bir iz bırakır.",
-         "The line between heart and brain runs both ways: each beat leaves a small trace in the cortex.")),
-    8: (("İğcikler talamusta doğar ve öğrenilenlerin yerleşmesiyle ilişkilendirilir.",
-         "Spindles are born in the thalamus and are linked with learning settling in."),
-        ("İğcik düzeni kişiden kişiye değişir ama aynı kişide geceler boyunca şaşırtıcı ölçüde benzer kalır.",
-         "Spindle patterns vary between people yet stay strikingly similar in one person night after night."),
-        ("Adını iplik eğirme iğinden alır: ortası kalın, uçları ince bir dalga demeti.",
-         "The name comes from the spinner's tool: a bundle of waves thick in the middle and thin at the ends.")),
-    9: (("Saniyede üç kez yinelenen diken-dalga, çocukluk çağı absans nöbetlerinin klasik izidir.",
-         "Spike-and-wave three times a second is the classic trace of childhood absence seizures."),
-        ("Nöbetler arasında çekilen bir EEG tamamen olağan çıkabilir; bu yüzden tek kayıt yetmez.",
-         "An EEG between seizures can look entirely ordinary, so one recording is not enough."),
-        ("Diş fırçalamak bile EEG’de düzenli bir fırtına çizebilir.",
-         "Even brushing teeth can draw a regular storm on an EEG.")),
-    10: (("İki uzman aynı kayda bakıp farklı cümle kurabilir; güven yüzdesi bu payı saklamaz.",
-          "Two experts can read one recording differently; the percentage does not hide that margin."),
-         ("Bu sayı doğruluk değil, kurala benzerliktir.",
-          "This number is resemblance to a rule, not truth."),
-         ("En iyi ikinci görüş, aynı kişinin başka bir gün alınmış kaydıdır.",
-          "The best second opinion is a recording of the same person on another day.")),
-}
-
-
 # ------------------------------------------------- the quantum list of ten
 
 # title, how settled the physics is, shape in the 3D scene, three openings
-_KNOWN: Pair = ("Fizikte yerleşik; bilinçle bağı gösterilmedi.",
-                "Established physics; no link to consciousness has been shown.")
+_KNOWN: Pair = ("", "")  # established physics needs no warning of its own
 _OPEN: Pair = ("Tartışmalı kuram; kanıtlanmadı.", "A disputed theory, not proven.")
 _IDEA: Pair = ("Yalnızca bir yorum; sınanamadı.", "An interpretation only, not testable so far.")
 QUANTUM: tuple[tuple[Pair, Pair, str, tuple[Pair, Pair, Pair]], ...] = (
@@ -278,7 +112,7 @@ QUANTUM: tuple[tuple[Pair, Pair, str, tuple[Pair, Pair, Pair]], ...] = (
        "Memories do not fly away, they turn to heat. That is not a consolation but a measured result of physics."),
       ("Sönen her düzen odayı ölçülemeyecek kadar az ısıtır; vedanın fizikteki karşılığı budur.",
        "Every order that fades warms the room by an amount too small to measure; that is farewell in physics."))),
-    (("Genel kuantum yorumu", "Overall quantum view"), _IDEA, "mandala",
+    (("Genel kuantum yorumu", "Overall quantum view"), _KNOWN, "mandala",
      (("Kuantum fiziği ölümden sonrasını ne kanıtlar ne çürütür; yalnızca “imkânsız” ve “kesin” demeden önce durmayı öğretir.",
        "Quantum physics neither proves nor disproves an afterlife; it only teaches us to pause before saying impossible or certain."),
       ("Skor, bu kaydın dokuz kavrama benzerliğinin ortalamasıdır. Bir ihtimal hesabı değildir.",
@@ -290,7 +124,8 @@ QUANTUM: tuple[tuple[Pair, Pair, str, tuple[Pair, Pair, Pair]], ...] = (
 
 def quantum_readings(
     seed: int, seal: dict[str, Any], plv: float, lzc: float, ent: float, collapse: float,
-    changes: int,
+    changes: int, deep: dict[str, Any] | None = None,
+    runner: tuple[Pair, float] | None = None,
 ) -> list[dict[str, Any]]:
     """Ten thought experiments, scored by how much this signal resembles each idea."""
     f = seal["features"]
@@ -334,10 +169,16 @@ def quantum_readings(
     out = []
     for i, ((title, basis, form, texts), (score, own)) in enumerate(zip(QUANTUM, rows, strict=True), 1):
         text = pick(seed, f"q{i}", texts)
+        own = (findings.quantum(deep, i, runner) if deep else None) or own
+        if i == 10:
+            order = sorted(range(9), key=lambda k: rows[k][0])
+            hi, lo = QUANTUM[order[-1]][0], QUANTUM[order[0]][0]
+            own = (f"Dokuz fikir içinde bu sinyale en yakını “{hi[0]}”, en uzağı “{lo[0]}”.",
+                   f"Of the nine ideas, “{hi[1]}” lies closest to this signal and “{lo[1]}” farthest.")
         out.append({
             "id": i, "form": form, "score": round(float(np.clip(score, 0.02, 0.95)), 3),
             "title_tr": title[0], "title_en": title[1],
-            "text_tr": f"{text[0]} {own[0]} {basis[0]}", "text_en": f"{text[1]} {own[1]} {basis[1]}",
+            "text_tr": f"{text[0]} {own[0]} {basis[0]}".strip(), "text_en": f"{text[1]} {own[1]} {basis[1]}".strip(),
         })
     return out
 
@@ -565,7 +406,7 @@ def plan(scenario: str, context: str | None, seed: int, native: World) -> World:
 
 
 # Films in which a being appears: 2 = through the whole middle, 1 = at the threshold only.
-_VISIONS = {"dmt", "lsd", "ketamine", "lucid"}
+_VISIONS = {"dmt", "lsd", "ketamine", "lucid", "bleed"}
 _DISTRESS = {"tonic", "focal", "panic", "wound", "burn", "syncope"}
 
 
