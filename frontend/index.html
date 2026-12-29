@@ -63,7 +63,7 @@ main{position:relative;margin-top:-52px;padding-bottom:60px}
 .notice{max-width:none;padding:13px 24px;font-size:17px;border-radius:16px;margin-bottom:16px}
 .panel{padding:24px} .panel h2{font-size:29px;display:flex;gap:12px;align-items:center;margin-bottom:16px} .panel h2 b{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--glow);color:#1d1013;font-size:23px;font-weight:400}
 .panel h3+.soft{margin-top:6px;font-size:16.5px}
-.board{display:grid;grid-template-columns:minmax(0,3.3fr) minmax(0,7.4fr) minmax(0,5fr);gap:16px;align-items:start;scroll-margin-top:12px}
+.board{display:grid;grid-template-columns:minmax(0,3.3fr) minmax(0,7.4fr) minmax(0,5fr);gap:16px;scroll-margin-top:12px} #p2{display:flex;flex-direction:column} #p2 .mini{flex:1 0 350px;margin-top:14px} #p2 .mini canvas{position:absolute;inset:0}
 #results{margin-top:16px;display:grid;gap:16px} #results+.panel{margin-top:16px}
 .steps{list-style:none;counter-reset:s;padding:0;margin:0 0 18px;display:grid;gap:10px} .steps li{counter-increment:s;display:flex;gap:12px;line-height:1.4}
 .steps li::before{content:counter(s);flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;color:var(--hot);background:color-mix(in oklab,var(--hot) 18%,transparent)}
@@ -87,7 +87,7 @@ main{position:relative;margin-top:-52px;padding-bottom:60px}
 .note{margin-top:12px;padding:10px 14px;border-radius:12px;background:color-mix(in oklab,var(--hot) 16%,transparent)}
 .facts{margin:14px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px} .facts:empty{display:none} .facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .facts dt{color:var(--soft);font-size:15.5px;line-height:1.3} .facts dd{margin:0 0 2px;font:400 28px/1.1 Marcellus,Georgia,serif}
-.tens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:26px}
+.tens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px} #srcs p{padding:8px 4px} #srcs a{color:var(--hot);font-weight:500}
 .ten{list-style:none;padding:0;margin:14px 0 0}
 .ten li,.pick{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;width:100%;padding:12px 6px;border:0;border-top:1px solid var(--rule);border-radius:0;text-align:left}
 .ten .n{font:400 22px/1 Marcellus,Georgia,serif;color:var(--hot)} .ten .h{font-weight:700;line-height:1.25} .ten .val{font-size:15.5px;color:var(--soft);text-align:right;max-width:9em;overflow-wrap:anywhere}
@@ -120,7 +120,7 @@ dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:a
 @media(min-width:760px){.wrap{max-width:calc(min(1240px,92vw)/var(--z,1));padding-inline:0}.lead{padding-top:calc(var(--brain,46svh)/var(--z,1));text-align:center}.lead h1{font-size:46px;max-width:none}.lead p.soft{font-size:21px;max-width:44em;margin-inline:auto}.tag.wow{text-align:center;justify-self:center;max-width:44em}
   .panel{padding:24px}.dials{grid-template-columns:repeat(4,minmax(0,1fr))}.tens,.two{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{gap:16px}.facts dd{font-size:28px}dl.words{columns:2}}
 @media(min-width:1000px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr)}.voices .g{grid-template-columns:repeat(3,minmax(0,1fr))}.like div{grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.2em}dl.words{columns:3}
-  #p3{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 24px}#p3 h2{grid-column:1/-1}#filmBox{margin-top:0}.mini{height:470px}}
+  #p4{grid-column:1/-1}#p3{grid-column:1/-1}#filmBox{margin-top:0;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:repeat(4,auto) 1fr;gap:0 24px;align-items:start}#film{grid-row:1/-1;margin-top:0}#filmBox>:not(#film){grid-column:2}}
 .lead p.mean{color:color-mix(in oklab,var(--glow) 45%,var(--bone))}footer p{border-top:1px solid var(--rule);padding:20px 0 28px;max-width:none;text-align:center;color:var(--soft)}
 .lead p.soft[data-t=intro]{color:var(--bone)}
 .lead p.mean,.lead p.soft[data-t=intro]{font-weight:500;text-shadow:0 0 3px var(--night),0 0 10px var(--night),0 0 22px var(--night)}
@@ -163,6 +163,7 @@ dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:a
       <p id="status" role="status"></p>
       <div id="docs"></div>
       <p class="soft" data-t="tries"></p><div class="tries" id="samples"></div>
+      <details class="item" style="margin-top:18px"><summary data-t="srcT"></summary><div id="srcs"></div></details>
       <h3 data-t="arcT" style="margin-top:28px"></h3><p class="soft" data-t="arcS"></p>
       <div class="saved" id="saved"></div><button id="clearBtn" data-t="clear"></button>
     </section>
@@ -178,6 +179,10 @@ dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:a
         <p class="note" id="conflict" hidden></p>
         <dl class="facts" id="facts"></dl>
       </div>
+      <figure class="mini"><canvas id="mini" role="img"></canvas><figcaption class="big" id="miniT"></figcaption></figure>
+    </section>
+
+    <section class="panel" id="p4">
       <div class="tens">
         <div id="tibbi"><h3 data-t="anaT"></h3><p class="soft" data-t="anaS"></p><ol class="ten" id="items"></ol></div>
         <div id="tahmin"><h3 data-t="readT"></h3><p class="soft"><strong id="readN"></strong> <span data-t="readS"></span></p><div class="ten" id="reads"></div></div>
@@ -186,7 +191,6 @@ dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:a
 
     <section class="panel" id="p3">
       <h2><b>3</b><span data-t="p3"></span></h2>
-      <figure class="mini"><canvas id="mini" role="img"></canvas><figcaption class="big" id="miniT"></figcaption></figure>
       <div id="filmBox">
         <h3 data-t="filmT"></h3><p class="soft" data-t="filmS"></p>
         <canvas id="film" width="1920" height="1080" role="img"></canvas><p id="caption" aria-live="polite"></p>
@@ -199,13 +203,13 @@ dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:a
   <div id="results" hidden>
     <div class="two">
       <section class="panel">
-        <h3 data-t="traceT"></h3><p class="soft" data-t="traceS"></p>
+        <h3 data-t="traceT"></h3><p class="soft" id="traceS"></p>
         <svg id="trace" role="img"></svg><p class="soft" data-t="stripS" style="margin:14px 0 6px"></p><div id="strip"></div><div id="stripax" class="soft"></div><div id="stripkey"></div>
       </section>
       <section class="panel">
         <h3 data-t="likeT"></h3><p class="soft" id="likeS"></p>
         <div class="like" id="like"></div>
-        <label><span data-t="fix"></span><select id="catSelect"></select></label>
+        <label><span data-t="fix"></span><select id="catSelect"></select></label><p class="soft" id="fixN" role="status" style="margin-top:8px"></p>
       </section>
     </div>
     <section class="panel voices">
@@ -220,6 +224,7 @@ dl.words{columns:3;column-gap:44px;margin:16px 0 14px} .words div{break-inside:a
   </div>
   <section class="panel">
     <h3 data-t="wordsT"></h3><dl class="words" id="words"></dl>
+    <p class="item" style="padding:13px 4px;max-width:none"><a href="https://runtime-stranger.github.io/limbo-ghost/sunum.pdf" data-t="deck" style="color:var(--hot);font-weight:500"></a></p>
     <details class="item" id="adv"><summary><span data-t="adv"></span></summary>
       <div class="row"><label><span data-t="url"></span><input id="backendUrl" placeholder="http://localhost:8000" /></label><label><span data-t="key"></span><input id="apiKey" type="password" autocomplete="off" /></label></div>
       <p data-t="advN"></p></details>
@@ -251,7 +256,7 @@ fs:'Saniyedeki ölçüm sayısı (Hz)',tries:'Dosyan yok mu? Yapay bir örnekle 
 notice:'Araştırma ve eğitim amaçlıdır. Tıbbi tanı koymaz; bilinç yaşandığını ya da ölümden sonra yaşamı kanıtlamaz. Acil bir durumda 112’yi arayın.',
 p1:'EEG verisi yükle',p2:'Sonuç özeti',p3:'3D sahne ve film',s1:'EEG dosyanı seç ya da aşağıya sürükle.',s2:'“Analiz et” düğmesine bas.',s3:'10 maddelik tıbbi analizi ve 10 maddelik AI afterlife tahminini oku, filmini izle.',full3:'Tam ekran',wait:'Henüz analiz yok. Bir EEG dosyası yükle ya da yapay bir örnek seç; sonuç burada canlanacak.',likeT:'En çok neye benziyor?',likeW:['Zayıf benzerlik','Orta düzeyde benzerlik','Güçlü benzerlik'],likeS:'Yüzdeler sinyalin ders kitabındaki örüntülere benzerliğidir, gerçekleşme olasılığı değildir.',und:'Belirsiz kalan',fix:'Türü yanlış mı? Elle değiştir',auto:'Sinyalden otomatik tanı',
 conflict:(a,b)=>`Dosyanın adı “${a}” diyor, ama sinyal “${b}” örüntüsüne benziyor. Yorum sinyale göre yapıldı.`,
-traceT:'Kaydın kendisi',traceS:'Bulunan hali en iyi gösteren bölümden, ilk kanalın dalgası.',stripS:'Baştan sona bütün kayıt: her renk, o anda en çok benzeyen hal.',voicesT:'Üç bilge göz, aynı iz',v1:'Nörolog',v2:'Bilinç ve bilinçaltı psikiyatristi',v3:'Ruhun dili',
+traceT:'Kaydın kendisi',traceS:'Bulunan hali en iyi gösteren bölümden, ilk kanalın dalgası.',traceN:(n,m)=>` Altta aynı bölümden ${n>m?`sonraki ${m-1} kanal (toplam ${n})`:'diğer kanallar'}, kendi aralarında ortak ölçekle.`,fixOk:n=>`Yorum “${n}” türüne göre yenilendi. Benzerlik yüzdeleri sinyalden gelir, bu yüzden değişmez.`,fixNo:'Bu kayıtlı analizin dosyası artık açık değil. Türünü değiştirmek için dosyayı yeniden seçip analiz et.',deck:'Proje sunumunu aç (PDF)',srcT:'Gerçek EEG kaydı nereden bulunur?',srcs:[['PhysioNet, Sleep-EDF','https://physionet.org/content/sleep-edfx/1.0.0/','gece boyu uyku kayıtları. Adı “PSG.edf” ile biten dosyayı indir.'],['PhysioNet, CHB-MIT','https://physionet.org/content/chbmit/1.0.0/','nöbet kayıtları. Yanında “.seizures” dosyası bulunan EDF’lerde nöbet vardır.'],['PhysioNet, EEG Motor Movement/Imagery','https://physionet.org/content/eegmmidb/1.0.0/','uyanık gönüllülerin kayıtları.'],['OpenNeuro','https://openneuro.org/','araştırmacıların paylaştığı çok sayıda veri seti; arama kutusuna EEG yaz.']],srcN:'İndirdiğin dosyayı bu sayfaya bırakman yeterli. Kullanmadan önce veri setinin lisansını oku ve kaynağını belirt.',stripS:'Baştan sona bütün kayıt: her renk, o anda en çok benzeyen hal.',voicesT:'Üç bilge göz, aynı iz',v1:'Nörolog',v2:'Bilinç ve bilinçaltı psikiyatristi',v3:'Ruhun dili',
 voicesN:'Bu üç ses, yazılımın anlatım biçimidir; gerçek bir hekimin görüşü değildir. “Ruhun dili” bir ölçüm değil, anlam üzerine düşüncedir.',
 filmT:'Bilincin yolculuğu',filmS:'Kıvılcım adlı küçük ışık, bu kaydın içinde yolculuğa çıkar. Işık senin dalganla nefes alır; kamera, ses ve hikâye senin ölçümlerinle değişir.',mute:'Sesi kapat',unmute:'Sesi aç',play:'Filmi oynat',stop:'Durdur',rec:'Video olarak indir',recs:'Kaydı bitir',
 numT:'Dört sayıda durum',dial:[['Korunan sinyal yapısı','Beynin düzenli çalıştığına dair iz ne kadar güçlü? Bilincin ölçüsü değildir.'],['Örüntü benzerliği','Seçilen hale ne kadar benziyor?'],['Sönüm','Elektriksel etkinlik ne kadar azalmış? Yüksekse sinyal zayıf.'],['Bölgelerin uyumu','İki kanal birlikte mi salınıyor? Yüksekse aynı ritmi paylaşıyorlar.']],
@@ -272,7 +277,7 @@ fs:'Measurements per second (Hz)',tries:'No file? Try a synthetic example:',
 notice:'For research and education. Not a medical diagnosis, and no proof of conscious experience or life after death. In an emergency call your local emergency number.',
 p1:'Upload EEG data',p2:'Result summary',p3:'3D scene and film',s1:'Choose your EEG file or drag it below.',s2:'Press “Analyse”.',s3:'Read the 10-point medical analysis and the 10-point AI afterlife estimate, then watch your film.',full3:'Full screen',wait:'No analysis yet. Upload an EEG file or pick a synthetic example; the result will come alive here.',likeT:'What does it resemble most?',likeW:['Weak resemblance','Moderate resemblance','Strong resemblance'],likeS:'Percentages show resemblance to textbook patterns, not the probability of an event.',und:'Left undecided',fix:'Wrong type? Change it',auto:'Recognise from the signal',
 conflict:(a,b)=>`The file name says “${a}”, but the signal resembles “${b}”. The reading follows the signal.`,
-traceT:'The recording itself',traceS:'The wave of the first channel, from the part that shows the state best.',stripS:'The whole recording from start to end: each colour is the state it resembles most.',voicesT:'Three wise eyes, one trace',v1:'Neurologist',v2:'Psychiatrist of consciousness and the unconscious',v3:'The language of the soul',
+traceT:'The recording itself',traceS:'The wave of the first channel, from the part that shows the state best.',traceN:(n,m)=>` Below it, from the same part, ${n>m?`the next ${m-1} channels (of ${n})`:'the other channels'}, sharing one scale.`,fixOk:n=>`The reading now follows “${n}”. The resemblance percentages come from the signal, so they stay the same.`,fixNo:'The file of this saved analysis is no longer open. To change its type, choose the file again and analyse it.',deck:'Open the project presentation (PDF, Turkish)',srcT:'Where can I find real EEG recordings?',srcs:[['PhysioNet, Sleep-EDF','https://physionet.org/content/sleep-edfx/1.0.0/','whole-night sleep recordings. Download a file whose name ends in “PSG.edf”.'],['PhysioNet, CHB-MIT','https://physionet.org/content/chbmit/1.0.0/','seizure recordings. EDF files with a “.seizures” file beside them contain a seizure.'],['PhysioNet, EEG Motor Movement/Imagery','https://physionet.org/content/eegmmidb/1.0.0/','recordings of volunteers who are awake.'],['OpenNeuro','https://openneuro.org/','many data sets shared by researchers; type EEG in the search box.']],srcN:'Drop the downloaded file on this page. Read the licence of the data set before you use it, and cite the source.',stripS:'The whole recording from start to end: each colour is the state it resembles most.',voicesT:'Three wise eyes, one trace',v1:'Neurologist',v2:'Psychiatrist of consciousness and the unconscious',v3:'The language of the soul',
 voicesN:'These three voices are this software’s way of narrating, not the opinion of a real physician. “The language of the soul” reflects on meaning; it measures nothing.',
 filmT:'The journey of consciousness',filmS:'A small light called the Spark travels through this recording. It breathes with your wave; camera, sound and story change with your measurements.',mute:'Mute sound',unmute:'Sound on',play:'Play film',stop:'Stop',rec:'Download as video',recs:'Finish recording',
 numT:'The state in four numbers',dial:[['Preserved signal structure','How strong is the trace of organised activity? Not a measure of consciousness.'],['Pattern resemblance','How closely does it match the chosen state?'],['Fading','How far has electrical activity dropped? High means a weak signal.'],['Regions in step','Do two channels swing together? High means they share a rhythm.']],
@@ -603,7 +608,7 @@ function paint(){
   $('likeS').textContent=(sc.scores?t('likeW')[c>=.6?2:c>=.42?1:0]+'. ':'')+t('likeS');
   $('like').innerHTML=sc.scores?SCEN.map(k=>[k,s[k]||0]).sort((a,b)=>b[1]-a[1]).concat([['other',left]]).map(([k,v])=>`<div class="${k===key?'on':''}" style="--c:${DOT[k]}"><span>${esc(k==='other'?t('und'):names[k])}</span><b><i style="width:${v*100}%"></i></b><span>${pct(v)}</span></div>`).join(''):'';
   $('catSelect').innerHTML=`<option value="auto">${esc(t('auto'))}</option>`+[...SCEN,'other'].map(k=>`<option value="${k}">${esc(names[k])}</option>`).join('');
-  $('catSelect').value=r.category?.source==='manual'?key:'auto';$('catSelect').disabled=!state.queue?.some(g=>g.name===r.fileRef);
+  const byHand=r.category?.source==='manual',can=!!sampleOf(r)||!!state.queue?.some(g=>g.name===r.fileRef);$('catSelect').value=byHand?key:'auto';$('catSelect').disabled=!can;$('fixN').textContent=can?byHand?t('fixOk')(names[key]):'':t('fixNo');
   trace();
   const tl=sc.timeline||[];$('strip').hidden=!tl.length;
   const runs=[];for(const x of tl){const q=runs[runs.length-1];if(q&&q.key===x.key)q.end=x.end;else runs.push({t:q?q.end:x.t,end:x.end,key:x.key})}
@@ -622,10 +627,16 @@ function paint(){
 }
 function trace(){
   const s=state.res?.preview_channel||[],el=$('trace');el.style.display=s.length?'':'none';if(!s.length)return;
-  const W=el.clientWidth||800,H=230,m=s.reduce((a,b)=>a+b,0)/s.length,a=Math.max(...s.map(v=>Math.abs(v-m)))||1,k=(H/2-26)/a;
+  const W=el.clientWidth||800,H=230,ot=state.res.preview_others||[],nm=state.res.channel_names||[],RH=62,m=s.reduce((a,b)=>a+b,0)/s.length,a=Math.max(...s.map(v=>Math.abs(v-m)))||1,k=(H/2-26)/a;
   const d=s.map((v,i)=>`${i?'L':'M'}${(i/(s.length-1)*W).toFixed(1)} ${(H/2-14-(v-m)*k).toFixed(1)}`).join(''),dur=state.res.duration_s,from=state.res.window?.start_s||0,n=W<500?3:6;
   let ax='';for(let i=0;i<=n;i++){const x=i/n*W;ax+=`<line x1="${x}" x2="${x}" y1="0" y2="${H-26}" stroke="var(--rule)"/><text x="${x}" y="${H-6}" fill="var(--soft)" font-size="15" text-anchor="${i===0?'start':i===n?'end':'middle'}">${esc(from+dur>120?new Date((from+dur*i/n)*1e3).toISOString().slice(11,19):Math.round(dur*i/n)+' '+t('sec'))}</text>`}
-  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=ax+`<path d="${d}" fill="none" stroke="var(--hot)" stroke-width="1.4" stroke-linejoin="round"/>`;
+  // the other channels: smaller rows on the same time axis, all with one voltage scale
+  const flat=ot.map(q=>{const c=q.reduce((x,y)=>x+y,0)/q.length;return q.map(v=>v-c)}),top=flat.reduce((x,q)=>q.reduce((y,v)=>Math.max(y,Math.abs(v)),x),0)||1,all=H+ot.length*RH;
+  const name=(i,y)=>`<text x="2" y="${y}" fill="var(--soft)" font-size="14">${esc(nm[i]||i+1)}</text>`;
+  const rows=flat.map((q,i)=>{const y=H+i*RH;let g='';for(let j=0;j<=n;j++)g+=`<line x1="${j/n*W}" x2="${j/n*W}" y1="${y+4}" y2="${y+RH}" stroke="var(--rule)"/>`;
+    return g+`<path d="${q.map((v,j)=>`${j?'L':'M'}${(j/(q.length-1)*W).toFixed(1)} ${(y+38-v/top*22).toFixed(1)}`).join('')}" fill="none" stroke="var(--hot)" stroke-width="1.1" stroke-linejoin="round"/>`+name(i+1,y+15)}).join('');
+  $('traceS').textContent=t('traceS')+(ot.length?t('traceN')(state.res.n_channels,ot.length+1):'');
+  el.style.height=all+'px';el.setAttribute('viewBox',`0 0 ${W} ${all}`);el.innerHTML=ax+`<path d="${d}" fill="none" stroke="var(--hot)" stroke-width="1.4" stroke-linejoin="round"/>`+(ot.length?name(0,14):'')+rows;
 }
 const loadArc=()=>{try{const v=JSON.parse(store.get('lg_archive')||'[]');return Array.isArray(v)?v:[]}catch{return[]}};
 function save(res){const a=loadArc();a.unshift({savedAt:new Date().toISOString(),name:res.title||res.filename,result:res});if(!store.set('lg_archive',JSON.stringify(a.slice(0,30))))say(t('full'),true);archive()}
@@ -698,7 +709,9 @@ function analyze(category='auto'){
     say([first?t('done'):docs.length?t('docDone'):'',bad.length?t('someBad')(bad.join(' ')):''].filter(Boolean).join(' '),bad.length>0);
   });
 }
-const sample=k=>busy(async()=>{const r=inBrowser()?await engine({type:'sample',scenario:k}):await call('/api/demo/'+k);r.synthetic=true;say(t('done'));show(r);save(r)});
+const sample=(k,category='auto')=>busy(async()=>{const r=inBrowser()?await engine({type:'sample',scenario:k,category}):await call(`/api/demo/${k}?category=${category}`);r.synthetic=true;r.sample=k;say(t('done'));show(r,category==='auto');save(r)});
+// Examples can be analysed again at any time; older saved ones only remember the state found in the signal.
+const sampleOf=r=>r.synthetic?r.sample||(SCEN.includes(r.scenario?.key)?r.scenario.key:null):null;
 // Files of one recording share a folder and a name; an .mff recording is a folder of its own.
 const MAIN=/\.(edf|bdf|gdf|fif|fif\.gz|cnt|raw|csv|txt|npy|mat|pdf|png|jpe?g|webp|gif|pptx?)$/i;
 const SETS=[[/\.(vhdr|ahdr)$/i,/\.(vmrk|amrk|eeg|avg|dat|seg)$/i],[/\.set$/i,/\.fdt$/i],[/\.eeg$/i,/\.(21e|pnt|log|11d|cmt|cn2|cn3|edf\+|vmrk)$/i]];
@@ -745,6 +758,7 @@ function labels(){
   $('dropTitle').textContent=state.file?state.file.name:t('drop');$('pickBtn').textContent=t(state.file?'repick':'pick');
   $('playBtn').textContent=t(state.playing?'stop':'play');$('recBtn').textContent=t(state.rec?'recs':'rec');$('muteBtn').textContent=t(muted?'unmute':'mute');stage.setAttribute('aria-label',G.ok?t('stageA'):t('noGl'));film.setAttribute('aria-label',t('filmT'));
   $('samples').innerHTML=SCEN.map(k=>`<button data-k="${k}" style="--c:${LOOK[k][1]}">${esc(t('names')[k])}</button>`).join('');
+  $('srcs').innerHTML=t('srcs').map(([a,u,b])=>`<p><a href="${u}" target="_blank" rel="noopener">${esc(a)}</a>: ${esc(b)}</p>`).join('')+`<p>${esc(t('srcN'))}</p>`;
   $('words').innerHTML=t('words').map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
   if(document.documentElement.dataset.engine==='browser')document.querySelector('[data-t=advN]').textContent=t('advLocal');
   if(!state.res){$('tagTitle').textContent=t('idleT');$('tagText').textContent=G.ok?t('idleS'):t('noGl')}
@@ -754,7 +768,7 @@ $('langBtn').onclick=()=>{state.lang=state.lang==='tr'?'en':'tr';store.set('lg_l
 $('themeBtn').onclick=()=>{state.light=!state.light;store.set('lg_theme',state.light?'light':'dark');labels()};
 $('pickBtn').onclick=()=>$('fileInput').click();$('dirBtn').onclick=()=>$('dirInput').click();$('fileInput').onchange=$('dirInput').onchange=e=>{choose(plain(e.target.files));e.target.value=''};
 addEventListener('paste',e=>{const f=e.clipboardData?.files;if(!f?.length||$('pickBtn').disabled)return;e.preventDefault();dropped(e.clipboardData).then(choose).catch(x=>say(t('fail')(x.message),true))});
-$('analyzeBtn').onclick=()=>analyze();$('catSelect').onchange=e=>analyze(e.target.value);
+$('analyzeBtn').onclick=()=>analyze();$('catSelect').onchange=e=>{const v=e.target.value,k=state.res&&sampleOf(state.res);$('fixN').textContent=t('busy');k?sample(k,v):analyze(v)};
 $('samples').onclick=e=>{const b=e.target.closest('button');if(b)sample(b.dataset.k)};
 $('reads').onclick=e=>{const b=e.target.closest('.pick');if(!b)return;const id=Number(b.dataset.id);stopFilm();state.reading=state.reading===id?null:id;document.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',Number(x.dataset.id)===state.reading));setForm(state.reading?'reading:'+id:'scenario');$('miniT').textContent=state.reading?b.querySelector('.h').textContent:t('names')[keyOf(state.res)]};
 $('scenes').onclick=e=>{const b=e.target.closest('.sc');if(b)goScene(Number(b.dataset.i))};

@@ -114,6 +114,7 @@ class AnalyzeResponse(BaseModel):
     duration_s: float
     channel_names: list[str] = Field(default_factory=list)
     preview_channel: list[float] = Field(default_factory=list)
+    preview_others: list[list[float]] = Field(default_factory=list)
     reconstructed_preview: list[float] | None = None
     metrics: FeatureResponse
     prediction: dict[str, Any]

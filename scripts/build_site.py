@@ -53,7 +53,9 @@ def build(out: Path) -> Path:
         1,
     )
     (out / "index.html").write_text(page, encoding="utf-8", newline="\n")
-    shutil.copyfile(ROOT / "frontend" / "engine.js", out / "engine.js")
+    for name in ("engine.js", "soru.html"):
+        shutil.copyfile(ROOT / "frontend" / name, out / name)
+    shutil.copyfile(ROOT / "docs" / "sunum.pdf", out / "sunum.pdf")
     (out / ".nojekyll").touch()
     with zipfile.ZipFile(out / "engine.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for name in EMPTY:

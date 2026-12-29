@@ -704,6 +704,7 @@ def analyse_recording(
     readings = _readings(key, verdict["death"], index, collapse, plv, lzc, ent, conf, seal)
     step = max(1, data.shape[1] // 1400)
     preview = data[0]
+    others = data[1:8, ::max(1, data.shape[1] // 700)]
     scenario = {**result, "key": seen["key"], "timeline": seen["timeline"],
                 "found": seen["found"], "coverage": seen["coverage"]}
     return {
@@ -714,6 +715,7 @@ def analyse_recording(
         "fs": rec.fs, "n_channels": len(reader.names), "n_samples": int(data.shape[1]),
         "duration_s": round(data.shape[1] / fs, 3), "channel_names": reader.names,
         "preview_channel": [round(float(v), 3) for v in preview[::step]],
+        "preview_others": [[round(float(v), 1) for v in row] for row in others],
         "reconstructed_preview": reconstruct(preview) if reconstruct else None,
         "metrics": {
             "spectral_entropy": ent, "lempel_ziv_complexity": lzc, "phase_locking_value": plv,
@@ -735,7 +737,7 @@ def analyse_recording(
     }
 
 
-def analyse_sample(scenario: str) -> dict[str, Any]:
+def analyse_sample(scenario: str, category: str = "auto") -> dict[str, Any]:
     """Run a synthetic example through the same path as an uploaded file."""
     if scenario not in SCENARIOS:
         raise KeyError(scenario)
@@ -743,4 +745,4 @@ def analyse_sample(scenario: str) -> dict[str, Any]:
     rec = Recording([f"CH{i + 1}" for i in range(len(data))], 250.0, data.shape[1],
                     lambda a, n: data[:, a: a + n], known_unit=True)
     # A neutral name: the scenario must be recognised from the signal.
-    return analyse_recording(rec, "sentetik.csv", "Sentetik örnek")
+    return analyse_recording(rec, "sentetik.csv", "Sentetik örnek", category)

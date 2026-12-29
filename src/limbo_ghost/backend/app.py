@@ -338,11 +338,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         tags=["analysis"],
         dependencies=[auth],
     )
-    def demo(scenario: str) -> dict[str, Any]:
+    def demo(scenario: str, category: str = "auto") -> dict[str, Any]:
         """Analyse a synthetic example recording through the real pipeline."""
         if scenario not in SCENARIOS:
             raise HTTPException(status_code=404, detail="Bilinmeyen örnek.")
-        return analyse_sample(scenario)
+        try:
+            return analyse_sample(scenario, category)
+        except RecordingError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @app.websocket("/ws/eeg-stream")
     async def eeg_stream(websocket: WebSocket) -> None:
