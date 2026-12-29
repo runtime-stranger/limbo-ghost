@@ -40,8 +40,8 @@ from limbo_ghost.backend.intake import analyse_files
 from limbo_ghost.backend.report import analyse_sample
 from limbo_ghost.data.recording import RecordingError
 
-def run_sample(scenario, category):
-    return json.dumps(analyse_sample(scenario, category))
+def run_sample(scenario, category, seed):
+    return json.dumps(analyse_sample(scenario, category, seed))
 
 def run_files(names, fs, category):
     try:
@@ -111,7 +111,7 @@ async function handle(d) {
     postMessage({ id: d.id, stage: "scan" });
     let json;
     if (d.type === "sample") {
-      json = py.globals.get("run_sample")(d.scenario, d.category || "auto");
+      json = py.globals.get("run_sample")(d.scenario, d.category || "auto", d.seed ?? 7);
     } else {
       // Files are mounted, not copied: blocks are read only when needed.
       py.FS.mount(py.FS.filesystems.WORKERFS, { blobs: d.files.map((f) => ({ name: f.name, data: f.file })) }, "/upload");
